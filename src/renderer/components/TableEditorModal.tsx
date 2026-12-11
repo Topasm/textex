@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DataGrid, Column, RenderEditCellProps } from 'react-data-grid'
+import { DataGrid, Column, RenderEditCellContentProps } from 'react-data-grid'
 import { X } from 'lucide-react'
 import 'react-data-grid/lib/styles.css'
 import { parseLatexTable, generateLatexTable, TableData } from '../../shared/tableParser'
@@ -95,7 +95,7 @@ export const TableEditorModal: React.FC<Props> = ({ initialLatex, onApply, onClo
 }
 
 // Simple text editor for cells
-function textEditor({ row, column, onRowChange, onClose }: RenderEditCellProps<Row>) {
+function textEditor({ row, column, onRowChange, onClose }: RenderEditCellContentProps<Row>) {
   return (
     <input
       className="rdg-text-editor"

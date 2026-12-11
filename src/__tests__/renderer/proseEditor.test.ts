@@ -54,7 +54,13 @@ describe('prose editor statistics and scroll mapping', () => {
     area.value = ['one', 'two', 'three', 'four'].join('\n')
     area.style.fontSize = '10px'
     area.style.lineHeight = '2'
+    // Computed styles only resolve for connected elements, as in browsers.
+    document.body.appendChild(area)
     area.scrollTop = 42
-    expect(textareaVisibleLine(area)).toBe(3)
+    try {
+      expect(textareaVisibleLine(area)).toBe(3)
+    } finally {
+      area.remove()
+    }
   })
 })

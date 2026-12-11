@@ -41,6 +41,7 @@ describe('ProsePane', () => {
 
   afterEach(() => {
     cleanup()
+    vi.runOnlyPendingTimers()
     vi.useRealTimers()
   })
 

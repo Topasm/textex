@@ -763,7 +763,13 @@ body,
 /* Preview */
 .preview-container {
   height: 100%;
-  overflow: auto;
+  /* Keep the vertical scrollbar's space even when the PDF fits. Otherwise the
+     page width changes by the scrollbar's width whenever the content height
+     crosses the viewport (as it does while a new PDF replaces the old one),
+     and the pages and their text layer re-render under an active selection.
+     WebKit ignores scrollbar-gutter with the custom scrollbar styles above. */
+  overflow-x: auto;
+  overflow-y: scroll;
   background-color: var(--preview-bg);
   padding: var(--space-16);
 }

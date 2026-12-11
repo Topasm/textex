@@ -73,6 +73,11 @@ test('edits and undoes sentences with the source editor hidden in the PDF worksp
   const workspace = await page.locator('main').boundingBox()
   const preview = await page.locator('.preview-pane').boundingBox()
   expect(preview.width).toBeGreaterThan(workspace.width * 0.95)
+  // The PDF re-lays out at the wider pane after the resize settles; selecting
+  // text before then races the text layer's re-render.
+  await expect
+    .poll(() => page.locator('.react-pdf__Page').first().evaluate((page) => page.getBoundingClientRect().width))
+    .toBeGreaterThan(preview.width * 0.9)
   await page.locator('.textLayer span').filter({ hasText: 'method works. Last sentence.' }).dblclick({ position: { x: 20, y: 8 } })
   const dialog = page.getByRole('dialog', { name: 'Edit PDF sentence' })
   await dialog.getByRole('button', { name: 'Edit manually' }).click()

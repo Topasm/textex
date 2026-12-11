@@ -29,7 +29,7 @@ The complete upstream Tectonic license is distributed in TECTONIC-MIT.txt.
 
 ================================================================================
 Package: @modelcontextprotocol/sdk
-Version: 1.32.1
+Version: 1.32.2
 License: MIT
 Source: https://modelcontextprotocol.io
 --------------------------------------------------------------------------------
@@ -89,7 +89,7 @@ SOFTWARE.
 
 ================================================================================
 Package: @tauri-apps/api
-Version: 2.11.1
+Version: 2.13.0
 License: Apache-2.0 OR MIT
 Source: https://github.com/tauri-apps/tauri#readme
 --------------------------------------------------------------------------------
@@ -97,7 +97,7 @@ No license file was found in the installed package contents.
 
 ================================================================================
 Package: chokidar
-Version: 5.0.0
+Version: 6.0.1
 License: MIT
 Source: https://github.com/paulmillr/chokidar
 --------------------------------------------------------------------------------
@@ -127,7 +127,7 @@ THE SOFTWARE.
 
 ================================================================================
 Package: commander
-Version: 14.0.3
+Version: 15.1.0
 License: MIT
 Source: git+https://github.com/tj/commander.js.git
 --------------------------------------------------------------------------------
@@ -188,7 +188,7 @@ SOFTWARE.
 
 ================================================================================
 Package: i18next
-Version: 26.4.2
+Version: 27.2.11
 License: MIT
 Source: https://www.i18next.com
 --------------------------------------------------------------------------------
@@ -218,7 +218,7 @@ SOFTWARE.
 
 ================================================================================
 Package: katex
-Version: 0.18.9
+Version: 0.19.1
 License: MIT
 Source: https://katex.org
 --------------------------------------------------------------------------------
@@ -248,7 +248,7 @@ SOFTWARE.
 
 ================================================================================
 Package: lucide-react
-Version: 1.48.0
+Version: 1.89.0
 License: ISC
 Source: https://lucide.dev
 --------------------------------------------------------------------------------
@@ -300,7 +300,7 @@ SOFTWARE.
 
 ================================================================================
 Package: monaco-editor
-Version: 0.57.0
+Version: 0.58.0
 License: MIT
 Source: https://github.com/microsoft/monaco-editor
 --------------------------------------------------------------------------------
@@ -383,7 +383,7 @@ THE SOFTWARE.
 
 ================================================================================
 Package: pdfjs-dist
-Version: 6.3.289
+Version: 6.5.438
 License: Apache-2.0
 Source: https://mozilla.github.io/pdf.js/
 --------------------------------------------------------------------------------
@@ -599,7 +599,7 @@ SOFTWARE.
 
 ================================================================================
 Package: react
-Version: 19.3.0
+Version: 19.3.1
 License: MIT
 Source: https://react.dev/
 --------------------------------------------------------------------------------
@@ -629,9 +629,9 @@ SOFTWARE.
 
 ================================================================================
 Package: react-data-grid
-Version: 7.0.0-beta.61
+Version: 7.0.0-beta.64
 License: MIT
-Source: https://github.com/Comcast/react-data-grid#readme
+Source: github:Comcast/react-data-grid
 --------------------------------------------------------------------------------
 File: LICENSE
 
@@ -662,7 +662,7 @@ THE SOFTWARE.
 
 ================================================================================
 Package: react-dom
-Version: 19.3.0
+Version: 19.3.1
 License: MIT
 Source: https://react.dev/
 --------------------------------------------------------------------------------
@@ -692,7 +692,7 @@ SOFTWARE.
 
 ================================================================================
 Package: react-i18next
-Version: 17.0.15
+Version: 18.0.3
 License: MIT
 Source: https://github.com/i18next/react-i18next
 --------------------------------------------------------------------------------
@@ -722,7 +722,7 @@ SOFTWARE.
 
 ================================================================================
 Package: react-pdf
-Version: 11.0.0
+Version: 11.1.0
 License: MIT
 Source: git+https://github.com/wojtekmaj/react-pdf.git
 --------------------------------------------------------------------------------
@@ -782,7 +782,7 @@ SOFTWARE.
 
 ================================================================================
 Package: zustand
-Version: 5.0.15
+Version: 5.1.0
 License: MIT
 Source: https://github.com/pmndrs/zustand
 --------------------------------------------------------------------------------
