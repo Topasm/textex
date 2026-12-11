@@ -97,3 +97,22 @@ it('does not reuse a page result after the page input changes', async () => {
   expect(screen.queryByLabelText('Page text · select an excerpt')).not.toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Save excerpt' })).not.toBeInTheDocument()
 })
+it('returns focus to Read page only after the save re-enables it', async () => {
+  // A frame can run before React commits the end of the save, while the
+  // button is still disabled, so focus must not depend on frame timing.
+  const frame = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation((callback: FrameRequestCallback) => {
+      callback(0)
+      return 0
+    })
+  try {
+    await read()
+    fireEvent.change(screen.getByLabelText('Excerpt'), { target: { value: 'efficient method' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save excerpt' }))
+    await waitFor(() => expect(saveCitationEvidence).toHaveBeenCalledOnce())
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Read page' })).toHaveFocus())
+  } finally {
+    frame.mockRestore()
+  }
+})

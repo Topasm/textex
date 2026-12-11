@@ -35,6 +35,15 @@ export default function CitationEvidencePanel({ citekey }: { citekey: string }) 
   const [checks, setChecks] = useState<Record<string, string>>({})
   const controller = useRef<AbortController | null>(null)
   const readButton = useRef<HTMLButtonElement>(null)
+  // Focus returns to "Read page" only once the save has committed and the
+  // button is enabled again; focusing a still-disabled button is a no-op.
+  const focusReadAfterRun = useRef(false)
+
+  useEffect(() => {
+    if (busy || !focusReadAfterRun.current) return
+    focusReadAfterRun.current = false
+    readButton.current?.focus()
+  }, [busy])
 
   useEffect(() => {
     let active = true
@@ -84,6 +93,7 @@ export default function CitationEvidencePanel({ citekey }: { citekey: string }) 
     if (controller.current || !root) return
     const request = new AbortController()
     controller.current = request
+    focusReadAfterRun.current = false
     setBusy(true)
     setError('')
     try {
@@ -128,7 +138,7 @@ export default function CitationEvidencePanel({ citekey }: { citekey: string }) 
       setQuote('')
       setSource(null)
       setPageOpen(false)
-      requestAnimationFrame(() => readButton.current?.focus())
+      focusReadAfterRun.current = true
     })
   if (!root) return <p>{t('citationEvidence.projectRequired')}</p>
   return (
