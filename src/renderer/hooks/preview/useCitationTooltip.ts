@@ -70,6 +70,17 @@ export function useCitationTooltip(
     if (!container) return
     dismiss()
     let pointerStart: { x: number; y: number } | null = null
+    // The container's size and scroll offset when the open popup was placed.
+    // Resize and scroll notifications arrive a frame late, so one that reports
+    // a layout from before the popup opened must not close it.
+    let openedView: string | null = null
+    const viewKey = () =>
+      [
+        container.clientWidth,
+        container.clientHeight,
+        container.scrollTop,
+        container.scrollLeft
+      ].join(',')
 
     const resolve = (node: EventTarget | null) => {
       if (!(node instanceof Element)) return null
@@ -104,6 +115,7 @@ export function useCitationTooltip(
       if (timerRef.current) clearTimeout(timerRef.current)
       targetRef.current = resolved.target
       pinnedRef.current = pinned
+      openedView = viewKey()
       setTooltipData({
         entries: resolved.entries,
         anchorRect: resolved.target.getBoundingClientRect(),
@@ -118,6 +130,7 @@ export function useCitationTooltip(
       if (!resolved) return
       if (timerRef.current) clearTimeout(timerRef.current)
       targetRef.current = resolved.target
+      openedView = null
       timerRef.current = setTimeout(() => {
         if (targetRef.current === resolved.target) show(resolved, false)
       }, 150)
@@ -159,16 +172,21 @@ export function useCitationTooltip(
       dismiss(true)
     }
     const close = () => dismiss()
+    const closeIfViewChanged = () => {
+      if (openedView !== null && targetRef.current && viewKey() === openedView) return
+      openedView = null
+      dismiss()
+    }
 
     container.addEventListener('mouseover', hover)
     container.addEventListener('mouseout', leave)
     container.addEventListener('mousedown', pointerDown)
     container.addEventListener('click', click, true)
-    container.addEventListener('scroll', close, { passive: true })
+    container.addEventListener('scroll', closeIfViewChanged, { passive: true })
     document.addEventListener('pointerdown', outside, true)
     document.addEventListener('keydown', keyDown, true)
     window.addEventListener('resize', close)
-    const observer = new ResizeObserver(close)
+    const observer = new ResizeObserver(closeIfViewChanged)
     observer.observe(container)
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current)
@@ -176,7 +194,7 @@ export function useCitationTooltip(
       container.removeEventListener('mouseout', leave)
       container.removeEventListener('mousedown', pointerDown)
       container.removeEventListener('click', click, true)
-      container.removeEventListener('scroll', close)
+      container.removeEventListener('scroll', closeIfViewChanged)
       document.removeEventListener('pointerdown', outside, true)
       document.removeEventListener('keydown', keyDown, true)
       window.removeEventListener('resize', close)

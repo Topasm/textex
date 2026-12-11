@@ -99,4 +99,38 @@ describe('PDF citation popup interaction', () => {
     fireEvent.click(anchor)
     expect(hook.result.current.tooltipData?.entries[0].title).toBe('Revised metadata')
   })
+
+  it('keeps a pinned popup open when a late resize or scroll notification reports no change', () => {
+    let notifyResize: () => void = () => {}
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          notifyResize = callback
+        }
+        observe() {}
+        disconnect() {}
+      }
+    )
+    let width = 600
+    let scrollTop = 0
+    Object.defineProperty(container, 'clientWidth', { get: () => width })
+    Object.defineProperty(container, 'scrollTop', { get: () => scrollTop })
+    const hook = setup()
+    fireEvent.click(anchor)
+    act(() => notifyResize())
+    fireEvent.scroll(container)
+    expect(hook.result.current.tooltipData?.pinned).toBe(true)
+
+    scrollTop = 40
+    fireEvent.scroll(container)
+    expect(hook.result.current.tooltipData).toBeNull()
+
+    fireEvent.click(anchor)
+    expect(hook.result.current.tooltipData?.pinned).toBe(true)
+    width = 560
+    act(() => notifyResize())
+    expect(hook.result.current.tooltipData).toBeNull()
+    vi.unstubAllGlobals()
+  })
 })
