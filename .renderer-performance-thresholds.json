@@ -1,22 +1,22 @@
 {
   "schemaVersion": 1,
-  "measuredAt": "2026-10-24",
+  "measuredAt": "2026-12-11",
   "metrics": {
     "initialJavaScript.rawBytes": {
-      "baselineBytes": 514201,
-      "maxBytes": 534957
+      "baselineBytes": 526574,
+      "maxBytes": 547829
     },
     "initialJavaScript.gzipBytes": {
-      "baselineBytes": 168245,
-      "maxBytes": 174337
+      "baselineBytes": 172460,
+      "maxBytes": 178705
     },
     "allJavaScript.rawBytes": {
-      "baselineBytes": 8223700,
-      "maxBytes": 8389234
+      "baselineBytes": 8436188,
+      "maxBytes": 8605999
     },
     "allRendererFiles.rawBytes": {
-      "baselineBytes": 9909313,
-      "maxBytes": 10117228
+      "baselineBytes": 10133030,
+      "maxBytes": 10345639
     }
   }
 }
