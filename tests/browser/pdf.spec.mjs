@@ -1,5 +1,30 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }, testInfo) => {
+  const logs = []
+  testInfo.diagLogs = logs
+  page.on('console', (m) => { if (m.text().startsWith('[diag]')) logs.push(m.text()) })
+  await page.addInitScript(() => {
+    new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.target instanceof Element && r.target.classList.contains('textLayer') && r.removedNodes.length)
+          console.log('[diag] textLayer cleared', r.removedNodes.length, performance.now().toFixed(1))
+        for (const n of r.removedNodes) if (n instanceof Element && n.querySelector?.('.textLayer'))
+          console.log('[diag] page subtree removed', performance.now().toFixed(1))
+      }
+    }).observe(document, { childList: true, subtree: true })
+    document.addEventListener('mousedown', () => console.log('[diag] mousedown', performance.now().toFixed(1)), true)
+    document.addEventListener('mouseup', () => console.log('[diag] mouseup sel=' + JSON.stringify(String(getSelection())).slice(0, 40), performance.now().toFixed(1)), true)
+    document.addEventListener('dblclick', () => console.log('[diag] dblclick sel=' + JSON.stringify(String(getSelection())).slice(0, 40), performance.now().toFixed(1)), true)
+  })
+})
+test.afterEach(async ({}, testInfo) => {
+  const failed = testInfo.status !== testInfo.expectedStatus
+  if (failed || testInfo.repeatEachIndex === 0)
+    console.log(`==== DIAG ${failed ? 'FAILED' : 'passed'} ${testInfo.title} #${testInfo.repeatEachIndex} ====\n` + testInfo.diagLogs.join('\n'))
+})
+
+
 test('the shared formatter bundle works in a real module worker', async ({ page }) => {
   await page.goto('/')
   const url = await page.locator('[data-formatter-worker-url]').getAttribute('data-formatter-worker-url')

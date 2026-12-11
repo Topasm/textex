@@ -47,12 +47,13 @@ export function useContainerSize(
     let latest: number | null = null
     const apply = (): void => {
       timer = null
-      if (latest !== null) setContainerWidth(latest)
+      if (latest !== null) { console.log('[diag] width apply', latest, performance.now().toFixed(1)); setContainerWidth(latest) }
     }
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         if (entry.contentRect.width > 0) latest = entry.contentRect.width
       }
+      console.log('[diag] width observed', latest, performance.now().toFixed(1))
       if (latest === null) return
       if (!measuredRef.current) {
         measuredRef.current = true
