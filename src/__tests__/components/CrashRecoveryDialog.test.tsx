@@ -52,7 +52,9 @@ describe('CrashRecoveryDialog', () => {
 
     render(<CrashRecoveryDialog enabled />)
     const dialog = await screen.findByRole('dialog')
-    expect(dialog).toContainElement(document.activeElement as HTMLElement)
+    // Initial focus moves in a passive effect, which can run after the dialog
+    // first appears in the DOM.
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.getByRole('dialog')).toBeInTheDocument()
@@ -65,7 +67,7 @@ describe('CrashRecoveryDialog', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(background).toHaveFocus()
+    await waitFor(() => expect(background).toHaveFocus())
     background.remove()
   })
 })

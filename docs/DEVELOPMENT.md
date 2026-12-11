@@ -79,12 +79,14 @@ host, or run one engine with `npm run test:browser -- --project=chromium` (or `w
 - Vite 8 uses Rolldown code splitting and the default Oxc minifier. React's
   CommonJS dependencies (`scheduler` and `use-sync-external-store`) stay in the
   React chunk to avoid circular initialization through the app entry.
-- `pdfjs-dist` is pinned to 6.3.289, matching React-PDF 11's upstream dependency.
+- `pdfjs-dist` is pinned to 6.5.438, matching React-PDF 11.1's upstream dependency.
   No dependency override is needed. `Document` uses `suspense={false}` so loading
   and errors remain local to each PDF generation and a failed replacement keeps
   the previous preview visible. Run browser regression tests before changing
   either package, then verify native platform builds before release.
-- Monaco 0.57 includes DOMPurify 3.4.15 without an override. Preserve the
+- Monaco 0.58 pins DOMPurify 3.4.17, which is affected by the
+  `SAFE_FOR_TEMPLATES` advisories, so `package.json` overrides it to 3.5.1.
+  Remove the override once Monaco ships a fixed DOMPurify. Preserve the
   selective feature imports and the legacy import aliases required by monaco-vim.
 - The formatter worker is emitted into the renderer's module graph by
   `scripts/shared-formatter-worker.ts`. It shares Prettier and the LaTeX plugin
@@ -93,10 +95,15 @@ host, or run one engine with `npm run test:browser -- --project=chromium` (or `w
   Browser tests execute the production worker in Chromium and WebKit.
 - Lucide icons follow the chunks that use them instead of putting icons for
   every lazy panel in the initial vendor bundle.
-- TypeScript remains on 6.0: `typescript-eslint` 8.70 supports TypeScript below
+- TypeScript remains on 6.0: `typescript-eslint` 8.75 supports TypeScript below
   6.1. ESLint remains on 9: `eslint-plugin-react` 7.37.5 does not declare ESLint 10
   support. Revisit these major upgrades when their peer ranges support them;
   do not bypass peer checks with forced installs.
+- `commander` 15 and `chokidar` 6 are ESM-only. The CLI still emits CommonJS, so
+  `tsconfig.cli.json` uses `"module": "Node20"`, which lets the compiled CLI
+  `require()` ES modules on the supported Node.js 22.13+ runtime.
+- jsdom 31 resolves computed styles only for connected elements, as browsers do.
+  Attach elements to `document` before tests read `getComputedStyle`.
 - After dependency changes, run `npm ci`, `npm audit`,
   `npm run licenses:generate`, the local gate, browser tests, and renderer bundle
   checks. Review changes under `resources/licenses/`.
