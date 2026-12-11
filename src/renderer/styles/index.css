@@ -763,7 +763,8 @@ body,
 /* Preview */
 .preview-container {
   height: 100%;
-  overflow: auto;
+  overflow-x: auto;
+  overflow-y: scroll;
   background-color: var(--preview-bg);
   padding: var(--space-16);
 }
