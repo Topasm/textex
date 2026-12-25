@@ -7,6 +7,16 @@ for (const width of [300, 420]) {
     await page.locator('.preview-container').evaluate((element, size) => { element.style.width = `${size}px` }, width)
     const toolbar = page.getByRole('toolbar', { name: 'PDF', exact: true })
     await expect.poll(async () => (await toolbar.boundingBox()).height).toBe(40)
+    // The PDF re-lays out at the narrower width once the resize settles; measure
+    // the page only after it fits, or the canvas can be mid re-render.
+    await expect
+      .poll(() =>
+        page.locator('.react-pdf__Page').first().evaluate((pdfPage) =>
+          pdfPage.getBoundingClientRect().right <= pdfPage.closest('.preview-container').getBoundingClientRect().right
+        )
+      )
+      .toBe(true)
+    await expect(page.locator('.react-pdf__Page__canvas').first()).toBeVisible()
     const before = await toolbar.boundingBox()
     const canvas = await page.locator('.react-pdf__Page__canvas').first().boundingBox()
     await page.getByRole('button', { name: 'Find in PDF', exact: true }).click()
