@@ -95,7 +95,7 @@ host, or run one engine with `npm run test:browser -- --project=chromium` (or `w
   Browser tests execute the production worker in Chromium and WebKit.
 - Lucide icons follow the chunks that use them instead of putting icons for
   every lazy panel in the initial vendor bundle.
-- TypeScript remains on 6.0: `typescript-eslint` 8.75 supports TypeScript below
+- TypeScript remains on 6.0: `typescript-eslint` 8.77 supports TypeScript below
   6.1. ESLint remains on 9: `eslint-plugin-react` 7.37.5 does not declare ESLint 10
   support. Revisit these major upgrades when their peer ranges support them;
   do not bypass peer checks with forced installs.
