@@ -116,6 +116,7 @@ const Toolbar = React.memo(function Toolbar({
   const compileStatus = useCompileStore((s) => s.compileStatus)
   const settings = useSettingsStore((s) => s.settings)
   const projectRoot = useProjectStore((s) => s.projectRoot)
+  const hasWorkspace = Boolean(projectRoot || filePath)
   const isSidebarOpen = useProjectStore((s) => s.isSidebarOpen)
   const isResearchPanelOpen = useProjectStore((s) => s.isResearchPanelOpen)
   const pdfOnly = usePdfStore((s) => s.pdfOnly)
@@ -220,81 +221,86 @@ const Toolbar = React.memo(function Toolbar({
             </>
           )}
 
-          <button
-            className={`toolbar-btn${isDirty ? ' save-btn-dirty' : ''}`}
-            onClick={onSave}
-            disabled={!filePath}
-            title={withShortcutHint(t('toolbar.quickSave'), 'file.save')}
-            aria-label={t('toolbar.quickSave')}
-          >
-            <SaveIcon size={ICON_SIZE.control} />
-          </button>
+          {/* The home screen has nothing to save, compile, or preview. */}
+          {hasWorkspace && (
+            <>
+              <button
+                className={`toolbar-btn${isDirty ? ' save-btn-dirty' : ''}`}
+                onClick={onSave}
+                disabled={!filePath}
+                title={withShortcutHint(t('toolbar.quickSave'), 'file.save')}
+                aria-label={t('toolbar.quickSave')}
+              >
+                <SaveIcon size={ICON_SIZE.control} />
+              </button>
 
-          {compileStatus === 'compiling' ? (
-            <button
-              type="button"
-              className="toolbar-btn compile-btn compile-cancel-btn"
-              onClick={() => void cancelActiveCompile()}
-              title={t('toolbar.cancelCompile')}
-              aria-label={t('toolbar.cancelCompile')}
-            >
-              <Loader size={ICON_SIZE.control} className="spin compile-cancel-spinner" />
-              <Square size={ICON_SIZE.micro} className="compile-cancel-stop" />
-            </button>
-          ) : (
-            <button
-              className="toolbar-btn compile-btn"
-              onClick={onCompile}
-              disabled={!filePath}
-              title={withShortcutHint(t('toolbar.compileLaTeX'), 'compile.run')}
-              aria-label={t('toolbar.compileLaTeX')}
-            >
-              <Play size={ICON_SIZE.control} />
-            </button>
+              {compileStatus === 'compiling' ? (
+                <button
+                  type="button"
+                  className="toolbar-btn compile-btn compile-cancel-btn"
+                  onClick={() => void cancelActiveCompile()}
+                  title={t('toolbar.cancelCompile')}
+                  aria-label={t('toolbar.cancelCompile')}
+                >
+                  <Loader size={ICON_SIZE.control} className="spin compile-cancel-spinner" />
+                  <Square size={ICON_SIZE.micro} className="compile-cancel-stop" />
+                </button>
+              ) : (
+                <button
+                  className="toolbar-btn compile-btn"
+                  onClick={onCompile}
+                  disabled={!filePath}
+                  title={withShortcutHint(t('toolbar.compileLaTeX'), 'compile.run')}
+                  aria-label={t('toolbar.compileLaTeX')}
+                >
+                  <Play size={ICON_SIZE.control} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                className={`toolbar-btn toolbar-pdf-action${pdfOnly ? ' active' : ''}`}
+                onClick={togglePdfOnly}
+                disabled={!pdfOnly && !canUseProseMode}
+                title={t(pdfOnly ? 'pdfWorkspace.split' : 'pdfWorkspace.enter')}
+                aria-label={t(pdfOnly ? 'pdfWorkspace.split' : 'pdfWorkspace.enter')}
+                aria-pressed={pdfOnly}
+              >
+                {pdfOnly ? (
+                  <Columns2 size={ICON_SIZE.control} />
+                ) : (
+                  <FileText size={ICON_SIZE.control} />
+                )}
+                <span>{pdfOnly ? t('pdfWorkspace.splitShort') : 'PDF'}</span>
+              </button>
+              {pdfOnly && pdfToolsVisible && (
+                <button
+                  type="button"
+                  className="toolbar-btn"
+                  title={t('pdfWorkspace.hideTools')}
+                  aria-label={t('pdfWorkspace.hideTools')}
+                  onClick={() => usePdfStore.getState().setPdfToolsVisible(false)}
+                >
+                  <PanelRightClose size={ICON_SIZE.control} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                className={`toolbar-btn toolbar-prose-toggle${isProseMode ? ' active' : ''}`}
+                onClick={toggleProseMode}
+                disabled={!canUseProseMode}
+                title={`${withShortcutHint(
+                  t(isProseMode ? 'prosePane.showTex' : 'prosePane.showProse'),
+                  'view.toggleProse'
+                )}\n${t('prosePane.swipeHint')}`}
+                aria-label={t(isProseMode ? 'prosePane.showTex' : 'prosePane.showProse')}
+                aria-pressed={isProseMode}
+              >
+                <Pilcrow size={ICON_SIZE.control} />
+              </button>
+            </>
           )}
-
-          <button
-            type="button"
-            className={`toolbar-btn toolbar-pdf-action${pdfOnly ? ' active' : ''}`}
-            onClick={togglePdfOnly}
-            disabled={!pdfOnly && !canUseProseMode}
-            title={t(pdfOnly ? 'pdfWorkspace.split' : 'pdfWorkspace.enter')}
-            aria-label={t(pdfOnly ? 'pdfWorkspace.split' : 'pdfWorkspace.enter')}
-            aria-pressed={pdfOnly}
-          >
-            {pdfOnly ? (
-              <Columns2 size={ICON_SIZE.control} />
-            ) : (
-              <FileText size={ICON_SIZE.control} />
-            )}
-            <span>{pdfOnly ? t('pdfWorkspace.splitShort') : 'PDF'}</span>
-          </button>
-          {pdfOnly && pdfToolsVisible && (
-            <button
-              type="button"
-              className="toolbar-btn"
-              title={t('pdfWorkspace.hideTools')}
-              aria-label={t('pdfWorkspace.hideTools')}
-              onClick={() => usePdfStore.getState().setPdfToolsVisible(false)}
-            >
-              <PanelRightClose size={ICON_SIZE.control} />
-            </button>
-          )}
-
-          <button
-            type="button"
-            className={`toolbar-btn toolbar-prose-toggle${isProseMode ? ' active' : ''}`}
-            onClick={toggleProseMode}
-            disabled={!canUseProseMode}
-            title={`${withShortcutHint(
-              t(isProseMode ? 'prosePane.showTex' : 'prosePane.showProse'),
-              'view.toggleProse'
-            )}\n${t('prosePane.swipeHint')}`}
-            aria-label={t(isProseMode ? 'prosePane.showTex' : 'prosePane.showProse')}
-            aria-pressed={isProseMode}
-          >
-            <Pilcrow size={ICON_SIZE.control} />
-          </button>
 
           {projectRoot && (
             <button
@@ -317,10 +323,12 @@ const Toolbar = React.memo(function Toolbar({
 
         <div className="toolbar-right">
           <div className="toolbar-workspace-status" inert={workspaceInert || undefined}>
-            <span className="file-name" data-responsive-priority="tertiary" title={fileName}>
-              {isDirty && <span className="dirty-dot" />}
-              {fileName}
-            </span>
+            {hasWorkspace && (
+              <span className="file-name" data-responsive-priority="tertiary" title={fileName}>
+                {isDirty && <span className="dirty-dot" />}
+                {fileName}
+              </span>
+            )}
             {projectRoot && (!panelsVisible || !isResearchPanelOpen) && (
               <button
                 type="button"

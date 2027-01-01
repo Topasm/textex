@@ -221,7 +221,7 @@
     },
     "appearance": {
       "theme": "Thema",
-      "themeDesc": "Wählen Sie das Erscheinungsbild von TexTex.",
+      "themeDesc": "Wählen Sie das Erscheinungsbild von TextEx.",
       "light": "Hell",
       "dark": "Dunkel",
       "highContrast": "Hoher Kontrast",
@@ -253,7 +253,7 @@
       "lineNumbers": "Zeilennummern",
       "lineNumbersDesc": "Zeilennummern im Randbereich anzeigen",
       "vimMode": "Vim-Modus",
-      "vimModeDesc": "Vim-Tastenkürzel (demnächst verfügbar)",
+      "vimModeDesc": "Vim-Tastenkürzel",
       "autoHideSidebar": "Seitenleiste automatisch ausblenden",
       "autoHideSidebarDesc": "Seitenleiste wird ausgeblendet und erscheint beim Überfahren wieder",
       "autoHideResearchPanel": "Forschungsbereich automatisch ausblenden",

@@ -14,6 +14,7 @@ beforeEach(() => {
     supportFileDownloads: { currentFile: null, count: 0 }
   })
   useEditorStore.setState({
+    filePath: '/project/main.tex',
     cursorLine: 1,
     cursorColumn: 1
   })
@@ -27,6 +28,13 @@ describe('StatusBar', () => {
     const cursor = screen.getByText(/Ln 5/)
     expect(cursor).toHaveTextContent(/Col 10/)
     expect(cursor).toHaveAttribute('data-responsive-priority', 'primary')
+  })
+
+  it('hides editor state until a document is open', () => {
+    useEditorStore.setState({ filePath: null })
+    render(<StatusBar />)
+    expect(screen.queryByText(/Ln 1/)).not.toBeInTheDocument()
+    expect(screen.getByText('Ready')).toBeInTheDocument()
   })
 
   it('renders Ready label when idle', () => {

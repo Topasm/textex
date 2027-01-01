@@ -232,7 +232,7 @@ export function CommandPalette({
           {onModeChange && (
             <button
               type="button"
-              className="command-palette-close"
+              className="command-palette-mode"
               onClick={() => onModeChange(mode === 'files' ? 'commands' : 'files')}
               disabled={mode === 'commands' && !projectRoot}
             >

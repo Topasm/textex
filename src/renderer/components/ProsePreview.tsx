@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Eye, Link2, PencilLine } from 'lucide-react'
 import katex from 'katex'
@@ -33,13 +33,18 @@ function renderMath(tex: string, displayMode: boolean): { __html: string } {
   }
 }
 
+/** An unescaped `~` is a non-breaking space in LaTeX, not a character to read. */
+function renderTies(text: string): string {
+  return text.replace(/\\?~/gu, (match) => (match === '~' ? '\u00a0' : match))
+}
+
 function Inline({ tokens }: { tokens: readonly ProseToken[] }) {
   return (
     <>
       {tokens.map((token, index) => {
         switch (token.kind) {
           case 'text':
-            return <Fragment key={index}>{token.text}</Fragment>
+            return <Fragment key={index}>{renderTies(token.text)}</Fragment>
           case 'strong':
             return (
               <strong key={index}>
@@ -182,8 +187,9 @@ function Figure({ block }: { block: ProseBlock }) {
 
 const MATH_ENVIRONMENTS = new Set(['math', 'equation', 'equation*', 'align', 'align*', 'gather'])
 
-/** Strips the environment or delimiters so KaTeX sees only the body. */
-function mathBody(source: string): string {
+/** Strips the environment, delimiters, and labels KaTeX cannot typeset. */
+function mathBody(rawSource: string): string {
+  const source = rawSource.replace(/\\label\s*\{[^}]*\}/gu, '')
   const environment = /^\s*\\begin\s*\{([^}]+)\}([\s\S]*?)\\end\s*\{\1\}\s*$/u.exec(source)
   if (environment) return environment[2].trim()
   return source
@@ -193,44 +199,66 @@ function mathBody(source: string): string {
     .trim()
 }
 
-function Block({ block }: { block: ProseBlock }) {
-  const { t } = useTranslation()
-
-  if (block.kind === 'heading') {
-    const level = Math.min(3, (block.level ?? 1) + 1)
-    const Heading = `h${level}` as 'h1' | 'h2' | 'h3'
-    return <Heading className="prose-preview__heading">{block.title || block.markdown}</Heading>
-  }
-
-  if (block.kind === 'prose') {
-    return (
-      <p className="prose-preview__paragraph">
-        <Inline tokens={tokenizeProse(block.markdown)} />
-      </p>
-    )
-  }
-
-  if (block.kind !== 'protected') return null
-
-  if (INCLUDEGRAPHICS.test(block.source)) return <Figure block={block} />
-
-  if (MATH_ENVIRONMENTS.has(block.protectedLabel ?? '')) {
-    return (
-      <div
-        className="prose-preview__math"
-        aria-label={t('prosePane.mathBlock')}
-        dangerouslySetInnerHTML={renderMath(mathBody(block.source), true)}
-      />
-    )
-  }
-
+/** True when two blocks render the same, wherever they sit in the document. */
+function sameRenderedBlock(left: ProseBlock, right: ProseBlock): boolean {
   return (
-    <figure className="prose-preview__protected">
-      <figcaption>{block.protectedLabel}</figcaption>
-      <pre>{block.source}</pre>
-    </figure>
+    left.kind === right.kind &&
+    left.source === right.source &&
+    left.markdown === right.markdown &&
+    left.level === right.level &&
+    left.title === right.title &&
+    left.protectedLabel === right.protectedLabel
   )
 }
+
+/**
+ * Every keystroke and caret move re-projects the whole document into new block
+ * objects. Comparing by content keeps KaTeX and tokenizing to edited blocks.
+ */
+const Block = memo(
+  function Block({ block }: { block: ProseBlock }) {
+    const { t } = useTranslation()
+
+    if (block.kind === 'heading') {
+      const level = Math.min(3, (block.level ?? 1) + 1)
+      const Heading = `h${level}` as 'h1' | 'h2' | 'h3'
+      return <Heading className="prose-preview__heading">{block.title || block.markdown}</Heading>
+    }
+
+    if (block.kind === 'prose') {
+      return (
+        <p className="prose-preview__paragraph">
+          <Inline tokens={tokenizeProse(block.markdown)} />
+        </p>
+      )
+    }
+
+    if (block.kind !== 'protected') return null
+
+    if (INCLUDEGRAPHICS.test(block.source)) {
+      // Keyed by image, so a shifted position never shows a neighbour's graphic.
+      return <Figure key={INCLUDEGRAPHICS.exec(block.source)?.[1]} block={block} />
+    }
+
+    if (MATH_ENVIRONMENTS.has(block.protectedLabel ?? '')) {
+      return (
+        <div
+          className="prose-preview__math"
+          aria-label={t('prosePane.mathBlock')}
+          dangerouslySetInnerHTML={renderMath(mathBody(block.source), true)}
+        />
+      )
+    }
+
+    return (
+      <figure className="prose-preview__protected">
+        <figcaption>{block.protectedLabel}</figcaption>
+        <pre>{block.source}</pre>
+      </figure>
+    )
+  },
+  (previous, next) => sameRenderedBlock(previous.block, next.block)
+)
 
 export function ProsePreview() {
   const { t } = useTranslation()
@@ -359,11 +387,12 @@ export function ProsePreview() {
         </div>
       </header>
       <article className="prose-preview__sheet" ref={sheetRef}>
-        {blocks.map((block) => {
+        {blocks.map((block, index) => {
           const isActive = activeBlock?.startLine === block.startLine
           return (
             <div
-              key={`${block.kind}-${block.startLine}`}
+              // Position, not source line: a new line above must not remount the rest.
+              key={index}
               data-prose-line={block.startLine}
               className={`prose-preview__block${isActive ? ' prose-preview__block--active' : ''}`}
               aria-current={isActive ? 'location' : undefined}
