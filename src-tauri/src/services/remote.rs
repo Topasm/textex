@@ -47,6 +47,8 @@ const RECONNECT_DELAYS: [Duration; 4] = [
     Duration::from_secs(30),
 ];
 pub const REMOTE_STATUS_EVENT: &str = "remote-status";
+/// Bounded, because a shared SSH master process can keep the pipe open.
+const STDERR_DRAIN_TIMEOUT: Duration = Duration::from_secs(1);
 const MAX_PREAMBLE_NOISE_BYTES: usize = 64 * 1024;
 const MAX_STDERR_BYTES: usize = 4 * 1024;
 const MAX_PROBE_BYTES: u64 = 64 * 1024;
@@ -426,13 +428,15 @@ impl Connection {
             return Err(remote_error("SSH pipes were not created"));
         };
         let stderr = Arc::new(Mutex::new(Vec::new()));
-        tauri::async_runtime::spawn(collect_stderr(stderr_pipe, Arc::clone(&stderr)));
+        let collector =
+            tauri::async_runtime::spawn(collect_stderr(stderr_pipe, Arc::clone(&stderr)));
 
         match timeout(START_TIMEOUT, skip_to_preamble(&mut stdout)).await {
             Ok(Ok(())) => {}
             Ok(Err(error)) => {
                 // Let SSH print why it gave up before reading its message.
                 let _ = timeout(Duration::from_secs(2), child.wait()).await;
+                let _ = timeout(STDERR_DRAIN_TIMEOUT, collector).await;
                 return Err(remote_error(failure_detail(
                     &stderr,
                     &format!("the remote server did not start: {error}"),
@@ -477,6 +481,7 @@ impl Connection {
                 connection.receive(reply, body);
             }
             finish_child(child).await;
+            let _ = timeout(STDERR_DRAIN_TIMEOUT, collector).await;
             if let Some(connection) = reader.upgrade() {
                 connection.disconnect();
             }
