@@ -18,6 +18,8 @@ use crate::{
     state::AppState,
 };
 
+mod bibtex;
+
 const MAX_REFERENCE_FILE_BYTES: u64 = 10 * 1024 * 1024;
 const MAX_CITATION_LOCATIONS_PER_KEY: usize = 20;
 
@@ -273,47 +275,44 @@ fn scan_files(mut files: Vec<(String, Option<u64>)>) -> ReferenceIndex {
 }
 
 pub(crate) fn parse_bib_content(content: &str, file: Option<&str>) -> Vec<BibEntry> {
-    let mut entries = Vec::new();
     let mut scanned_offset = 0;
     let mut source_line = 1;
+    bibtex::parse(content)
+        .into_iter()
+        .map(|entry| {
+            source_line += content.as_bytes()[scanned_offset..entry.offset]
+                .iter()
+                .filter(|byte| **byte == b'\n')
+                .count() as u32;
+            scanned_offset = entry.offset;
+            // BibLaTeX exports use `date` and `journaltitle` in place of the
+            // classic BibTeX field names.
+            let year = entry
+                .plain_field("year")
+                .or_else(|| entry.plain_field("date").and_then(|date| date_year(&date)));
+            BibEntry {
+                title: entry.field("title").unwrap_or_default().to_owned(),
+                author: entry.field("author").unwrap_or_default().to_owned(),
+                year: year.unwrap_or_default(),
+                journal: entry
+                    .field("journal")
+                    .or_else(|| entry.field("journaltitle"))
+                    .map(str::to_owned),
+                doi: entry.plain_field("doi"),
+                arxiv_id: entry.plain_field("eprint"),
+                file: file.map(str::to_owned),
+                line: Some(source_line),
+                key: entry.key,
+                entry_type: entry.entry_type,
+            }
+        })
+        .collect()
+}
 
-    for captures in bib_entry_regex().captures_iter(content) {
-        let Some(entry_match) = captures.get(0) else {
-            continue;
-        };
-        source_line += content[scanned_offset..entry_match.start()]
-            .bytes()
-            .filter(|byte| *byte == b'\n')
-            .count() as u32;
-        scanned_offset = entry_match.start();
-
-        let Some(entry_type) = captures
-            .get(1)
-            .map(|value| value.as_str().to_ascii_lowercase())
-        else {
-            continue;
-        };
-        if matches!(entry_type.as_str(), "comment" | "string" | "preamble") {
-            continue;
-        }
-        let (Some(key), Some(block)) = (captures.get(2), captures.get(3)) else {
-            continue;
-        };
-        entries.push(BibEntry {
-            key: key.as_str().trim().to_owned(),
-            entry_type,
-            title: extract_field(block.as_str(), title_field_regex()),
-            author: extract_field(block.as_str(), author_field_regex()),
-            year: extract_field(block.as_str(), year_field_regex()),
-            journal: nonempty(extract_field(block.as_str(), journal_field_regex())),
-            doi: nonempty(extract_field(block.as_str(), doi_field_regex())),
-            arxiv_id: nonempty(extract_field(block.as_str(), eprint_field_regex())),
-            file: file.map(str::to_owned),
-            line: Some(source_line),
-        });
-    }
-
-    entries
+fn date_year(date: &str) -> Option<String> {
+    date.split(|character: char| !character.is_ascii_digit())
+        .find(|digits| digits.len() == 4)
+        .map(str::to_owned)
 }
 
 fn parse_labels(content: &str, file: &str) -> Vec<LabelInfo> {
@@ -411,52 +410,6 @@ fn strip_latex_comment(line: &str) -> &str {
     line
 }
 
-fn extract_field(block: &str, regex: &Regex) -> String {
-    regex
-        .captures(block)
-        .and_then(|captures| captures.get(1))
-        .map_or_else(String::new, |value| value.as_str().trim().to_owned())
-}
-
-fn nonempty(value: String) -> Option<String> {
-    (!value.is_empty()).then_some(value)
-}
-
-fn bib_entry_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r"(?s)@(\w+)\s*\{\s*([^,\s]+)\s*,([^@]*)").unwrap())
-}
-
-fn title_field_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r#"(?i)title\s*=\s*[{\"]([^}\"]*)[}\"]"#).unwrap())
-}
-
-fn author_field_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r#"(?i)author\s*=\s*[{\"]([^}\"]*)[}\"]"#).unwrap())
-}
-
-fn year_field_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r#"(?i)year\s*=\s*[{\"]([^}\"]*)[}\"]"#).unwrap())
-}
-
-fn journal_field_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r#"(?i)journal\s*=\s*[{\"]([^}\"]*)[}\"]"#).unwrap())
-}
-
-fn doi_field_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r#"(?i)doi\s*=\s*[{\"]([^}\"]*)[}\"]"#).unwrap())
-}
-
-fn eprint_field_regex() -> &'static Regex {
-    static REGEX: OnceLock<Regex> = OnceLock::new();
-    REGEX.get_or_init(|| Regex::new(r#"(?i)eprint\s*=\s*[{\"]([^}\"]*)[}\"]"#).unwrap())
-}
-
 fn label_regex() -> &'static Regex {
     static REGEX: OnceLock<Regex> = OnceLock::new();
     REGEX.get_or_init(|| Regex::new(r"\\label\{([^}]+)\}").unwrap())
@@ -538,6 +491,27 @@ mod tests {
     }
 
     #[test]
+    fn reads_nested_braces_bare_numbers_and_exact_field_names() {
+        let entries = parse_bib_content(
+            "@book{companion,\n booktitle = {Wrong},\n title = {The {LaTeX} Companion},\n year = 2024\n}",
+            None,
+        );
+        assert_eq!(entries[0].title, "The {LaTeX} Companion");
+        assert_eq!(entries[0].year, "2024");
+    }
+
+    #[test]
+    fn falls_back_to_biblatex_date_and_journaltitle() {
+        let entries = parse_bib_content(
+            "@article{a, date = {2024-05-01}, journaltitle = {Nature}}\n@article{b, date = {2020}, year = {{2021}}}",
+            None,
+        );
+        assert_eq!(entries[0].year, "2024");
+        assert_eq!(entries[0].journal.as_deref(), Some("Nature"));
+        assert_eq!(entries[1].year, "2021");
+    }
+
+    #[test]
     fn preserves_nested_and_multiline_field_parsing() {
         let entries = parse_bib_content(
             r#"@article{nested,
@@ -552,11 +526,10 @@ mod tests {
         );
 
         assert_eq!(entries.len(), 1);
-        // Keep the established parser semantics: braced fields end at the
-        // first closing brace, while quoted and braced values may span lines.
-        assert_eq!(entries[0].title, "An {Existing");
-        assert_eq!(entries[0].author, "Ada\n Lovelace");
-        assert_eq!(entries[0].journal.as_deref(), Some("Journal\n of Tests"));
+        // Like BibTeX, runs of whitespace inside a value collapse to one space.
+        assert_eq!(entries[0].title, "An {Existing} Title");
+        assert_eq!(entries[0].author, "Ada Lovelace");
+        assert_eq!(entries[0].journal.as_deref(), Some("Journal of Tests"));
     }
 
     #[test]

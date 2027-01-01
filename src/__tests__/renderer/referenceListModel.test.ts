@@ -47,6 +47,14 @@ function input(overrides: Partial<ReferenceListInput> = {}): ReferenceListInput 
 }
 
 describe('buildReferenceRows', () => {
+  it('hides the braces that protect capitalization', () => {
+    const braced = entry({ title: 'The {LaTeX} Companion', author: '{Some Org}' })
+    const rows = buildReferenceRows(input({ health: buildReferenceHealth([braced], [], []) }))
+
+    expect(rows[0].title).toBe('The LaTeX Companion')
+    expect(rows[0].author).toBe('Some Org')
+  })
+
   it('shows a paper once when the bibliography and the collection both describe it', () => {
     const rows = buildReferenceRows(
       input({

@@ -8,6 +8,7 @@ import { BibGroupHeader } from './bib/BibGroupHeader'
 import { BibEntryCard } from './bib/BibEntryCard'
 import { useCitationGroupOps } from '../hooks/useCitationGroups'
 import type { ReferenceDragPayload } from './research/referenceActions'
+import { plainBibText } from '../utils/bibText'
 
 interface BibPanelProps {
   onAddToChat?: (payload: ReferenceDragPayload) => void
@@ -50,8 +51,8 @@ function BibPanel({ onAddToChat }: BibPanelProps) {
         const needle = filter.toLowerCase()
         return (
           entry.key.toLowerCase().includes(needle) ||
-          entry.title.toLowerCase().includes(needle) ||
-          entry.author.toLowerCase().includes(needle)
+          plainBibText(entry.title).toLowerCase().includes(needle) ||
+          plainBibText(entry.author).toLowerCase().includes(needle)
         )
       }),
     [bibEntries, filter]
