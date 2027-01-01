@@ -27,6 +27,7 @@ export async function syncResearchOnProjectOpen(projectRoot: string): Promise<vo
   const generation = ++researchOpenGeneration
   const isCurrent = (): boolean =>
     generation === researchOpenGeneration && useProjectStore.getState().projectRoot === projectRoot
+  if (useProjectStore.getState().projectRemoteHost) return
 
   try {
     await runResearchOpenSync(projectRoot, isCurrent)

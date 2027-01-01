@@ -45,6 +45,9 @@ export function useIpcListeners(
     []
   )
 
+  // Opening a project removes the previous listener, even for the same root.
+  const projectOpenCount = useProjectStore((state) => state.projectOpenCount)
+
   // Directory watcher refresh + external file reload
   useDisposable(
     (store) => {
@@ -130,6 +133,6 @@ export function useIpcListeners(
       )
       store.add(toDisposable(() => window.api.removeDirectoryChangedListener()))
     },
-    [projectRoot, onFileChange]
+    [projectRoot, projectOpenCount, onFileChange]
   )
 }

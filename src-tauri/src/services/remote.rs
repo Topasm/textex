@@ -38,10 +38,10 @@ const INSTALL_TIMEOUT: Duration = Duration::from_secs(300);
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(180);
 const START_TIMEOUT: Duration = Duration::from_secs(45);
 /// Keeps a dead network from starting one SSH process per queued command.
-const RECONNECT_COOLDOWN: Duration = Duration::from_secs(5);
+const RECONNECT_COOLDOWN: Duration = Duration::from_secs(2);
 /// Waits between automatic attempts; the last one repeats.
 const RECONNECT_DELAYS: [Duration; 4] = [
-    RECONNECT_COOLDOWN,
+    Duration::from_secs(5),
     Duration::from_secs(10),
     Duration::from_secs(20),
     Duration::from_secs(30),

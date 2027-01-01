@@ -558,6 +558,7 @@ function App() {
       handleOpen,
       handleOpenFolder,
       handleOpenHelp,
+      handleOpenRemoteFolder,
       handleOpenSettings,
       handleOpenTemplateGallery,
       handleQuitApplication,

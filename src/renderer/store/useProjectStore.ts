@@ -81,6 +81,8 @@ interface ProjectState {
   /** SSH host that holds the open project, or null for a local project. */
   projectRemoteHost: string | null
   remoteStatus: RemoteStatus
+  /** Advances on every open, including when a restored session reopens the same root. */
+  projectOpenCount: number
   lastActiveFiles: Record<string, string>
   rememberActiveFile: (filePath: string) => void
   directoryTree: DirectoryEntry[] | null
@@ -164,6 +166,7 @@ export const useProjectStore = create<ProjectState>()(
       projectRoot: null,
       projectRemoteHost: null,
       remoteStatus: 'connected',
+      projectOpenCount: 0,
       lastActiveFiles: {},
       rememberActiveFile: (filePath) =>
         set((state) => {
@@ -209,6 +212,7 @@ export const useProjectStore = create<ProjectState>()(
             projectRoot,
             projectRemoteHost,
             remoteStatus: 'connected',
+            projectOpenCount: state.projectOpenCount + 1,
             directoryRefreshVersions: {},
             projectIndex: null,
             isResearchPanelOpen: saved?.open ?? false,
