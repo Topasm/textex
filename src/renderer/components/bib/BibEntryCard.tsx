@@ -8,6 +8,7 @@ import {
 } from '../research/referenceActions'
 import { ContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../ui/ContextMenu'
 import { ICON_SIZE } from '../ui/IconSystem'
+import { plainBibText } from '../../utils/bibText'
 
 interface BibEntryCardProps {
   entry: BibEntry
@@ -39,12 +40,13 @@ export const BibEntryCard = React.memo(function BibEntryCard({
   const { t } = useTranslation()
   const cardRef = useRef<HTMLDivElement | null>(null)
   const [menuAnchor, setMenuAnchor] = useState<ContextMenuAnchor | null>(null)
-  const cleanTitle = (entry.title || t('bibPanel.noTitle')).replace(/[{}]/g, '')
+  const cleanTitle = plainBibText(entry.title) || t('bibPanel.noTitle')
   let authors = entry.author || t('bibPanel.unknownAuthor')
   const authorList = authors.split(/\s+and\s+/)
   if (authorList.length > 1) {
     authors = authorList[0].trim() + ' et al.'
   }
+  authors = plainBibText(authors)
 
   const insert = useCallback(() => onInsert(`\\cite{${entry.key}}`), [entry.key, onInsert])
 

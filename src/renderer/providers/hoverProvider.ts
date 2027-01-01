@@ -1,6 +1,7 @@
 import type { editor as monacoEditor } from 'monaco-editor'
 import katex from 'katex'
 import type { BibEntry, LabelInfo } from '../../shared/types'
+import { plainBibText } from '../utils/bibText'
 
 type MonacoInstance = typeof import('monaco-editor')
 
@@ -113,10 +114,10 @@ export function registerHoverProvider(
         if (entry) {
           const parts: string[] = []
           parts.push(`**${entry.key}** (${entry.type})`)
-          if (entry.title) parts.push(`*${entry.title}*`)
-          if (entry.author) parts.push(`Author: ${entry.author}`)
+          if (entry.title) parts.push(`*${plainBibText(entry.title)}*`)
+          if (entry.author) parts.push(`Author: ${plainBibText(entry.author)}`)
           if (entry.year) parts.push(`Year: ${entry.year}`)
-          if (entry.journal) parts.push(`Journal: ${entry.journal}`)
+          if (entry.journal) parts.push(`Journal: ${plainBibText(entry.journal)}`)
           return {
             range: {
               startLineNumber: position.lineNumber,

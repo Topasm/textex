@@ -53,6 +53,7 @@ import {
 import { CollectionPicker } from './CollectionPicker'
 import { ReferenceRow } from './ReferenceRow'
 import { useZoteroSyncStore } from '../../store/useZoteroSyncStore'
+import { plainBibText } from '../../utils/bibText'
 
 const DEFAULT_CONFIG: ResearchConfig = {
   version: 1,
@@ -720,7 +721,7 @@ export function ZoteroReferences({
         const normalizedLower = normalized.toLocaleLowerCase('en-US')
         const hasProjectMatch = bibEntries.some((entry) =>
           [entry.key, entry.title, entry.author, entry.year].some((value) =>
-            value.toLocaleLowerCase('en-US').includes(normalizedLower)
+            plainBibText(value).toLocaleLowerCase('en-US').includes(normalizedLower)
           )
         )
         if (items.length === 0 && !hasProjectMatch) {

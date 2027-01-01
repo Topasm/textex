@@ -6,6 +6,7 @@ import type { CitationTooltipData } from '../hooks/preview/useCitationTooltip'
 import { useZoteroCitationPreview } from '../hooks/preview/useZoteroCitationPreview'
 import { errorMessage } from '../utils/errorMessage'
 import { ICON_SIZE } from './ui/IconSystem'
+import { plainBibText } from '../utils/bibText'
 
 interface CitationTooltipProps extends CitationTooltipData {
   onClose: () => void
@@ -79,8 +80,8 @@ function CitationTooltip({
       )}
       {entries.map((entry) => {
         const match = zotero.matches?.get(entry.key)
-        const title = match?.item.title || entry.title
-        const author = match?.item.author || entry.author
+        const title = match?.item.title || plainBibText(entry.title)
+        const author = match?.item.author || plainBibText(entry.author)
         const doi = (match?.item.doi || entry.doi)
           ?.trim()
           .replace(/^https?:\/\/(?:dx\.)?doi\.org\//iu, '')
@@ -101,7 +102,7 @@ function CitationTooltip({
             <div className="citation-tooltip-meta">
               {[
                 match?.item.year || entry.year,
-                match?.detail?.publication || entry.journal,
+                match?.detail?.publication || plainBibText(entry.journal ?? ''),
                 match?.item.type || entry.type
               ]
                 .filter(Boolean)

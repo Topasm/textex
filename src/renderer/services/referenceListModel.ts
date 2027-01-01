@@ -10,6 +10,7 @@ import type {
   ReferenceHealthSnapshot,
   ReferenceMatchKind
 } from './referenceHealth'
+import { plainBibText } from '../utils/bibText'
 
 /**
  * One list, one row type. The panel used to stack five conditional card groups
@@ -193,8 +194,8 @@ function projectRow(status: ReferenceHealthSnapshot['project'][number]): Referen
     id: `project:${status.entry.key}`,
     citekey: status.entry.key,
     itemKey: status.zoteroItem?.itemKey ?? null,
-    title: status.entry.title || status.entry.key,
-    author: status.entry.author,
+    title: plainBibText(status.entry.title) || status.entry.key,
+    author: plainBibText(status.entry.author),
     year: status.entry.year,
     origin: status.citationCount > 0 ? 'cited' : 'bibliography',
     citationCount: status.citationCount,

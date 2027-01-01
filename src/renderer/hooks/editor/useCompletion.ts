@@ -4,6 +4,7 @@ import { snippets } from '../../data/snippets'
 import { environments } from '../../data/environments'
 import { registerHoverProvider } from '../../providers/hoverProvider'
 import { useProjectStore } from '../../store/useProjectStore'
+import { plainBibText } from '../../utils/bibText'
 
 type MonacoInstance = typeof import('monaco-editor')
 
@@ -84,7 +85,7 @@ export function useCompletion(
             label: entry.key,
             kind: monaco.languages.CompletionItemKind.Reference,
             insertText: entry.key,
-            documentation: `${entry.author} (${entry.year})\n${entry.title}`,
+            documentation: plainBibText(`${entry.author} (${entry.year})\n${entry.title}`),
             detail: entry.type,
             range
           }))
