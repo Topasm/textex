@@ -3,6 +3,7 @@ import { subscribeWithSelector } from 'zustand/middleware'
 import type { AppUpdateMetadata, DocumentSymbolNode } from '../../shared/types'
 import type { LearnSectionId } from '../../shared/learningIds'
 import { normalizeDocumentId } from '../models/documentRegistry'
+import { isDataTablePath } from '../../shared/documentLanguage'
 
 export type UpdateStatus =
   | 'idle'
@@ -80,6 +81,9 @@ interface UiState {
    */
   proseModeDocumentIds: readonly string[]
 
+  /** Data files shown as text. They open as a table, so only exceptions are kept. */
+  dataTextDocumentIds: readonly string[]
+
   /**
    * Where the author is in the prose view, as a `.tex` source line.
    *
@@ -119,6 +123,7 @@ interface UiState {
   ) => void
   setProseMode: (filePath: string, enabled: boolean) => void
   forgetProseMode: (filePath: string) => void
+  setDataTableMode: (filePath: string, enabled: boolean) => void
   moveProseMode: (oldPath: string, newPath: string) => void
 }
 
@@ -127,6 +132,18 @@ export function proseModeFor(
   filePath: string | null
 ): boolean {
   return Boolean(filePath && state.proseModeDocumentIds.includes(normalizeDocumentId(filePath)))
+}
+
+/** CSV and TSV files show as a table until the person asks for the text. */
+export function dataTableModeFor(
+  state: Pick<UiState, 'dataTextDocumentIds'>,
+  filePath: string | null
+): boolean {
+  return Boolean(
+    filePath &&
+    isDataTablePath(filePath) &&
+    !state.dataTextDocumentIds.includes(normalizeDocumentId(filePath))
+  )
 }
 
 export function proseAnchorFor(
@@ -159,6 +176,7 @@ export const useUiStore = create<UiState>()(
     helpRequestedSection: null,
     openFeatureModals: [],
     proseModeDocumentIds: [],
+    dataTextDocumentIds: [],
     proseAnchors: {},
 
     setDraftModalOpen: (isDraftModalOpen) => set({ isDraftModalOpen }),
@@ -219,6 +237,17 @@ export const useUiStore = create<UiState>()(
           proseModeDocumentIds: enabled
             ? [...state.proseModeDocumentIds, documentId]
             : state.proseModeDocumentIds.filter((id) => id !== documentId)
+        }
+      }),
+    setDataTableMode: (filePath, enabled) =>
+      set((state) => {
+        const documentId = normalizeDocumentId(filePath)
+        const asText = state.dataTextDocumentIds.includes(documentId)
+        if (asText !== enabled) return state
+        return {
+          dataTextDocumentIds: enabled
+            ? state.dataTextDocumentIds.filter((id) => id !== documentId)
+            : [...state.dataTextDocumentIds, documentId]
         }
       }),
     forgetProseMode: (filePath) =>

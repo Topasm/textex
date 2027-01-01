@@ -1357,6 +1357,15 @@
     "commandPlaceholder": "KI bitten, diese Auswahl umzuwandeln…",
     "commandLabel": "KI-Befehl"
   },
+  "dataTable": {
+    "viewAs": "Daten anzeigen als",
+    "table": "Tabelle",
+    "text": "Text",
+    "summary": "{{rows}} Zeilen × {{columns}} Spalten",
+    "truncated": "Nur die ersten {{rows}} Zeilen werden angezeigt",
+    "empty": "Diese Datei enthält noch keine Daten.",
+    "row": "Zeile"
+  },
   "prosePane": {
     "showProse": "Prosaansicht anzeigen",
     "showTex": "TeX-Quelltext anzeigen",

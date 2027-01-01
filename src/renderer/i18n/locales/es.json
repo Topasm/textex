@@ -1357,6 +1357,15 @@
     "commandPlaceholder": "Pide a la IA que transforme esta selección…",
     "commandLabel": "Comando de IA"
   },
+  "dataTable": {
+    "viewAs": "Ver datos como",
+    "table": "Tabla",
+    "text": "Texto",
+    "summary": "{{rows}} filas × {{columns}} columnas",
+    "truncated": "Solo se muestran las primeras {{rows}} filas",
+    "empty": "Este archivo aún no tiene datos.",
+    "row": "Fila"
+  },
   "prosePane": {
     "showProse": "Mostrar la vista de prosa",
     "showTex": "Mostrar el código TeX",

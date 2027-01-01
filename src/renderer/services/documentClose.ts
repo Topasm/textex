@@ -25,5 +25,6 @@ export function closeEditorTab(filePath: string): boolean {
   void clearRecoveryForFile(filePath).catch(() => undefined)
   useEditorStore.getState().closeTab(filePath)
   useUiStore.getState().forgetProseMode(filePath)
+  useUiStore.getState().setDataTableMode(filePath, true)
   return true
 }

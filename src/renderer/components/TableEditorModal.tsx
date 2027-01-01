@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import '../platform/mapGetOrInsertComputed'
 import { DataGrid, Column, RenderEditCellContentProps } from 'react-data-grid'
 import { X } from 'lucide-react'
 import 'react-data-grid/lib/styles.css'

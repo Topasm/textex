@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSpelling } from '../../renderer/hooks/editor/useSpelling'
+import { useEditorStore } from '../../renderer/store/useEditorStore'
 import { useSettingsStore } from '../../renderer/store/useSettingsStore'
 
 describe('useSpelling', () => {
@@ -49,6 +50,14 @@ describe('useSpelling', () => {
     setModelMarkers.mock.lastCall![2].map(
       (marker: { startLineNumber: number }) => marker.startLineNumber
     )
+
+  it('does not check code', async () => {
+    useEditorStore.getState().openFileInTab('/project/train.py', '')
+    text = 'zzvar = 1'
+    await act(setup())
+    expect(spellCheck).not.toHaveBeenCalled()
+    useEditorStore.getState().resetEditor()
+  })
 
   it('moves markers with their lines and checks only what was inserted', async () => {
     text = 'zzone here\nplain words\nzztwo there'

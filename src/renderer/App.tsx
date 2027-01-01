@@ -53,7 +53,8 @@ import { useCompileStore } from './store/useCompileStore'
 import { useProjectStore } from './store/useProjectStore'
 import type { SidebarView } from './store/useProjectStore'
 import { usePdfStore } from './store/usePdfStore'
-import { useUiStore } from './store/useUiStore'
+import { dataTableModeFor, useUiStore } from './store/useUiStore'
+import { isDataTablePath } from '../shared/documentLanguage'
 import { useSettingsStore } from './store/useSettingsStore'
 import { useNotificationStore } from './store/useNotificationStore'
 import { deactivateProject, openProject } from './utils/openProject'
@@ -145,6 +146,9 @@ const HomeScreen = lazy(() => import('./components/HomeScreen'))
 const ProsePane = lazy(() =>
   import('./components/ProsePane').then((module) => ({ default: module.ProsePane }))
 )
+const DataTablePane = lazy(() =>
+  import('./components/DataTablePane').then((module) => ({ default: module.DataTablePane }))
+)
 const ProsePreview = lazy(() =>
   import('./components/ProsePreview').then((module) => ({ default: module.ProsePreview }))
 )
@@ -213,6 +217,7 @@ function App() {
   const settingsRequested = useUiStore((s) => s.settingsRequested)
   const helpRequestedSection = useUiStore((s) => s.helpRequestedSection)
   const isProseMode = useProseModeVisible(filePath)
+  const isDataTable = useUiStore((s) => dataTableModeFor(s, filePath))
   const pdfViewMode = useSettingsStore((s) => s.settings.pdfViewMode ?? 'continuous')
   const helpHasDocument = Boolean(filePath)
   const helpHasPdf = Boolean(pdfPath)
@@ -939,7 +944,14 @@ function App() {
                   data-prose-mode={isProseMode ? 'true' : 'false'}
                   onWheelCapture={pdfOnly ? undefined : handleWorkspaceSwipe}
                 >
-                  <div className="editor-surface__tex" hidden={isProseMode}>
+                  {filePath && isDataTablePath(filePath) && (
+                    <Suspense
+                      fallback={<LoadingFallback variant="pane" label={t('loading.editor')} />}
+                    >
+                      <DataTablePane key={filePath} filePath={filePath} />
+                    </Suspense>
+                  )}
+                  <div className="editor-surface__tex" hidden={isProseMode || isDataTable}>
                     <Suspense
                       fallback={<LoadingFallback variant="pane" label={t('loading.editor')} />}
                     >
