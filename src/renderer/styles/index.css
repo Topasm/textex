@@ -279,6 +279,14 @@
   box-sizing: border-box;
 }
 
+/* Form controls do not inherit the UI font by default. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 html,
 body,
 #root {
@@ -6982,7 +6990,10 @@ button.submission-check-finding:hover {
 .home-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-12);
+  width: 100%;
+  max-width: 760px;
   margin-bottom: 40px;
 }
 
@@ -6992,7 +7003,9 @@ button.submission-check-finding:hover {
 
 .home-action-btn {
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: center;
   gap: var(--space-8);
   padding: 10px var(--space-20);
   font-size: var(--font-lg);
@@ -7078,7 +7091,7 @@ button.submission-check-finding:hover {
 
 .home-recent {
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
 }
 
 .home-recent-title {

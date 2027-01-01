@@ -245,7 +245,7 @@
     },
     "appearance": {
       "theme": "Theme",
-      "themeDesc": "Choose how TexTex looks to you.",
+      "themeDesc": "Choose how TextEx looks to you.",
       "light": "Light",
       "dark": "Dark",
       "highContrast": "High contrast",

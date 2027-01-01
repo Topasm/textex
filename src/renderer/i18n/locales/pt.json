@@ -245,7 +245,7 @@
     },
     "appearance": {
       "theme": "Tema",
-      "themeDesc": "Escolha a aparência do TexTex.",
+      "themeDesc": "Escolha a aparência do TextEx.",
       "light": "Claro",
       "dark": "Escuro",
       "highContrast": "Alto contraste",
@@ -277,7 +277,7 @@
       "lineNumbers": "Números de linha",
       "lineNumbersDesc": "Mostrar números de linha na margem",
       "vimMode": "Modo Vim",
-      "vimModeDesc": "Atalhos de teclado estilo Vim (em breve)",
+      "vimModeDesc": "Atalhos de teclado estilo Vim",
       "autoHideSidebar": "Ocultar barra lateral automaticamente",
       "autoHideSidebarDesc": "A barra lateral se oculta e reaparece ao passar o mouse",
       "autoHideResearchPanel": "Ocultar painel de pesquisa automaticamente",

@@ -90,8 +90,9 @@ ErrorBoundary
   zoom, source synchronization and search controls belong to the sticky PDF toolbar inside the
   preview. The global toolbar contains document/project actions. Below 1200 px the Research
   panel returns below the title bar as an overlay so window controls remain reachable.
-- Left Navigator and right Research tabs display icons and text labels, with accessible names
-  and the same active underline.
+- Left Navigator and right Research tabs share accessible names and the same active underline.
+  Research tabs show icons and labels. Navigator tabs do so above 420 px; narrower, only the open
+  tab keeps its label and the others are icons with tooltips.
 - Uses an overlay with backdrop and Escape dismissal below 1200 px.
 - Visited tabs remain mounted while the panel is open, so Chat requests, queued prompts, draft
   text, and the Zotero inventory survive tab switches without repeating native work.
@@ -161,7 +162,8 @@ ErrorBoundary
 - Other commands (`Open`, `Open Folder`, `Save As`, `New from Template`, `Export`,
   `Settings`) are reached through the home screen, command palette, or keyboard shortcuts.
 - Save, compile, and SyncTeX controls are disabled until their required document or PDF exists,
-  avoiding controls that appear actionable but can only return without doing work.
+  avoiding controls that appear actionable but can only return without doing work. The home screen
+  omits document controls and the file name entirely.
 - The file tree and command palette can open the trusted project root in the system terminal.
 
 ### `EditorPane.tsx`
@@ -287,7 +289,7 @@ ErrorBoundary
   - `Error` (red dot) -- last compile failed
   - Diagnostic counts (error/warning) from compilation
   - Git branch indicator when in a git repo
-- Right side:
+- Right side (only while a document is open):
   - Spell check toggle: `Spell: On/Off` (clickable)
   - Section highlighting toggle
   - Cursor position (`Ln X, Col Y`) from Monaco's `onDidChangeCursorPosition`.

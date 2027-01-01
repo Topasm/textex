@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { PREVIEW_RESIZE_SETTLE_MS } from '../../constants'
+import { isPaneResizeActive, onPaneResizeEnd } from '../../services/paneResizeGesture'
 
 export interface ContainerSizeState {
   containerWidth: number | null
@@ -13,7 +14,8 @@ export interface ContainerSizeState {
  * The first measurement applies at once so the PDF can render. Later changes
  * settle for `PREVIEW_RESIZE_SETTLE_MS` before they apply: a divider drag
  * resizes the pane every frame, and re-laying out (and re-rasterizing) every
- * page at each intermediate width would stall the drag itself. A zero width
+ * page at each intermediate width would stall the drag itself. While a divider is
+ * held, nothing applies until it is released, however slow the frames are. A zero width
  * means the pane is not laid out, so the last real width is kept.
  */
 export function useContainerSize(
@@ -45,6 +47,7 @@ export function useContainerSize(
     if (!el) return
     let timer: ReturnType<typeof setTimeout> | null = null
     let latest: number | null = null
+    let heldByGesture = false
     const apply = (): void => {
       timer = null
       if (latest !== null) setContainerWidth(latest)
@@ -60,11 +63,23 @@ export function useContainerSize(
         return
       }
       if (timer !== null) clearTimeout(timer)
+      timer = null
+      if (isPaneResizeActive()) {
+        heldByGesture = true
+        return
+      }
+      timer = setTimeout(apply, PREVIEW_RESIZE_SETTLE_MS)
+    })
+    const unsubscribeGesture = onPaneResizeEnd(() => {
+      if (!heldByGesture) return
+      heldByGesture = false
+      if (timer !== null) clearTimeout(timer)
       timer = setTimeout(apply, PREVIEW_RESIZE_SETTLE_MS)
     })
     observer.observe(el)
     return () => {
       observer.disconnect()
+      unsubscribeGesture()
       if (timer !== null) clearTimeout(timer)
     }
   }, [containerRef])

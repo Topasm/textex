@@ -105,6 +105,12 @@
 }
 
 .prose-preview__block {
+  /* A long paper is tens of thousands of KaTeX nodes; off-screen passages skip
+     style and layout. `auto` remembers each passage's real height once seen. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+  /* This also stops margins collapsing between blocks, so the spacing below
+     lives on the bottom margin. */
   position: relative;
   margin-inline: calc(var(--space-12) * -1);
   padding-inline: var(--space-12);
@@ -234,13 +240,13 @@ h3.prose-preview__heading {
 }
 
 .prose-preview__math {
-  margin: var(--space-16) 0;
+  margin: var(--space-4) 0 var(--space-16);
   overflow-x: auto;
   text-align: center;
 }
 
 .prose-preview__protected {
-  margin: var(--space-16) 0;
+  margin: var(--space-4) 0 var(--space-16);
   padding: var(--space-8) var(--space-12);
   background: var(--ui-surface-panel);
   border: 1px solid var(--ui-border);
@@ -264,7 +270,7 @@ h3.prose-preview__heading {
 }
 
 .prose-preview__figure {
-  margin: var(--space-20) 0;
+  margin: var(--space-8) 0 var(--space-20);
   text-align: center;
 }
 

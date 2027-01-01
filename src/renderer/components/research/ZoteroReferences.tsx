@@ -31,6 +31,7 @@ import {
   addReferenceAtCursor,
   type ReferenceDragPayload
 } from './referenceActions'
+import { sameCitationUsages } from '../../services/citationUsageOverlay'
 import { buildReferenceHealth } from '../../services/referenceHealth'
 import {
   collectReferenceRows,
@@ -296,7 +297,11 @@ export function ZoteroReferences({
               requestedRefresh === refreshGeneration &&
               isCurrentScope(generation, root, apiPort)
             ) {
-              setCitationUsages(usages)
+              // Most keystrokes do not touch a citation; keeping the previous
+              // list then spares the whole health and row recomputation.
+              setCitationUsages((current) =>
+                sameCitationUsages(current, usages) ? current : usages
+              )
             }
           },
           () => undefined
@@ -813,9 +818,21 @@ export function ZoteroReferences({
     [isCurrentScope, port, projectRoot]
   )
 
-  const citeProjectReference = useCallback((citekey: string) => {
-    useEditorStore.getState().requestInsertAtCursor(`\\cite{${citekey}}`)
+  const citeRow = useCallback((row: ReferenceRowModel) => {
+    if (row.citekey) useEditorStore.getState().requestInsertAtCursor(`\\cite{${row.citekey}}`)
   }, [])
+
+  const toggleExpandedRow = useCallback((id: string) => {
+    setExpandedRowId((current) => (current === id ? null : id))
+  }, [])
+
+  const findSource = useCallback(
+    (citekey: string) => {
+      setQuery(citekey)
+      void runSearch(citekey)
+    },
+    [runSearch, setQuery]
+  )
 
   const openCitationLocation = useCallback(
     (location: CitationLocation) => {
@@ -1265,16 +1282,13 @@ export function ZoteroReferences({
                     ? 'ready'
                     : 'checking'
             }
-            onToggleExpanded={(id) => setExpandedRowId((current) => (current === id ? null : id))}
-            onCite={(target) => target.citekey && citeProjectReference(target.citekey)}
-            onAddToBibliography={(target) => void addToBibliography(target)}
-            onAddAndCite={(target) => void addAndCite(target)}
-            onOpenInZotero={(target) => void openInZotero(target)}
-            onOpenLocation={(location) => void openCitationLocation(location)}
-            onFindSource={(citekey) => {
-              setQuery(citekey)
-              void runSearch(citekey)
-            }}
+            onToggleExpanded={toggleExpandedRow}
+            onCite={citeRow}
+            onAddToBibliography={addToBibliography}
+            onAddAndCite={addAndCite}
+            onOpenInZotero={openInZotero}
+            onOpenLocation={openCitationLocation}
+            onFindSource={findSource}
             onAddToChat={onAddToChat}
           />
         ))}

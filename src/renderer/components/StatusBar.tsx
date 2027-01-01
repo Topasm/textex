@@ -15,6 +15,7 @@ const StatusBar = React.memo(function StatusBar() {
   const { t } = useTranslation()
   const compileStatus = useCompileStore((s) => s.compileStatus)
   const activeDownload = useCompileStore(selectActiveSupportFileDownload)
+  const hasDocument = useEditorStore((s) => Boolean(s.filePath))
   const cursorLine = useEditorStore((s) => s.cursorLine)
   const cursorColumn = useEditorStore((s) => s.cursorColumn)
   const diagnostics = useCompileStore((s) => s.diagnostics)
@@ -112,36 +113,39 @@ const StatusBar = React.memo(function StatusBar() {
           </span>
         )}
       </div>
-      <div className="status-right">
-        <button
-          type="button"
-          className="status-action status-spellcheck"
-          data-responsive-priority="secondary"
-          onClick={() =>
-            useSettingsStore
-              .getState()
-              .updateSetting('sectionHighlightEnabled', !sectionHighlightEnabled)
-          }
-          title={t('statusBar.toggleSectionHighlight')}
-        >
-          {t('statusBar.sections')}:{' '}
-          {sectionHighlightEnabled ? t('statusBar.on') : t('statusBar.off')}
-        </button>
-        <button
-          type="button"
-          className="status-action status-spellcheck"
-          data-responsive-priority="secondary"
-          onClick={() =>
-            useSettingsStore.getState().updateSetting('spellCheckEnabled', !spellCheckEnabled)
-          }
-          title={t('statusBar.toggleSpellCheck')}
-        >
-          {t('statusBar.spell')}: {spellCheckEnabled ? t('statusBar.on') : t('statusBar.off')}
-        </button>
-        <span className="status-cursor" data-responsive-priority="primary">
-          {t('statusBar.ln')} {cursorLine}, {t('statusBar.col')} {cursorColumn}
-        </span>
-      </div>
+      {/* Editor state means nothing until a document is open. */}
+      {hasDocument && (
+        <div className="status-right">
+          <button
+            type="button"
+            className="status-action status-spellcheck"
+            data-responsive-priority="secondary"
+            onClick={() =>
+              useSettingsStore
+                .getState()
+                .updateSetting('sectionHighlightEnabled', !sectionHighlightEnabled)
+            }
+            title={t('statusBar.toggleSectionHighlight')}
+          >
+            {t('statusBar.sections')}:{' '}
+            {sectionHighlightEnabled ? t('statusBar.on') : t('statusBar.off')}
+          </button>
+          <button
+            type="button"
+            className="status-action status-spellcheck"
+            data-responsive-priority="secondary"
+            onClick={() =>
+              useSettingsStore.getState().updateSetting('spellCheckEnabled', !spellCheckEnabled)
+            }
+            title={t('statusBar.toggleSpellCheck')}
+          >
+            {t('statusBar.spell')}: {spellCheckEnabled ? t('statusBar.on') : t('statusBar.off')}
+          </button>
+          <span className="status-cursor" data-responsive-priority="primary">
+            {t('statusBar.ln')} {cursorLine}, {t('statusBar.col')} {cursorColumn}
+          </span>
+        </div>
+      )}
     </div>
   )
 })

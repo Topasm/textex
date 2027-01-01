@@ -87,6 +87,7 @@ import {
   type CompileOptions
 } from './services/compileCoordinator'
 import { ICON_SIZE } from './components/ui/IconSystem'
+import type { ReferenceDragPayload } from './components/research/referenceActions'
 import { installCrashRecoveryAutosnapshot } from './services/crashRecovery'
 import { prepareDocumentsForManualCompile } from './services/compilePersistenceCoordinator'
 import { flushAllPendingDocumentEdits } from './services/pendingDocumentEdits'
@@ -389,6 +390,21 @@ function App() {
     if (!dirPath) return
     await openProject(dirPath)
   }, [])
+
+  // Stable, because the reference list memoizes its rows on this callback.
+  const handleAddReferenceToChat = useCallback(
+    (payload: ReferenceDragPayload): void => {
+      if (!useProjectStore.getState().projectRoot) {
+        useNotificationStore.getState().pushNotification({
+          tone: 'warning',
+          message: t('researchPanel.openProjectForChatReference')
+        })
+        return
+      }
+      useProjectStore.getState().queueChatReference(payload)
+    },
+    [t]
+  )
 
   // ---- Close project ----
   const handleCloseProject = useCallback(async (): Promise<void> => {
@@ -739,16 +755,7 @@ function App() {
             {sidebarView === 'outline' && <OutlinePanel />}
             {sidebarView === 'references' && (
               <ReferencesPanel
-                onAddToChat={(payload) => {
-                  if (!useProjectStore.getState().projectRoot) {
-                    useNotificationStore.getState().pushNotification({
-                      tone: 'warning',
-                      message: t('researchPanel.openProjectForChatReference')
-                    })
-                    return
-                  }
-                  useProjectStore.getState().queueChatReference(payload)
-                }}
+                onAddToChat={handleAddReferenceToChat}
                 onOpenProblems={() => useProjectStore.getState().openResearchPanel('problems')}
               />
             )}

@@ -353,7 +353,9 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
                 <FolderOpen size={ICON_SIZE.prominent} className="home-recent-item-icon" />
                 <span className="home-recent-item-info">
                   <span className="home-recent-item-title">{project.title || project.name}</span>
-                  <span className="home-recent-item-folder">{project.name}</span>
+                  <span className="home-recent-item-folder" title={project.path}>
+                    {project.path}
+                  </span>
                 </span>
                 <span className="home-recent-item-meta">
                   <span className="home-recent-item-date">

@@ -67,6 +67,7 @@ afterEach(() => {
 
 describe('Workspace toolbars', () => {
   it('renders the slim document toolbar actions', () => {
+    useProjectStore.setState({ projectRoot: '/test' })
     const { container } = render(
       <>
         <Toolbar {...defaultProps} />
@@ -110,7 +111,15 @@ describe('Workspace toolbars', () => {
     expect(screen.queryByTitle(/File operations/)).not.toBeInTheDocument()
   })
 
+  it('leaves document controls off the home screen', () => {
+    render(<Toolbar {...defaultProps} />)
+    expect(screen.queryByRole('button', { name: /Quick Save/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Compile LaTeX/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('Untitled')).not.toBeInTheDocument()
+  })
+
   it('shows Untitled when no file is open', () => {
+    useProjectStore.setState({ projectRoot: '/test' })
     render(
       <>
         <Toolbar {...defaultProps} />
@@ -196,6 +205,7 @@ describe('Workspace toolbars', () => {
   })
 
   it('uses one typed drag path for structural space without hijacking interactive controls', () => {
+    useProjectStore.setState({ projectRoot: '/test' })
     const { container } = render(
       <>
         <Toolbar {...defaultProps} />
@@ -267,6 +277,7 @@ describe('Workspace toolbars', () => {
   })
 
   it('never claims a double-click that lands on an interactive control', () => {
+    useProjectStore.setState({ projectRoot: '/test' })
     render(
       <>
         <Toolbar {...defaultProps} />
@@ -395,6 +406,7 @@ describe('Workspace toolbars', () => {
   })
 
   it('disables document actions until their required document output exists', () => {
+    useProjectStore.setState({ projectRoot: '/test' })
     render(
       <>
         <Toolbar {...defaultProps} />
@@ -502,6 +514,7 @@ describe('Workspace toolbars', () => {
   })
 
   it('teaches each accelerator in the control tooltip', () => {
+    useProjectStore.setState({ projectRoot: '/test' })
     render(
       <>
         <Toolbar {...defaultProps} />
