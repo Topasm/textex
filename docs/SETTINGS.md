@@ -88,6 +88,7 @@ TextEx integrates [Prettier](https://prettier.io/) for opinionated, consistent L
 ### Usage
 - **Manual**: Press `Shift+Alt+F` (or `Shift+Option+F` on macOS) to format the current document.
 - **On Save**: Enable "Format on Save" in settings to automatically format whenever you save the file (`Ctrl+S`).
+- **Scope**: Formatting applies to LaTeX files only. Code, data, and bibliography files are saved as written.
 
 ## Syntax Highlighting
 

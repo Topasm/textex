@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useEditorCommands } from '../../renderer/hooks/editor/useEditorCommands'
+import { useEditorStore } from '../../renderer/store/useEditorStore'
 
 const { formatLatexMock } = vi.hoisted(() => ({
   formatLatexMock: vi.fn()
@@ -60,6 +61,19 @@ function formatCommand(editor: ReturnType<typeof createEditor>['editor']): () =>
 describe('useEditorCommands formatting', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    useEditorStore.getState().resetEditor()
+  })
+
+  it('leaves code files alone', async () => {
+    useEditorStore.getState().openFileInTab('/project/train.py', 'source')
+    const { editor, monaco } = createEditor()
+    const { result } = renderHook(() => useEditorCommands())
+    act(() => result.current(editor as never, monaco as never))
+
+    await formatCommand(editor)()
+
+    expect(formatLatexMock).not.toHaveBeenCalled()
+    expect(editor.executeEdits).not.toHaveBeenCalled()
   })
 
   it('does not apply a delayed format after the Monaco model version changes', async () => {

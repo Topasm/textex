@@ -6,6 +6,7 @@ import { useNotificationStore } from '../store/useNotificationStore'
 import { formatLatex } from '../utils/formatter'
 import { isCurrentProjectTransitionSnapshot, openProject } from '../utils/openProject'
 import { errorMessage } from '../utils/errorMessage'
+import { isLatexDocument } from '../../shared/documentLanguage'
 import { documentRegistry } from '../models/documentRegistry'
 import { flushPendingDocumentEdits } from '../services/pendingDocumentEdits'
 import { documentDiskWrite } from '../services/documentDiskWrite'
@@ -53,7 +54,8 @@ export function useFileOps(): FileOps {
     if (!initialSnapshot) return
     let snapshotToSave = initialSnapshot
 
-    if (settings.formatOnSave) {
+    // The LaTeX formatter reflows lines, which would destroy code and data.
+    if (settings.formatOnSave && isLatexDocument(filePath)) {
       try {
         const formatted = await formatLatex(snapshotToSave.text)
         if (saveRequestId !== saveRequestIdRef.current) return
