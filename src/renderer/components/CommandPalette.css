@@ -34,6 +34,30 @@
   color: var(--text-secondary);
 }
 
+.command-palette-mode {
+  height: 28px;
+  margin-left: auto;
+  margin-right: var(--space-8);
+  padding: 0 var(--space-10);
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control);
+  cursor: pointer;
+}
+
+.command-palette-mode:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.command-palette-mode:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .command-palette-close {
   display: inline-flex;
   align-items: center;
@@ -53,8 +77,9 @@
   background: var(--bg-hover);
 }
 
-.command-palette-close:focus-visible,
-.command-palette-search input:focus-visible {
+/* The search field draws its focus ring on the whole box, not the bare input. */
+.command-palette-mode:focus-visible,
+.command-palette-close:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

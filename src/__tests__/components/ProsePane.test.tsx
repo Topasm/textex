@@ -335,6 +335,34 @@ describe('ProsePreview', () => {
     expect(math?.querySelector('.katex')).not.toBeNull()
   })
 
+  it('typesets ties and labels instead of printing their source', () => {
+    useEditorStore
+      .getState()
+      .openFileInTab(
+        '/project/ties.tex',
+        '\\begin{document}\nSee Figure~\\ref{fig:arch}.\n\n\\begin{equation}\\label{eq:one}\n  y = x\n\\end{equation}\n\\end{document}'
+      )
+    const { container } = render(<ProsePreview />)
+    expect(container.querySelector('.prose-preview__paragraph')?.textContent).toBe(
+      'See Figure\u00a0fig:arch.'
+    )
+    expect(container.querySelector('.prose-preview__math')?.textContent).not.toContain('label')
+  })
+
+  it('leaves untouched equations alone when lines are added above them', () => {
+    const { container } = render(<ProsePreview />)
+    const equation = container.querySelector('.prose-preview__math .katex')
+    act(() => {
+      useEditorStore.getState().applyDocumentEdits(filePath, 'programmatic', [
+        {
+          range: { start: { line: 1, column: 1 }, end: { line: 1, column: 1 } },
+          text: '% note\n'
+        }
+      ])
+    })
+    expect(container.querySelector('.prose-preview__math .katex')).toBe(equation)
+  })
+
   it('never shows the preamble', () => {
     const { container } = render(<ProsePreview />)
     expect(container.textContent).not.toContain('documentclass')

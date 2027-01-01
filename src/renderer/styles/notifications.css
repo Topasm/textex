@@ -1,11 +1,12 @@
 .notification-center {
   position: fixed;
-  top: 52px;
+  /* Below the title bar and the panel tab row, so a toast never hides their controls. */
+  top: calc(var(--app-toolbar-height) * 2 + var(--space-8));
   right: 16px;
   z-index: var(--z-background-notification, 900);
   display: flex;
   width: min(380px, calc(100vw - 32px));
-  max-height: calc(100vh - 88px);
+  max-height: calc(100vh - var(--app-toolbar-height) * 2 - 44px);
   flex-direction: column;
   gap: var(--space-8);
   overflow-y: auto;

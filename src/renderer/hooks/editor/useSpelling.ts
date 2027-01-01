@@ -41,6 +41,45 @@ function extractWordsFromLine(line: string, lineNumber: number): WordInfo[] {
   return words
 }
 
+/**
+ * Compares two versions of a document line by line.
+ *
+ * Lines are matched from both ends, so inserting or deleting lines leaves
+ * everything below the edit untouched. `carried` maps a previous 1-based line
+ * number to its current one, or null when that line has to be checked again.
+ */
+function diffLines(
+  previous: string[],
+  current: string[]
+): { changed: number[]; carried: (lineNumber: number) => number | null } {
+  const shared = Math.min(previous.length, current.length)
+  let prefix = 0
+  while (prefix < shared && previous[prefix] === current[prefix]) prefix += 1
+  let suffix = 0
+  while (
+    suffix < shared - prefix &&
+    previous[previous.length - 1 - suffix] === current[current.length - 1 - suffix]
+  ) {
+    suffix += 1
+  }
+
+  const shift = current.length - previous.length
+  const changed = new Set<number>()
+  for (let index = prefix; index < current.length - suffix; index += 1) {
+    // With no lines added or removed, separate edits are still told apart.
+    if (shift !== 0 || previous[index] !== current[index]) changed.add(index)
+  }
+  return {
+    changed: [...changed],
+    carried: (lineNumber) => {
+      const index = lineNumber - 1
+      if (index >= previous.length - suffix) return lineNumber + shift
+      if (index < prefix) return lineNumber
+      return shift === 0 && !changed.has(index) ? lineNumber : null
+    }
+  }
+}
+
 /** Lazy initialization: skip spell check until first content edit after mount. */
 let spellCheckInitialized = false
 
@@ -76,58 +115,52 @@ export function useSpelling({ enabled, editorRef, monacoRef }: UseSpellingParams
     const modelVersion = model.getVersionId()
     const lines = text.split('\n')
     const prevLines = prevLinesRef.current
-    const prevMarkers = prevMarkersRef.current
 
-    // Determine which lines changed (incremental diff)
-    const changedLineIndices: number[] = []
-    for (let i = 0; i < lines.length; i++) {
-      if (i >= prevLines.length || lines[i] !== prevLines[i]) {
-        changedLineIndices.push(i)
-      }
-    }
-    // Lines removed (prevLines was longer)
-    for (let i = lines.length; i < prevLines.length; i++) {
-      prevMarkers.delete(i + 1) // clean up removed line markers
-    }
+    const { changed, carried } = diffLines(prevLines, lines)
+    if (changed.length === 0 && lines.length === prevLines.length) return
 
-    // If no lines changed and line count is same, nothing to do
-    if (changedLineIndices.length === 0 && lines.length === prevLines.length) {
-      return
-    }
-
-    // Extract words only from changed lines
-    const wordsToCheck: WordInfo[] = []
-    for (const i of changedLineIndices) {
-      const lineWords = extractWordsFromLine(lines[i], i + 1) // 1-indexed line number
-      wordsToCheck.push(...lineWords)
+    // Markers of untouched lines move with their line instead of being rechecked.
+    const nextMarkers = new Map<number, monacoEditor.IMarkerData[]>()
+    for (const [lineNumber, markers] of prevMarkersRef.current) {
+      const nextLineNumber = carried(lineNumber)
+      if (nextLineNumber === null) continue
+      nextMarkers.set(
+        nextLineNumber,
+        nextLineNumber === lineNumber
+          ? markers
+          : markers.map((marker) => ({
+              ...marker,
+              startLineNumber: nextLineNumber,
+              endLineNumber: nextLineNumber
+            }))
+      )
     }
 
-    // Update stored lines
-    prevLinesRef.current = lines
+    // The cache is committed only with the markers that match it, so a result
+    // dropped as stale or failed leaves its lines to be checked again.
+    const publish = (): void => {
+      prevLinesRef.current = lines
+      prevMarkersRef.current = nextMarkers
+      monaco.editor.setModelMarkers(model, 'spellcheck', Array.from(nextMarkers.values()).flat())
+    }
 
-    if (wordsToCheck.length === 0) {
-      // Clear markers for changed lines that now have no words
-      for (const i of changedLineIndices) {
-        prevMarkers.delete(i + 1)
-      }
-      // Rebuild all markers from cache
-      const allMarkers = Array.from(prevMarkers.values()).flat()
-      monaco.editor.setModelMarkers(model, 'spellcheck', allMarkers)
+    const wordsByLine = changed
+      .map((index) => extractWordsFromLine(lines[index], index + 1))
+      .filter((words) => words.length > 0)
+    if (wordsByLine.length === 0) {
+      publish()
       return
     }
 
     try {
       // Deduplicate words before sending to the spell checker
-      const uniqueWordTexts = [...new Set(wordsToCheck.map((w) => w.word))]
+      const uniqueWordTexts = [...new Set(wordsByLine.flatMap((words) => words.map((w) => w.word)))]
       const misspelled = await window.api.spellCheck(uniqueWordTexts)
       if (editor.getModel() !== model || model.getVersionId() !== modelVersion) return
       const misspelledSet = new Set(misspelled.map((w) => w.toLowerCase()))
 
-      // Build markers for changed lines
-      for (const i of changedLineIndices) {
-        const lineNumber = i + 1
-        const lineWords = wordsToCheck.filter((w) => w.line === lineNumber)
-        const lineMarkers: monacoEditor.IMarkerData[] = lineWords
+      for (const words of wordsByLine) {
+        const lineMarkers: monacoEditor.IMarkerData[] = words
           .filter((w) => misspelledSet.has(w.word.toLowerCase()))
           .map((w) => ({
             severity: monaco.MarkerSeverity.Info,
@@ -138,16 +171,9 @@ export function useSpelling({ enabled, editorRef, monacoRef }: UseSpellingParams
             message: `"${w.word}" may be misspelled`,
             source: 'spellcheck'
           }))
-        if (lineMarkers.length > 0) {
-          prevMarkers.set(lineNumber, lineMarkers)
-        } else {
-          prevMarkers.delete(lineNumber)
-        }
+        if (lineMarkers.length > 0) nextMarkers.set(words[0].line, lineMarkers)
       }
-
-      // Combine all markers from cache
-      const allMarkers = Array.from(prevMarkers.values()).flat()
-      monaco.editor.setModelMarkers(model, 'spellcheck', allMarkers)
+      publish()
     } catch {
       // ignore spell check errors
     }
@@ -189,7 +215,6 @@ export function useSpelling({ enabled, editorRef, monacoRef }: UseSpellingParams
   useEffect(() => {
     const monacoInstance = monacoRef.current
     const editorInstance = editorRef.current
-    const markersMap = prevMarkersRef.current
     const timerId = spellTimerRef.current
     return () => {
       clearTimeout(timerId)
@@ -200,7 +225,7 @@ export function useSpelling({ enabled, editorRef, monacoRef }: UseSpellingParams
         }
       }
       prevLinesRef.current = []
-      markersMap.clear()
+      prevMarkersRef.current = new Map()
     }
   }, [editorRef, monacoRef])
 

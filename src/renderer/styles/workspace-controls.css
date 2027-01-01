@@ -89,6 +89,31 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Five labels do not fit the default sidebar: they all clipped to one letter.
+   The open tab keeps its name; the others are icons with a tooltip. */
+@container panel (max-width: 420px) {
+  .sidebar-tab:not(.active) > .sidebar-tab-label {
+    display: none;
+  }
+  .panel-tabs > .sidebar-tab.active {
+    flex-shrink: 0;
+  }
+}
+/* The row's circle already says "in the project, not cited", so a narrow
+   sidebar gives that space to the title. */
+@container panel (max-width: 320px) {
+  .reference-row-origin.bibliography {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+}
+.reference-row:not(.expanded) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 46px;
+}
 .toolbar-research-toggle {
   gap: var(--space-4);
   width: auto;

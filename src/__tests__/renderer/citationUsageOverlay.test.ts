@@ -1,10 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import {
   overlayCitationUsages,
-  parseCitationUsages
+  parseCitationUsages,
+  sameCitationUsages
 } from '../../renderer/services/citationUsageOverlay'
 
 describe('citation usage overlays', () => {
+  it('tells unchanged citations from moved or recounted ones', () => {
+    const before = parseCitationUsages('\\cite{alpha}\ntext', '/p/main.tex')
+    expect(
+      sameCitationUsages(before, parseCitationUsages('\\cite{alpha}\nmore text', '/p/main.tex'))
+    ).toBe(true)
+    expect(sameCitationUsages(before, parseCitationUsages('\n\\cite{alpha}', '/p/main.tex'))).toBe(
+      false
+    )
+    expect(
+      sameCitationUsages(before, parseCitationUsages('\\cite{alpha,alpha}', '/p/main.tex'))
+    ).toBe(false)
+  })
+
   it('parses supported citation commands and ignores comments', () => {
     expect(
       parseCitationUsages(String.raw`\cite{alpha,beta} % \cite{ignored}

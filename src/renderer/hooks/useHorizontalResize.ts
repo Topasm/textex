@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent } from 'react'
+import { beginPaneResize } from '../services/paneResizeGesture'
 
 interface HorizontalResizeOptions {
   enabled?: boolean
@@ -71,6 +72,7 @@ export function useHorizontalResize({
       }
       const up = (): void => stopResize()
 
+      const endPaneResize = beginPaneResize()
       cleanupRef.current = () => {
         if (frame !== null) window.cancelAnimationFrame(frame)
         frame = null
@@ -85,6 +87,7 @@ export function useHorizontalResize({
         window.removeEventListener('mouseup', up)
         window.removeEventListener('blur', up)
         callbacks.onStop?.()
+        endPaneResize()
       }
 
       callbacks.onStart?.()

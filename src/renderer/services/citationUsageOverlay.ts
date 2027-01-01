@@ -45,6 +45,27 @@ export function parseCitationUsages(content: string, filePath?: string): Citatio
     .sort((left, right) => left.citekey.localeCompare(right.citekey))
 }
 
+/** True when both lists describe the same citations at the same places. */
+export function sameCitationUsages(left: CitationUsage[], right: CitationUsage[]): boolean {
+  if (left === right) return true
+  if (left.length !== right.length) return false
+  return left.every((usage, index) => {
+    const other = right[index]
+    const locations = usage.locations ?? []
+    const otherLocations = other.locations ?? []
+    return (
+      usage.citekey === other.citekey &&
+      usage.count === other.count &&
+      locations.length === otherLocations.length &&
+      locations.every(
+        (location, position) =>
+          location.file === otherLocations[position].file &&
+          location.line === otherLocations[position].line
+      )
+    )
+  })
+}
+
 function sourceLineAt(lineStarts: number[], offset: number): number {
   let low = 0
   let high = lineStarts.length

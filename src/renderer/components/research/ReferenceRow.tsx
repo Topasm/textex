@@ -2,7 +2,7 @@ import { ReferenceEvidence } from './ReferenceEvidence'
 import { useEditorStore } from '../../store/useEditorStore'
 import { documentRegistry } from '../../models/documentRegistry'
 import { parseCitationUsages } from '../../services/citationUsageOverlay'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BookPlus,
@@ -85,8 +85,11 @@ function dragPayload(row: ReferenceRowModel, port: number): ReferenceDragPayload
  * bibliography — is an explicit action in the expanded row or the context menu,
  * because the previous one-click "Add & cite" button edited both the `.bib`
  * file and the open document from a single stray click.
+ *
+ * Memoized because a bibliography can hold thousands of rows and the list
+ * re-renders while the author types; callers must pass stable callbacks.
  */
-export function ReferenceRow({
+export const ReferenceRow = memo(function ReferenceRow({
   row,
   projectRoot,
   port,
@@ -103,8 +106,6 @@ export function ReferenceRow({
   onAddToChat
 }: ReferenceRowProps) {
   const { t } = useTranslation()
-  useEditorStore((state) => state.revision)
-  useEditorStore((state) => state.openFiles)
   const articleRef = useRef<HTMLElement | null>(null)
   const [menuAnchor, setMenuAnchor] = useState<ContextMenuAnchor | null>(null)
   const [detail, setDetail] = useState<ZoteroItemDetail | null>(() =>
@@ -416,7 +417,7 @@ export function ReferenceRow({
       )}
     </article>
   )
-}
+})
 
 function CitationPassage({
   file,
@@ -427,6 +428,9 @@ function CitationPassage({
   line: number
   citekey: string | null
 }) {
+  // Only an expanded row shows passages, so only it follows the live buffer.
+  useEditorStore((state) => state.revision)
+  useEditorStore((state) => state.openFiles)
   const text = documentRegistry.getModel(file)?.snapshot().text
   if (!text || !citekey) return null
   const locations = parseCitationUsages(text, file).find(
