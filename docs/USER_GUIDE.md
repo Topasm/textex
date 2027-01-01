@@ -70,6 +70,7 @@ chmod +x TextEx_*.AppImage
 
 ## Creating a New Project
 - **Open Folder**: Use **Open Folder** on the home screen to select a project directory.
+- **Open over SSH**: Edit a paper that lives on a remote Linux computer. See [Working over SSH](#working-over-ssh).
 - **Guided Demo Paper**: Create a disposable, compile-ready paper that walks through citations, Research Chat, submission checks, compiler switching, and Overleaf export.
 - **Use Templates**: Use **New from Template** to start quickly with a pre-configured LaTeX template (article, beamer, thesis, letter, and more).
 - **Learn TextEx**: Open the searchable in-app guide from the home screen, the native **Help** menu,
@@ -79,6 +80,25 @@ chmod +x TextEx_*.AppImage
 <p align="center">
   <img src="images/template-gallery.png" alt="Template gallery with built-in LaTeX templates" width="900" />
 </p>
+
+## Working over SSH
+
+Use this when your experiments, data, and paper are on a remote computer. Files stay there: TextEx
+edits and compiles them in place and brings back only what you open, so there is no copy to sync.
+
+1. Make sure `ssh your-server` works in a terminal without asking for a password, and that the server
+   has a `Host` entry in `~/.ssh/config`.
+2. Choose **Open over SSH** on the home screen, pick the server, and choose the project folder.
+
+- The first connection installs a small helper in `~/.textex-server` on the server. It opens no port
+  and stops when you disconnect.
+- Files written by your experiments, such as new figures, appear in the file tree by themselves.
+- The status bar shows the connection. If it drops, TextEx reconnects by itself and your unsaved text
+  stays in the editor. If a file changed on the server in the meantime, TextEx asks which version to keep.
+- PDFs are compiled on the server. With Tectonic the server needs internet access the first time; with
+  pdfLaTeX it needs TeX Live and `latexmk`.
+- Servers must run 64-bit Linux (x86_64 or ARM). Research Chat, Zotero project changes, document and
+  Overleaf export, and the system terminal are not available over SSH yet.
 
 ## Multi-File Projects
 

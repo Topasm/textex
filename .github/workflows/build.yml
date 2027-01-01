@@ -128,6 +128,12 @@ jobs:
       - name: Run Rust lints
         run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml -- -D warnings
 
+      - name: Test and lint the remote project server
+        run: |
+          flags="--locked --manifest-path src-tauri/Cargo.toml --no-default-features --features remote-server --bin textex-remote-server"
+          cargo test $flags
+          cargo clippy $flags -- -D warnings
+
       - name: Verify generated license notices
         shell: bash
         run: |
@@ -179,11 +185,36 @@ jobs:
           )
           test "$successful_main_runs" -ge 1
 
+  remote-server:
+    runs-on: ubuntu-latest
+    name: Remote Project Servers
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.97.1 --profile minimal
+
+      - name: Build static Linux servers for SSH projects
+        run: node scripts/build-remote-server.js
+
+      - name: Upload servers for every package
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: remote-project-servers
+          path: resources/remote-server/textex-remote-server-*
+          if-no-files-found: error
+          retention-days: 1
+
   build:
-    needs: [lint, test, rust-test, release-preflight]
+    needs: [lint, test, rust-test, release-preflight, remote-server]
     if: >-
       always() &&
       needs.release-preflight.result == 'success' &&
+      needs.remote-server.result == 'success' &&
       (
         (
           startsWith(github.ref, 'refs/tags/v') &&
@@ -299,6 +330,15 @@ jobs:
           node scripts/prepare-tectonic-cache-seed.js --check
 
           find src-tauri/binaries -maxdepth 1 -type f -print
+
+      - name: Add servers for SSH projects
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          name: remote-project-servers
+          path: resources/remote-server
+
+      - name: Verify servers for SSH projects
+        run: node scripts/build-remote-server.js --check
 
       - name: Verify updater signing configuration
         if: startsWith(github.ref, 'refs/tags/v')

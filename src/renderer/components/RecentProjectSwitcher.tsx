@@ -3,6 +3,7 @@ import { ICON_SIZE } from './ui/IconSystem'
 import { Check, ChevronDown, FolderKanban, Pin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { RecentProject } from '../../shared/types'
+import { projectIdentity } from '../../shared/remoteProject'
 import { projectPathKey } from '../services/projectIndex'
 import { useProjectStore } from '../store/useProjectStore'
 import { focusCollectionItem, type CollectionFocusPosition } from '../utils/collectionFocus'
@@ -21,7 +22,9 @@ function projectLabel(project: RecentProject): string {
 
 export function RecentProjectSwitcher() {
   const { t } = useTranslation()
-  const projectRoot = useProjectStore((state) => state.projectRoot)
+  const projectRoot = useProjectStore((state) =>
+    state.projectRoot ? projectIdentity(state.projectRoot, state.projectRemoteHost) : null
+  )
   const [isOpen, setIsOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [recentProjects, setRecentProjects] = useState<RecentProject[]>([])

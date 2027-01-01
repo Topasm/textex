@@ -37,6 +37,7 @@ interface UiState {
 
   // Template gallery
   isTemplateGalleryOpen: boolean
+  isRemoteProjectOpen: boolean
 
   // Auto-update
   updateStatus: UpdateStatus
@@ -94,6 +95,7 @@ interface UiState {
   toggleDraftModal: () => void
   toggleTemplateGallery: () => void
   setTemplateGalleryOpen: (open: boolean) => void
+  setRemoteProjectOpen: (open: boolean) => void
   setUpdateStatus: (status: UpdateStatus) => void
   setUpdateMetadata: (metadata: AppUpdateMetadata | null) => void
   setUpdateProgress: (progress: number | null) => void
@@ -143,6 +145,7 @@ export const useUiStore = create<UiState>()(
   subscribeWithSelector((set) => ({
     isDraftModalOpen: false,
     isTemplateGalleryOpen: false,
+    isRemoteProjectOpen: false,
     updateStatus: 'idle',
     updateMetadata: null,
     updateProgress: null,
@@ -163,6 +166,7 @@ export const useUiStore = create<UiState>()(
     toggleTemplateGallery: () =>
       set((state) => ({ isTemplateGalleryOpen: !state.isTemplateGalleryOpen })),
     setTemplateGalleryOpen: (isTemplateGalleryOpen) => set({ isTemplateGalleryOpen }),
+    setRemoteProjectOpen: (isRemoteProjectOpen) => set({ isRemoteProjectOpen }),
     setUpdateStatus: (updateStatus) => set({ updateStatus }),
     setUpdateMetadata: (updateMetadata) => set({ updateMetadata }),
     setUpdateProgress: (updateProgress) => set({ updateProgress }),

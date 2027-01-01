@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CircleX, GitBranch, TriangleAlert } from 'lucide-react'
+import { CircleX, GitBranch, Server, TriangleAlert } from 'lucide-react'
 import { selectActiveSupportFileDownload, useCompileStore } from '../store/useCompileStore'
 import { useEditorStore } from '../store/useEditorStore'
 import { useProjectStore } from '../store/useProjectStore'
@@ -8,6 +8,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import { isFeatureEnabled } from '../utils/featureFlags'
 import { toggleLogPanel } from '../services/appCommands'
 import { ICON_SIZE } from './ui/IconSystem'
+import { logError } from '../utils/errorMessage'
 import { withShortcutHint } from '../services/commandSearch'
 
 const StatusBar = React.memo(function StatusBar() {
@@ -20,6 +21,8 @@ const StatusBar = React.memo(function StatusBar() {
   const diagnostics = useCompileStore((s) => s.diagnostics)
   const isGitRepo = useProjectStore((s) => s.isGitRepo)
   const gitBranch = useProjectStore((s) => s.gitBranch)
+  const remoteHost = useProjectStore((s) => s.projectRemoteHost)
+  const remoteStatus = useProjectStore((s) => s.remoteStatus)
   const settings = useSettingsStore((s) => s.settings)
   const spellCheckEnabled = isFeatureEnabled(settings, 'spellcheck')
   const sectionHighlightEnabled = useSettingsStore((s) => s.settings.sectionHighlightEnabled)
@@ -79,6 +82,26 @@ const StatusBar = React.memo(function StatusBar() {
             </span>
           )}
         </button>
+        {remoteHost && (
+          <button
+            type="button"
+            className="status-action status-remote"
+            data-responsive-priority="primary"
+            disabled={remoteStatus === 'connected'}
+            title={t(`statusBar.remote.${remoteStatus}Hint`, { host: remoteHost })}
+            onClick={() => {
+              // Any project request reconnects first and reports the new status.
+              const { projectRoot } = useProjectStore.getState()
+              if (projectRoot)
+                void window.api
+                  .readDirectory(projectRoot)
+                  .catch((error) => logError('StatusBar:reconnect', error))
+            }}
+          >
+            <Server size={ICON_SIZE.micro} />
+            <span>{t(`statusBar.remote.${remoteStatus}`, { host: remoteHost })}</span>
+          </button>
+        )}
         {isGitRepo && gitBranch && (
           <span
             className="status-git-branch"

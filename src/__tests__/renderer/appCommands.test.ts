@@ -20,6 +20,7 @@ const context = {
   compile: vi.fn().mockResolvedValue(undefined),
   openFile: vi.fn().mockResolvedValue(undefined),
   openFolder: vi.fn().mockResolvedValue(undefined),
+  openRemoteFolder: vi.fn(),
   openProjectTerminal: vi.fn().mockResolvedValue(undefined),
   openHelp: vi.fn(),
   openSettings: vi.fn(),

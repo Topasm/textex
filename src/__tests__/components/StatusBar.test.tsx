@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import StatusBar from '../../renderer/components/StatusBar'
 import { useEditorStore } from '../../renderer/store/useEditorStore'
 import { useCompileStore } from '../../renderer/store/useCompileStore'
@@ -129,5 +129,21 @@ describe('StatusBar', () => {
       isResearchPanelOpen: true,
       researchPanelTab: 'problems'
     })
+  })
+
+  it('shows the SSH connection and retries it on request', () => {
+    useProjectStore.setState({
+      projectRoot: '/paper',
+      projectRemoteHost: 'lab',
+      remoteStatus: 'connected'
+    })
+    vi.mocked(window.api.readDirectory).mockResolvedValue([])
+    const view = render(<StatusBar />)
+    expect(screen.getByRole('button', { name: 'SSH: lab' })).toBeDisabled()
+    act(() => useProjectStore.setState({ remoteStatus: 'reconnecting' }))
+    fireEvent.click(screen.getByRole('button', { name: /reconnecting/ }))
+    expect(window.api.readDirectory).toHaveBeenCalledWith('/paper')
+    view.unmount()
+    useProjectStore.setState({ projectRoot: null, projectRemoteHost: null })
   })
 })

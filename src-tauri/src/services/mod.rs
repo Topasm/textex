@@ -13,6 +13,7 @@ pub mod project_index;
 pub mod project_session;
 pub mod recovery;
 pub mod references;
+pub mod remote;
 pub mod research;
 pub mod research_chat_session;
 pub mod research_limits;

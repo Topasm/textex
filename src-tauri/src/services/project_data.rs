@@ -6,11 +6,11 @@ use std::{
 
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, Manager};
 use tokio::sync::Mutex;
 
 use crate::{
     error::{AppError, AppResult},
+    host::{AppHandle, Manager},
     models::CitationGroup,
     services::filesystem,
     state::AppState,

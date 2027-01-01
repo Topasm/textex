@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useCompileStore } from '../store/useCompileStore'
 import { useProjectStore } from '../store/useProjectStore'
 import { toDisposable } from '../utils/disposable'
@@ -37,6 +38,15 @@ export function useIpcListeners(
     })
     store.add(toDisposable(() => window.api.removeDiagnosticsListener()))
   }, [])
+
+  // SSH connection of a remote project
+  useEffect(
+    () => window.api.onRemoteStatus((remoteStatus) => useProjectStore.setState({ remoteStatus })),
+    []
+  )
+
+  // Opening a project removes the previous listener, even for the same root.
+  const projectOpenCount = useProjectStore((state) => state.projectOpenCount)
 
   // Directory watcher refresh + external file reload
   useDisposable(
@@ -123,6 +133,6 @@ export function useIpcListeners(
       )
       store.add(toDisposable(() => window.api.removeDirectoryChangedListener()))
     },
-    [projectRoot, onFileChange]
+    [projectRoot, projectOpenCount, onFileChange]
   )
 }

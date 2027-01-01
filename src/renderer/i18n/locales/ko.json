@@ -74,7 +74,15 @@
     "spell": "맞춤법",
     "toggleSpellCheck": "맞춤법 검사 전환",
     "ln": "줄",
-    "col": "열"
+    "col": "열",
+    "remote": {
+      "connected": "SSH: {{host}}",
+      "reconnecting": "SSH: {{host}}, 다시 연결하는 중…",
+      "disconnected": "SSH: {{host}}, 연결 끊김",
+      "connectedHint": "{{host}}에서 파일을 편집하고 컴파일합니다",
+      "reconnectingHint": "{{host}} 연결이 끊겼습니다. 클릭하면 바로 다시 시도합니다.",
+      "disconnectedHint": "{{host}}에서 로그인을 거부했습니다. SSH 키를 확인한 뒤 클릭해 다시 연결하세요."
+    }
   },
   "sidebar": {
     "label": "프로젝트 사이드바",
@@ -91,9 +99,25 @@
   "homeScreen": {
     "subtitle": "LaTeX 편집기",
     "openFolder": "폴더 열기",
+    "openRemoteFolder": "SSH로 열기",
     "learnTextEx": "TextEx 배우기",
     "newBlankProject": "새 빈 프로젝트",
     "newFromTemplate": "템플릿에서 새로 만들기"
+  },
+  "remoteProject": {
+    "title": "SSH로 폴더 열기",
+    "noHosts": "~/.ssh/config에서 서버를 찾지 못했습니다. Host 항목을 추가한 뒤 이 창을 다시 여세요.",
+    "host": "서버",
+    "folder": "폴더",
+    "go": "이동",
+    "connect": "연결",
+    "installNote": "처음 연결할 때 서버의 ~/.textex-server에 작은 TextEx 도우미를 설치합니다. 로그인에는 기존 SSH 키를 사용합니다.",
+    "folders": "서버의 폴더",
+    "parent": "상위 폴더",
+    "truncated": "앞쪽 폴더만 표시했습니다. 다른 폴더는 경로를 입력해 여세요.",
+    "connecting": "연결하는 중…",
+    "opening": "프로젝트를 여는 중…",
+    "open": "이 폴더 열기"
   },
   "loading": {
     "workspace": "작업 공간을 복원하는 중…",
@@ -605,7 +629,8 @@
   "externalChange": {
     "message": "\"{{file}}\" 파일이 외부에서 수정되었습니다.",
     "reload": "다시 불러오기",
-    "keep": "현재 내용 유지"
+    "keep": "현재 내용 유지",
+    "saveBlocked": "서버에서 \"{{file}}\" 파일이 바뀌었습니다. 사용할 내용을 고른 뒤 다시 저장하세요."
   },
   "commandPalette": {
     "title": "명령 팔레트",
@@ -633,6 +658,7 @@
     "commands": {
       "file_open": "파일 열기",
       "file_openFolder": "폴더 열기",
+      "file_openRemoteFolder": "SSH로 폴더 열기",
       "project_openTerminal": "프로젝트를 터미널에서 열기",
       "file_save": "파일 저장",
       "file_saveAs": "다른 이름으로 파일 저장",
@@ -1275,6 +1301,8 @@
     "systemTerminal": "터미널을 열지 못했습니다.",
     "zotero": "Zotero 요청에 실패했습니다.",
     "ai": "AI 요청에 실패했습니다: {{detail}}",
+    "remote": "SSH 연결: {{detail}}",
+    "remoteUnsupported": "SSH로 연 프로젝트에서는 이 기능을 사용할 수 없습니다.",
     "settings": "설정을 저장하지 못했습니다.",
     "updater": "업데이트 프로그램이 실패했습니다.",
     "recentProjectUnauthorized": "{{path}}은(는) 신뢰된 최근 프로젝트 목록에 없습니다.",

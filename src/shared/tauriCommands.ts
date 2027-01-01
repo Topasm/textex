@@ -117,5 +117,7 @@ export const TAURI_COMMANDS = {
   getPerformanceMemory: 'get_performance_memory',
   checkAppUpdate: 'check_app_update',
   downloadAndInstallUpdate: 'download_and_install_update',
-  restartApp: 'restart_app'
+  restartApp: 'restart_app',
+  remoteListHosts: 'remote_list_hosts',
+  remoteListDirectories: 'remote_list_directories'
 } as const

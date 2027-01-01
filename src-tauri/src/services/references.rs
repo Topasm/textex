@@ -3,7 +3,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU64, Ordering},
-        OnceLock,
+        Arc, OnceLock,
     },
 };
 
@@ -15,6 +15,7 @@ use crate::{
     models::{
         BibEntry, CitationLocation, CitationUsage, LabelInfo, ProjectIndexSnapshot, ReferenceIndex,
     },
+    services::{filesystem, project_index::ProjectIndexState},
     state::AppState,
 };
 
@@ -64,6 +65,45 @@ impl ReferenceIndexState {
         )?;
         *cache = Some(cached);
         Ok(())
+    }
+}
+
+/// Indexes the references of `project_root`, which must be the active project.
+pub async fn active_project_index(
+    project_state: &AppState,
+    project_index_state: &ProjectIndexState,
+    reference_state: &ReferenceIndexState,
+    project_root: &str,
+) -> AppResult<ReferenceIndex> {
+    let (project_epoch, project_epoch_tracker) =
+        ensure_active_root(project_state, project_root).await?;
+    let revision = reference_state.request_revision();
+    let snapshot = project_index_state.snapshot(project_state).await?;
+    project_index(
+        reference_state,
+        snapshot,
+        project_epoch,
+        project_epoch_tracker.as_ref(),
+        revision,
+    )
+    .await
+}
+
+async fn ensure_active_root(state: &AppState, requested: &str) -> AppResult<(u64, Arc<AtomicU64>)> {
+    let display = requested.to_owned();
+    let requested = PathBuf::from(requested);
+    let requested =
+        crate::host::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
+            .await
+            .map_err(|error| AppError::ReferenceIndex(error.to_string()))?
+            .map_err(|source| AppError::io("resolve reference root", display, source))?;
+    let (active, project_epoch, project_epoch_tracker) = state.project_root_epoch()?;
+    if filesystem::paths_equal(&active, &requested) {
+        Ok((project_epoch, project_epoch_tracker))
+    } else {
+        Err(AppError::OutsideProject(
+            requested.to_string_lossy().into_owned(),
+        ))
     }
 }
 
@@ -122,7 +162,7 @@ pub async fn project_index(
                 .then_some((entry.path, entry.size))
         })
         .collect::<Vec<_>>();
-    let index = tauri::async_runtime::spawn_blocking(move || scan_files(files))
+    let index = crate::host::async_runtime::spawn_blocking(move || scan_files(files))
         .await
         .map_err(|error| AppError::ReferenceIndex(error.to_string()))?;
     ensure_request_current(
@@ -212,7 +252,7 @@ pub async fn parse_bib_file(state: &AppState, file_path: &str) -> AppResult<Vec<
     let content = fs::read_to_string(&path)
         .await
         .map_err(|source| AppError::io("read bibliography", display.clone(), source))?;
-    tauri::async_runtime::spawn_blocking(move || parse_bib_content(&content, Some(&display)))
+    crate::host::async_runtime::spawn_blocking(move || parse_bib_content(&content, Some(&display)))
         .await
         .map_err(|error| AppError::ReferenceIndex(error.to_string()))
 }
@@ -486,10 +526,11 @@ async fn validate_bib_file(state: &AppState, file_path: &str) -> AppResult<PathB
         return Err(AppError::InvalidPath(file_path.to_owned()));
     }
     let display = requested.to_string_lossy().into_owned();
-    let canonical = tauri::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
-        .await
-        .map_err(|error| AppError::ReferenceIndex(error.to_string()))?
-        .map_err(|source| AppError::io("resolve bibliography", display, source))?;
+    let canonical =
+        crate::host::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
+            .await
+            .map_err(|error| AppError::ReferenceIndex(error.to_string()))?
+            .map_err(|source| AppError::io("resolve bibliography", display, source))?;
     let project_root = state.project_root()?;
     if !path_is_within(&project_root, &canonical) {
         return Err(AppError::OutsideProject(

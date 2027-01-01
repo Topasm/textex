@@ -74,7 +74,15 @@
     "spell": "Spell",
     "toggleSpellCheck": "Toggle spell check",
     "ln": "Ln",
-    "col": "Col"
+    "col": "Col",
+    "remote": {
+      "connected": "SSH: {{host}}",
+      "reconnecting": "SSH: {{host}}, reconnecting…",
+      "disconnected": "SSH: {{host}}, disconnected",
+      "connectedHint": "Files are edited and compiled on {{host}}",
+      "reconnectingHint": "The connection to {{host}} dropped. Click to retry now.",
+      "disconnectedHint": "{{host}} refused the login. Check your SSH key, then click to reconnect."
+    }
   },
   "sidebar": {
     "label": "Project sidebar",
@@ -91,9 +99,25 @@
   "homeScreen": {
     "subtitle": "LaTeX Editor",
     "openFolder": "Open Folder",
+    "openRemoteFolder": "Open over SSH",
     "learnTextEx": "Learn TextEx",
     "newBlankProject": "New Blank Project",
     "newFromTemplate": "New from Template"
+  },
+  "remoteProject": {
+    "title": "Open a folder over SSH",
+    "noHosts": "No hosts were found in ~/.ssh/config. Add a Host entry there, then open this window again.",
+    "host": "Host",
+    "folder": "Folder",
+    "go": "Go",
+    "connect": "Connect",
+    "installNote": "The first connection installs a small TextEx helper in ~/.textex-server on the host. Sign-in uses your existing SSH keys.",
+    "folders": "Folders on the host",
+    "parent": "Parent folder",
+    "truncated": "Only the first folders are shown. Type a path to open another one.",
+    "connecting": "Connecting…",
+    "opening": "Opening the project…",
+    "open": "Open this folder"
   },
   "loading": {
     "workspace": "Restoring your workspace…",
@@ -605,7 +629,8 @@
   "externalChange": {
     "message": "\"{{file}}\" has been modified externally.",
     "reload": "Reload",
-    "keep": "Keep Changes"
+    "keep": "Keep Changes",
+    "saveBlocked": "\"{{file}}\" changed on the server. Choose which version to keep, then save again."
   },
   "commandPalette": {
     "title": "Command Palette",
@@ -633,6 +658,7 @@
     "commands": {
       "file_open": "Open File",
       "file_openFolder": "Open Folder",
+      "file_openRemoteFolder": "Open Folder over SSH",
       "project_openTerminal": "Open Project in Terminal",
       "file_save": "Save File",
       "file_saveAs": "Save File As",
@@ -1275,6 +1301,8 @@
     "systemTerminal": "The terminal could not be opened.",
     "zotero": "The Zotero request failed.",
     "ai": "The AI request failed: {{detail}}",
+    "remote": "SSH connection: {{detail}}",
+    "remoteUnsupported": "This feature is not available for projects opened over SSH.",
     "settings": "Settings could not be saved.",
     "updater": "The updater failed.",
     "recentProjectUnauthorized": "{{path}} is not in the trusted recent-project list.",

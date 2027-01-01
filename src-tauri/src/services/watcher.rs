@@ -9,11 +9,11 @@ use std::{
 };
 
 use notify::{event::ModifyKind, Event, EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-use tauri::{async_runtime::JoinHandle, ipc::Channel};
 use tokio::{sync::mpsc, time::sleep};
 
 use crate::{
     error::{AppError, AppResult},
+    host::{async_runtime::JoinHandle, Channel},
     models::{DirectoryChangeEvent, DirectoryChangeType},
     services::{filesystem, project_index::ProjectIndexState},
     state::AppState,
@@ -70,7 +70,7 @@ pub async fn watch_directory(
     let worker_root = root.clone();
     let (sender, receiver) = mpsc::channel(WATCH_EVENT_QUEUE_CAPACITY);
     let overflowed = Arc::new(AtomicBool::new(false));
-    let worker = tauri::async_runtime::spawn(forward_events(
+    let worker = crate::host::async_runtime::spawn(forward_events(
         receiver,
         worker_root,
         project_epoch,

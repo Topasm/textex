@@ -1,5 +1,27 @@
 import { test, expect } from '@playwright/test'
 
+/**
+ * Waits until the same element has stayed in place for a moment. The page can
+ * reach its final width while the text layer is still being replaced, and a
+ * double-click split across two elements selects nothing.
+ */
+async function settled(locator) {
+  let previous = null
+  let since = 0
+  await expect
+    .poll(async () => {
+      const handle = await locator.elementHandle()
+      const box = JSON.stringify(await handle.boundingBox())
+      const same = previous?.box === box && (await handle.evaluate((a, b) => a === b, previous.handle))
+      if (!same) {
+        previous = { handle, box }
+        since = Date.now()
+      }
+      return Date.now() - since
+    }, { intervals: [50] })
+    .toBeGreaterThan(400)
+}
+
 test('double-clicking a wrapped PDF sentence highlights its precise formatted TeX sentence', async ({ page }) => {
   await page.goto('/?sentences')
   const span = page.locator('.textLayer span').filter({ hasText: 'method works. Last sentence.' })
@@ -78,7 +100,9 @@ test('edits and undoes sentences with the source editor hidden in the PDF worksp
   await expect
     .poll(() => page.locator('.react-pdf__Page').first().evaluate((page) => page.getBoundingClientRect().width))
     .toBeGreaterThan(preview.width * 0.9)
-  await page.locator('.textLayer span').filter({ hasText: 'method works. Last sentence.' }).dblclick({ position: { x: 20, y: 8 } })
+  const span = page.locator('.textLayer span').filter({ hasText: 'method works. Last sentence.' })
+  await settled(span)
+  await span.dblclick({ position: { x: 20, y: 8 } })
   const dialog = page.getByRole('dialog', { name: 'Edit PDF sentence' })
   await dialog.getByRole('button', { name: 'Edit manually' }).click()
   await dialog.getByRole('textbox').fill('The method is effective.')

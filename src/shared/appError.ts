@@ -44,6 +44,8 @@ export const NATIVE_ERROR_CODES = [
   'systemTerminal',
   'zotero',
   'ai',
+  'remote',
+  'remoteUnsupported',
   'settings',
   'updater',
   'recentProjectUnauthorized',

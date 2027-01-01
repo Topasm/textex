@@ -31,6 +31,10 @@ implementation in `src/renderer/platform/tauriApi.ts`.
 Never use command string literals in components or feature hooks. Never expose
 an unrestricted filesystem, shell, process, or opener plugin to the renderer.
 
+A command that touches the project must also be listed in `FORWARDED` or
+`UNAVAILABLE` in `src-tauri/src/commands/remote.rs`, and a forwarded one needs a
+case in `src-tauri/src/remote_server.rs`.
+
 ## Streaming rules
 
 Compiler, watcher, diagnostics, and updater events use request IDs, document

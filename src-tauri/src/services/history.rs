@@ -104,7 +104,7 @@ async fn run_blocking<T>(task: impl FnOnce() -> AppResult<T> + Send + 'static) -
 where
     T: Send + 'static,
 {
-    tauri::async_runtime::spawn_blocking(task)
+    crate::host::async_runtime::spawn_blocking(task)
         .await
         .map_err(|error| AppError::Worker(error.to_string()))?
 }

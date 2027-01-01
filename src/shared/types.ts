@@ -175,6 +175,17 @@ export interface PackageData {
   deps: string[]
 }
 
+/** `disconnected` means the host refused the login, so nothing retries by itself. */
+export type RemoteStatus = 'connected' | 'reconnecting' | 'disconnected'
+
+/** Folders of an SSH host, listed by the remote project picker. */
+export interface RemoteDirectoryListing {
+  path: string
+  parent: string | null
+  directories: string[]
+  truncated: boolean
+}
+
 export interface RecentProject {
   path: string
   name: string

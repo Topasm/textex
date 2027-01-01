@@ -43,8 +43,13 @@ npm run test:browser       # Production-bundled PDF/Monaco/Markdown regression t
 npm run pre-commit         # Full local JavaScript/TypeScript gate
 cargo test --locked --manifest-path src-tauri/Cargo.toml
 cargo clippy --locked --manifest-path src-tauri/Cargo.toml -- -D warnings
+cargo test --locked --manifest-path src-tauri/Cargo.toml \
+  --no-default-features --features remote-server --bin textex-remote-server
 npm audit
 ```
+
+To try SSH projects in `npm run dev`, run `npm run build:remote-server` first and
+again after changing a shared Rust service. It cross-compiles on any platform.
 
 Vitest separates pure shared logic and static contracts into the `node` project,
 without DOM, desktop API mocks, or translation initialization. Component and
@@ -115,6 +120,7 @@ npm run build              # Tauri release binary, no installer
 npm run build:web          # Renderer only
 npm run build:cli
 npm run build:mcp
+npm run build:remote-server # Linux servers for SSH projects, required to package
 
 npm run package:linux
 npm run package:mac        # Apple Silicon

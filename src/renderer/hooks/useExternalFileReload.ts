@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useEditorStore } from '../store/useEditorStore'
+import { useProjectStore } from '../store/useProjectStore'
 import { useUiStore } from '../store/useUiStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { documentRegistry } from '../models/documentRegistry'
+import { flushPendingDocumentEdits } from '../services/pendingDocumentEdits'
 import { beginPendingDiskReload } from '../services/pendingDiskReloads'
 import { projectPathKey } from '../services/projectIndex'
 import { syncRecoveryForFile } from '../services/crashRecovery'
@@ -15,7 +17,10 @@ interface PendingReload {
   finish: () => void
 }
 
-/** Accepts changed disk content, including over unsaved edits, without writing it back. */
+/**
+ * Accepts changed disk content, including over unsaved edits, without writing it
+ * back. SSH projects ask first: their files can change while disconnected.
+ */
 export function useExternalFileReload(
   projectRoot: string | null
 ): (change: DirectoryChangeEvent) => void {
@@ -34,6 +39,9 @@ export function useExternalFileReload(
       (state) => state.openFiles,
       (openFiles) => {
         for (const path of pending.keys()) if (!openFiles[path]) cancel(path)
+        const { externalChangeConflicts, removeExternalChangeConflict } = useUiStore.getState()
+        for (const path of externalChangeConflicts)
+          if (!openFiles[path]) removeExternalChangeConflict(path)
       }
     )
     return () => {
@@ -84,6 +92,13 @@ export function useExternalFileReload(
             if (!isCurrent()) return
             // A save echo must not erase typing that happened after that save.
             if (documentRegistry.isKnownDiskContent(path, content)) return
+            if (useProjectStore.getState().projectRemoteHost) {
+              flushPendingDocumentEdits(path)
+              if (model.isDirty && model.snapshot().text !== content) {
+                useUiStore.getState().addExternalChangeConflict(path)
+                return
+              }
+            }
             const result = documentRegistry.reloadIfCurrent(path, content, observed)
             if (result?.status === 'stale') {
               // Re-read against the new revision instead of losing the event.

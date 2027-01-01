@@ -17,6 +17,8 @@ import type {
   AppUpdateDownloadProgress,
   AppUpdateMetadata,
   ProjectIndexSnapshot,
+  RemoteDirectoryListing,
+  RemoteStatus,
   SyncTeXForwardResult,
   SyncTeXInverseResult,
   SyncTeXLineMapEntry
@@ -257,6 +259,18 @@ const openFile: DesktopApi['openFile'] = () =>
 
 const openDirectory: DesktopApi['openDirectory'] = () =>
   invoke<string | null>(TAURI_COMMANDS.openDirectory)
+
+const onRemoteStatus: DesktopApi['onRemoteStatus'] = (callback) => {
+  const pending = listen<RemoteStatus>('remote-status', ({ payload }) => callback(payload))
+  void pending.catch(() => undefined)
+  return () => void pending.then((unlisten) => unlisten()).catch(() => undefined)
+}
+
+const remoteListHosts: DesktopApi['remoteListHosts'] = () =>
+  invoke<string[]>(TAURI_COMMANDS.remoteListHosts)
+
+const remoteListDirectories: DesktopApi['remoteListDirectories'] = (host, path) =>
+  invoke<RemoteDirectoryListing>(TAURI_COMMANDS.remoteListDirectories, { host, path })
 
 const activateProject: DesktopApi['activateProject'] = (projectPath) =>
   invoke<string>(TAURI_COMMANDS.activateProject, { projectPath })
@@ -705,6 +719,9 @@ const tauriDesktopApi = {
   aiOpenCodexTerminal,
   openFile,
   openDirectory,
+  onRemoteStatus,
+  remoteListHosts,
+  remoteListDirectories,
   activateProject,
   getActiveProject,
   deactivateProject,

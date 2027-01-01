@@ -119,6 +119,12 @@ pub enum AppError {
     #[error("AI operation failed: {0}")]
     Ai(String),
 
+    #[error("Remote project connection failed: {0}")]
+    Remote(String),
+
+    #[error("This feature is not available for projects opened over SSH")]
+    RemoteUnsupported,
+
     #[error("Settings operation failed: {0}")]
     Settings(String),
 
@@ -232,6 +238,8 @@ impl AppError {
             Self::SystemTerminal(_) => "systemTerminal",
             Self::Zotero(_) => "zotero",
             Self::Ai(_) => "ai",
+            Self::Remote(_) => "remote",
+            Self::RemoteUnsupported => "remoteUnsupported",
             Self::Settings(_) => "settings",
             Self::Updater(_) => "updater",
             Self::RecentProjectUnauthorized(_) => "recentProjectUnauthorized",
@@ -256,6 +264,7 @@ impl AppError {
     fn data(&self) -> Value {
         match self {
             Self::ProjectNotOpen
+            | Self::RemoteUnsupported
             | Self::StatePoisoned
             | Self::CompilationSuperseded
             | Self::CompilationCancelled => Value::Null,
@@ -308,6 +317,7 @@ impl AppError {
             | Self::SystemTerminal(detail)
             | Self::Zotero(detail)
             | Self::Ai(detail)
+            | Self::Remote(detail)
             | Self::Settings(detail)
             | Self::Updater(detail)
             | Self::RuntimePath(detail)

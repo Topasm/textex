@@ -8,6 +8,7 @@ import {
 const EXPECTED_APP_COMMAND_IDS = [
   'file.open',
   'file.openFolder',
+  'file.openRemoteFolder',
   'project.openTerminal',
   'file.save',
   'file.saveAs',

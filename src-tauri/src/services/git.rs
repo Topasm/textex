@@ -336,10 +336,11 @@ async fn trusted_repository_root(state: &AppState, work_dir: &str) -> AppResult<
         )));
     }
     let display = requested.to_string_lossy().into_owned();
-    let canonical = tauri::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
-        .await
-        .map_err(|error| AppError::Worker(error.to_string()))?
-        .map_err(|source| AppError::git_io("resolve", display, source))?;
+    let canonical =
+        crate::host::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
+            .await
+            .map_err(|error| AppError::Worker(error.to_string()))?
+            .map_err(|source| AppError::git_io("resolve", display, source))?;
     let project_root = state.project_root()?;
     if !paths_equal(&project_root, &canonical) {
         return Err(AppError::OutsideProject(
@@ -358,7 +359,7 @@ async fn safe_pathspec(root: &Path, file_path: &str) -> AppResult<OsString> {
         let requested = requested.to_path_buf();
         let display = requested.to_string_lossy().into_owned();
         let canonical =
-            tauri::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
+            crate::host::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
                 .await
                 .map_err(|error| AppError::Worker(error.to_string()))?
                 .map_err(|source| AppError::git_io("resolve file", display, source))?;

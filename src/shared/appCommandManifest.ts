@@ -51,6 +51,12 @@ export const APP_COMMAND_MANIFEST = [
     shortcut: { key: 'o', mod: true, shift: true }
   },
   {
+    id: 'file.openRemoteFolder',
+    label: 'Open Folder over SSH',
+    group: 'file',
+    keywords: ['remote', 'server', 'ssh', 'project', 'host']
+  },
+  {
     id: 'project.openTerminal',
     label: 'Open Project in Terminal',
     group: 'file',

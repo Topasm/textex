@@ -443,7 +443,8 @@ describe('ResearchChatPanel', () => {
     expect(documentRegistry.snapshot('/project/paper.tex')?.text).toBe(
       '\\section{Method} User follow-up'
     )
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
+    // The review subscribes to the document just after Undo first appears.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled())
     expect(screen.getByText('Document changed; verify the latest edit.')).toBeVisible()
   })
 

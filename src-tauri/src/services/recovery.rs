@@ -8,11 +8,11 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, Manager};
 use tokio::{fs, io::AsyncWriteExt, sync::Mutex};
 
 use crate::{
     error::{AppError, AppResult},
+    host::{AppHandle, Manager},
     models::{RecoveryDiskState, RecoveryItem, RecoverySnapshot},
     services::filesystem,
     state::AppState,
@@ -573,7 +573,7 @@ mod tests {
 
     #[test]
     fn persists_only_content_that_differs_from_disk() {
-        tauri::async_runtime::block_on(async {
+        crate::host::async_runtime::block_on(async {
             let project = tempdir().expect("project directory");
             let store = tempdir().expect("recovery directory");
             let recovery_root = store.path().join("recovery");
@@ -626,7 +626,7 @@ mod tests {
 
     #[test]
     fn rejects_outside_project_snapshot_paths() {
-        tauri::async_runtime::block_on(async {
+        crate::host::async_runtime::block_on(async {
             let project = tempdir().expect("project directory");
             let outside = tempdir().expect("outside directory");
             let store = tempdir().expect("recovery directory");
@@ -650,7 +650,7 @@ mod tests {
 
     #[test]
     fn pruning_bounds_record_count_and_removes_expired_entries() {
-        tauri::async_runtime::block_on(async {
+        crate::host::async_runtime::block_on(async {
             let store = tempdir().expect("recovery directory");
             let root = store.path().join("recovery");
             ensure_private_root(&root)
@@ -695,7 +695,7 @@ mod tests {
     fn recovery_store_uses_private_unix_permissions() {
         use std::os::unix::fs::PermissionsExt;
 
-        tauri::async_runtime::block_on(async {
+        crate::host::async_runtime::block_on(async {
             let project = tempdir().expect("project directory");
             let store = tempdir().expect("recovery directory");
             let root = store.path().join("recovery");

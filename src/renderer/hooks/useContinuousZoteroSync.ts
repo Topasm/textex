@@ -17,6 +17,7 @@ function projectFilePath(projectRoot: string, fileName: string): string {
 /** Keeps the configured managed bibliography current for the whole project lifetime. */
 export function useContinuousZoteroSync(): void {
   const projectRoot = useProjectStore((state) => state.projectRoot)
+  const isRemote = useProjectStore((state) => state.projectRemoteHost !== null)
   const port = useSettingsStore((state) => state.settings.zoteroPort)
   const syncMode = useSettingsStore((state) => state.settings.zoteroSyncMode ?? 'continuous')
   const configurationRevision = useZoteroSyncStore((state) => state.configurationRevision)
@@ -28,7 +29,8 @@ export function useContinuousZoteroSync(): void {
     const syncJustEnabled = syncMode === 'continuous' && lastSyncMode.current !== 'continuous'
     lastConfigurationRevision.current = configurationRevision
     lastSyncMode.current = syncMode
-    if (!projectRoot || syncMode !== 'continuous') return
+    // Zotero cannot write into a project that lives on an SSH host yet.
+    if (!projectRoot || isRemote || syncMode !== 'continuous') return
 
     const root = projectRoot
     let active = true
@@ -92,5 +94,5 @@ export function useContinuousZoteroSync(): void {
       active = false
       stopWatching?.()
     }
-  }, [configurationRevision, port, projectRoot, syncMode])
+  }, [configurationRevision, isRemote, port, projectRoot, syncMode])
 }

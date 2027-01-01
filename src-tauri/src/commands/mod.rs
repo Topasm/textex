@@ -9,6 +9,7 @@ pub mod project_data;
 pub mod project_index;
 pub mod recovery;
 pub mod references;
+pub mod remote;
 pub mod research;
 pub mod research_source;
 pub mod runtime;
