@@ -19,6 +19,7 @@ describe('guided paper workflow', () => {
     render(
       <HomeScreen
         onOpenFolder={vi.fn()}
+        onOpenRemoteFolder={vi.fn()}
         onOpenGuidedDemo={onOpenGuidedDemo}
         onOpenHelp={onOpenHelp}
         onNewBlankProject={vi.fn()}

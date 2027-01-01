@@ -74,7 +74,15 @@
     "spell": "拼写",
     "toggleSpellCheck": "切换拼写检查",
     "ln": "行",
-    "col": "列"
+    "col": "列",
+    "remote": {
+      "connected": "SSH：{{host}}",
+      "reconnecting": "SSH：{{host}}，正在重新连接…",
+      "disconnected": "SSH：{{host}}，已断开",
+      "connectedHint": "文件在 {{host}} 上编辑和编译",
+      "reconnectingHint": "与 {{host}} 的连接已断开。点击可立即重试。",
+      "disconnectedHint": "{{host}} 拒绝了登录。请检查 SSH 密钥，然后点击重新连接。"
+    }
   },
   "sidebar": {
     "label": "项目侧边栏",
@@ -91,9 +99,25 @@
   "homeScreen": {
     "subtitle": "LaTeX 编辑器",
     "openFolder": "打开文件夹",
+    "openRemoteFolder": "通过 SSH 打开",
     "learnTextEx": "学习 TextEx",
     "newBlankProject": "新建空白项目",
     "newFromTemplate": "从模板新建"
+  },
+  "remoteProject": {
+    "title": "通过 SSH 打开文件夹",
+    "noHosts": "在 ~/.ssh/config 中未找到主机。请添加 Host 条目，然后重新打开此窗口。",
+    "host": "主机",
+    "folder": "文件夹",
+    "go": "前往",
+    "connect": "连接",
+    "installNote": "首次连接会在主机的 ~/.textex-server 中安装一个小型 TextEx 辅助程序。登录使用你现有的 SSH 密钥。",
+    "folders": "主机上的文件夹",
+    "parent": "上级文件夹",
+    "truncated": "仅显示前面的文件夹。输入路径可打开其他文件夹。",
+    "connecting": "正在连接…",
+    "opening": "正在打开项目…",
+    "open": "打开此文件夹"
   },
   "loading": {
     "workspace": "正在恢复工作区…",
@@ -605,7 +629,8 @@
   "externalChange": {
     "message": "\"{{file}}\" 已被外部修改。",
     "reload": "重新加载",
-    "keep": "保留更改"
+    "keep": "保留更改",
+    "saveBlocked": "服务器上的“{{file}}”已更改。请选择要保留的版本，然后再次保存。"
   },
   "commandPalette": {
     "title": "命令面板",
@@ -633,6 +658,7 @@
     "commands": {
       "file_open": "打开文件",
       "file_openFolder": "打开文件夹",
+      "file_openRemoteFolder": "通过 SSH 打开文件夹",
       "project_openTerminal": "在终端中打开项目",
       "file_save": "保存文件",
       "file_saveAs": "文件另存为",
@@ -1275,6 +1301,8 @@
     "systemTerminal": "无法打开终端。",
     "zotero": "Zotero 请求失败。",
     "ai": "AI 请求失败：{{detail}}",
+    "remote": "SSH 连接：{{detail}}",
+    "remoteUnsupported": "通过 SSH 打开的项目无法使用此功能。",
     "settings": "无法保存设置。",
     "updater": "更新程序失败。",
     "recentProjectUnauthorized": "{{path}} 不在受信任的最近项目列表中。",

@@ -14,6 +14,7 @@ const ISSUE_URL: &str = "https://github.com/Topasm/textex/issues/new";
 const RENDERER_COMMANDS: &[&str] = &[
     "file.open",
     "file.openFolder",
+    "file.openRemoteFolder",
     "project.openTerminal",
     "file.save",
     "file.saveAs",
@@ -108,6 +109,12 @@ fn file_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Submenu<R>> {
             "file.openFolder",
             "Open Folder…",
             Some("CmdOrCtrl+Shift+O"),
+        )?)
+        .item(&command_item(
+            app,
+            "file.openRemoteFolder",
+            "Open Folder over SSH…",
+            None,
         )?)
         .item(&command_item(
             app,

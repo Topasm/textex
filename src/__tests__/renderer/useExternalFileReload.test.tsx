@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useExternalFileReload } from '../../renderer/hooks/useExternalFileReload'
 import { useAutoCompile } from '../../renderer/hooks/useAutoCompile'
@@ -7,6 +7,8 @@ import { documentRegistry } from '../../renderer/models/documentRegistry'
 import { documentDiskWrite } from '../../renderer/services/documentDiskWrite'
 import { useEditorStore } from '../../renderer/store/useEditorStore'
 import { useSettingsStore } from '../../renderer/store/useSettingsStore'
+import { useProjectStore } from '../../renderer/store/useProjectStore'
+import ExternalChangeBanner from '../../renderer/components/ExternalChangeBanner'
 import { useUiStore } from '../../renderer/store/useUiStore'
 import { AUTO_COMPILE_DELAY_MS } from '../../renderer/constants'
 
@@ -235,5 +237,56 @@ describe('external file reload', () => {
     await save
     expect(documentRegistry.snapshot(path)?.text).toBe('external')
     expect(window.api.saveFile).not.toHaveBeenCalled()
+  })
+
+  describe('in an SSH project', () => {
+    beforeEach(() =>
+      useProjectStore.setState({ projectRoot: '/project', projectRemoteHost: 'lab' })
+    )
+    afterEach(() => useProjectStore.setState({ projectRoot: null, projectRemoteHost: null }))
+
+    const save = async () => {
+      const { result } = renderHook(() => useFileOps())
+      await act(() => result.current.handleSave())
+    }
+    const isBlocked = () => useUiStore.getState().externalChangeConflicts.includes(path)
+
+    it('keeps unsaved edits and asks when the host file changed', async () => {
+      useEditorStore.getState().updateActiveDocument('local draft', 'editor')
+      const { result } = renderHook(() => useExternalFileReload('/project'))
+      act(() => result.current({ type: 'rename', filename: '', indexInvalidated: true }))
+      await advance()
+
+      expect(documentRegistry.snapshot(path)?.text).toBe('local draft')
+      expect(isBlocked()).toBe(true)
+      useEditorStore.getState().closeTab(path)
+      expect(isBlocked()).toBe(false)
+    })
+
+    it('saves over an unseen host change only after the user keeps their version', async () => {
+      useEditorStore.getState().updateActiveDocument('local draft', 'editor')
+      await save()
+      expect(window.api.saveFile).not.toHaveBeenCalled()
+      expect(isBlocked()).toBe(true)
+
+      render(<ExternalChangeBanner />)
+      fireEvent.click(screen.getByRole('button', { name: 'Keep Changes' }))
+      await advance()
+      expect(isBlocked()).toBe(false)
+      await save()
+      expect(window.api.saveFile).toHaveBeenCalledWith('local draft', path)
+    })
+
+    it('recognizes its own save when the connection dropped before the reply', async () => {
+      vi.mocked(window.api.readFile).mockResolvedValue({ filePath: path, content: 'original' })
+      vi.mocked(window.api.saveFile).mockRejectedValueOnce(new Error('connection lost'))
+      useEditorStore.getState().updateActiveDocument('first', 'editor')
+      await save()
+      vi.mocked(window.api.readFile).mockResolvedValue({ filePath: path, content: 'first' })
+      useEditorStore.getState().updateActiveDocument('second', 'editor')
+      await save()
+      expect(isBlocked()).toBe(false)
+      expect(window.api.saveFile).toHaveBeenLastCalledWith('second', path)
+    })
   })
 })

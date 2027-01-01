@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { useUiStore } from '../store/useUiStore'
 import { useEditorStore } from '../store/useEditorStore'
+import { documentRegistry } from '../models/documentRegistry'
+import { logError } from '../utils/errorMessage'
 
 function ExternalChangeBanner() {
   const { t } = useTranslation()
@@ -12,19 +14,22 @@ function ExternalChangeBanner() {
 
   const fileName = activeFilePath.split(/[\\/]/).pop() || activeFilePath
 
-  const handleReload = async () => {
+  const resolve = async (accept: (content: string) => void) => {
     try {
       const { content } = await window.api.readFile(activeFilePath)
-      useEditorStore.getState().reloadFileContent(activeFilePath, content)
-    } catch {
-      // ignore read errors
+      accept(content)
+      useUiStore.getState().removeExternalChangeConflict(activeFilePath)
+    } catch (error) {
+      // Unresolved until the file can be read, as after a dropped connection.
+      logError('ExternalChangeBanner', error)
     }
-    useUiStore.getState().removeExternalChangeConflict(activeFilePath)
   }
 
-  const handleKeep = () => {
-    useUiStore.getState().removeExternalChangeConflict(activeFilePath)
-  }
+  const handleReload = () =>
+    resolve((content) => useEditorStore.getState().reloadFileContent(activeFilePath, content))
+
+  const handleKeep = () =>
+    resolve((content) => documentRegistry.acknowledgeDiskText(activeFilePath, content))
 
   return (
     <div className="update-banner external-change-banner">

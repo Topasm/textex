@@ -94,6 +94,8 @@ The Tauri configuration bundles:
 - LaTeX package metadata;
 - Hunspell dictionaries;
 - open-source license notices;
+- static x86_64 and aarch64 Linux servers for SSH projects, built once in CI by
+  the `Remote Project Servers` job;
 - the versioned Tectonic cache seed manifest and any curated seed files.
 
 Each platform job inspects its installer and proves that the application,

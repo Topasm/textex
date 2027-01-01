@@ -53,6 +53,7 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 cargo clippy --locked --manifest-path src-tauri/Cargo.toml -- -D warnings
 npm run build:cli
 npm run build:mcp
+npm run build:remote-server
 ```
 
 Run a local package smoke test on the available platform. The CI package jobs

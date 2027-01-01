@@ -13,6 +13,7 @@ import {
   hasUnsavedResearchProfileDraft
 } from '../services/researchProfileDraft'
 import type { DirectoryEntry } from '../../shared/types'
+import { parseRemoteProject } from '../../shared/remoteProject'
 import { projectPathKey } from '../services/projectIndex'
 import { discardRecoveryForFiles } from '../services/crashRecovery'
 import { findDefaultTexFile } from '../services/defaultTexFile'
@@ -294,7 +295,7 @@ export async function openProject(
   const generation = ++activeProjectGeneration
   invalidateResearchProjectOpenSync()
   clearProjectScopedRendererState()
-  useProjectStore.getState().setProjectRoot(projectPath)
+  useProjectStore.getState().setProjectRoot(projectPath, parseRemoteProject(dirPath)?.host ?? null)
   void syncResearchOnProjectOpen(projectPath).catch(() => {
     // Opening the project remains successful when an optional background
     // Zotero sync is unavailable. Manual sync can report the actionable error.

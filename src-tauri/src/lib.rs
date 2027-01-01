@@ -1,6 +1,11 @@
+// Without the desktop feature only the headless remote server is built.
+#![cfg(feature = "desktop")]
+
 mod commands;
 mod error;
+mod host;
 mod models;
+mod remote_protocol;
 mod services;
 mod state;
 
@@ -12,6 +17,7 @@ use services::project_data::ProjectDataState;
 use services::project_index::ProjectIndexState;
 use services::recovery::RecoveryState;
 use services::references::ReferenceIndexState;
+use services::remote::RemoteState;
 use services::research::ResearchState;
 use services::research_source::ResearchSourceState;
 use services::runtime::PerformanceState;
@@ -187,6 +193,7 @@ pub fn run() {
         .manage(ProjectIndexState::default())
         .manage(ProjectDataState::default())
         .manage(ReferenceIndexState::default())
+        .manage(RemoteState::default())
         .manage(ResearchState::default())
         .manage(ResearchSourceState::default())
         .manage(PerformanceState::default())
@@ -195,7 +202,7 @@ pub fn run() {
         .manage(SyncTexState::default())
         .manage(AppUpdaterState::default())
         .manage(ZoteroSyncState::default())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(commands::remote::routed(tauri::generate_handler![
             commands::ai::ai_generate,
             commands::ai::ai_process,
             commands::ai::ai_process_custom,
@@ -310,7 +317,9 @@ pub fn run() {
             commands::updater::check_app_update,
             commands::updater::download_and_install_update,
             commands::updater::restart_app,
-        ])
+            commands::remote::remote_list_hosts,
+            commands::remote::remote_list_directories,
+        ]))
         .setup(setup_custom_window_chrome)
         .build(tauri::generate_context!())
         .expect("failed to run TextEx Tauri application");

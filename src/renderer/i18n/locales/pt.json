@@ -74,7 +74,15 @@
     "spell": "Ortografia",
     "toggleSpellCheck": "Alternar verificação ortográfica",
     "ln": "Lin",
-    "col": "Col"
+    "col": "Col",
+    "remote": {
+      "connected": "SSH: {{host}}",
+      "reconnecting": "SSH: {{host}}, reconectando…",
+      "disconnected": "SSH: {{host}}, desconectado",
+      "connectedHint": "Os arquivos são editados e compilados em {{host}}",
+      "reconnectingHint": "A conexão com {{host}} caiu. Clique para tentar novamente agora.",
+      "disconnectedHint": "{{host}} recusou o login. Verifique sua chave SSH e clique para reconectar."
+    }
   },
   "sidebar": {
     "label": "Barra lateral do projeto",
@@ -91,9 +99,25 @@
   "homeScreen": {
     "subtitle": "Editor LaTeX",
     "openFolder": "Abrir pasta",
+    "openRemoteFolder": "Abrir por SSH",
     "learnTextEx": "Aprender TextEx",
     "newBlankProject": "Novo projeto em branco",
     "newFromTemplate": "Novo a partir de modelo"
+  },
+  "remoteProject": {
+    "title": "Abrir uma pasta por SSH",
+    "noHosts": "Nenhum servidor foi encontrado em ~/.ssh/config. Adicione uma entrada Host e abra esta janela novamente.",
+    "host": "Servidor",
+    "folder": "Pasta",
+    "go": "Ir",
+    "connect": "Conectar",
+    "installNote": "A primeira conexão instala um pequeno auxiliar do TextEx em ~/.textex-server no servidor. O acesso usa suas chaves SSH existentes.",
+    "folders": "Pastas do servidor",
+    "parent": "Pasta superior",
+    "truncated": "Apenas as primeiras pastas são exibidas. Digite um caminho para abrir outra.",
+    "connecting": "Conectando…",
+    "opening": "Abrindo o projeto…",
+    "open": "Abrir esta pasta"
   },
   "loading": {
     "workspace": "Restaurando seu espaço de trabalho…",
@@ -605,7 +629,8 @@
   "externalChange": {
     "message": "\"{{file}}\" foi modificado externamente.",
     "reload": "Recarregar",
-    "keep": "Manter alterações"
+    "keep": "Manter alterações",
+    "saveBlocked": "\"{{file}}\" mudou no servidor. Escolha qual versão manter e salve novamente."
   },
   "commandPalette": {
     "title": "Paleta de comandos",
@@ -633,6 +658,7 @@
     "commands": {
       "file_open": "Abrir arquivo",
       "file_openFolder": "Abrir pasta",
+      "file_openRemoteFolder": "Abrir pasta por SSH",
       "project_openTerminal": "Abrir projeto no terminal",
       "file_save": "Salvar arquivo",
       "file_saveAs": "Salvar arquivo como",
@@ -1275,6 +1301,8 @@
     "systemTerminal": "Não foi possível abrir o terminal.",
     "zotero": "A solicitação ao Zotero falhou.",
     "ai": "A solicitação de IA falhou: {{detail}}",
+    "remote": "Conexão SSH: {{detail}}",
+    "remoteUnsupported": "Este recurso não está disponível para projetos abertos por SSH.",
     "settings": "Não foi possível salvar as configurações.",
     "updater": "O atualizador falhou.",
     "recentProjectUnauthorized": "{{path}} não está na lista de projetos recentes confiáveis.",

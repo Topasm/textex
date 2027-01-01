@@ -26,6 +26,8 @@ interface DocumentEntry {
   diskText: string
   diskGeneration: number
   pendingWrites: Set<DocumentSnapshot>
+  /** A failed write may still have reached the disk, as when SSH drops mid-save. */
+  unconfirmedText: string | null
 }
 
 function isWindowsPath(filePath: string): boolean {
@@ -105,7 +107,8 @@ export class DocumentRegistry {
       replacingBuffer: false,
       diskText: text,
       diskGeneration: 0,
-      pendingWrites: new Set()
+      pendingWrites: new Set(),
+      unconfirmedText: null
     })
     return model.snapshot()
   }
@@ -201,7 +204,10 @@ export class DocumentRegistry {
   isKnownDiskContent(filePath: string, text: string): boolean {
     const entry = this.#documents.get(normalizeDocumentId(filePath))
     return (
-      !!entry && (entry.diskText === text || [...entry.pendingWrites].some((s) => s.text === text))
+      !!entry &&
+      (entry.diskText === text ||
+        entry.unconfirmedText === text ||
+        [...entry.pendingWrites].some((s) => s.text === text))
     )
   }
 
@@ -213,8 +219,15 @@ export class DocumentRegistry {
     entry.pendingWrites.add(snapshot)
     return (success) => {
       entry.pendingWrites.delete(snapshot)
+      entry.unconfirmedText = success ? null : snapshot.text
       if (success && entry.diskGeneration === generation) entry.diskText = snapshot.text
     }
+  }
+
+  /** Lets the next save replace this disk version, which the user chose to discard. */
+  acknowledgeDiskText(filePath: string, text: string): void {
+    const entry = this.#documents.get(normalizeDocumentId(filePath))
+    if (entry) entry.diskText = text
   }
 
   reloadIfCurrent(

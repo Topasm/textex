@@ -83,6 +83,34 @@ pub async fn export_pdf(
     }))
 }
 
+/// Saves a PDF compiled on an SSH host to a location chosen on this computer.
+pub async fn save_remote_pdf(
+    app: &AppHandle,
+    remote_path: &str,
+    bytes: &[u8],
+    open_folder: bool,
+) -> AppResult<Option<PdfExportResult>> {
+    validate_pdf_bytes(bytes)?;
+    let file_name = remote_path.rsplit('/').next().unwrap_or("document.pdf");
+    let Some(selected) = app
+        .dialog()
+        .file()
+        .set_file_name(file_name)
+        .add_filter("PDF", &["pdf"])
+        .blocking_save_file()
+    else {
+        return Ok(None);
+    };
+    let output = selected
+        .into_path()
+        .map_err(|error| AppError::InvalidPath(error.to_string()))?;
+    write_pdf_snapshot(&output, bytes).await?;
+    Ok(Some(PdfExportResult {
+        output_path: filesystem::path_to_string(&output)?,
+        folder_opened: open_folder && open_export_folder(&output).await.is_ok(),
+    }))
+}
+
 fn validate_pdf_bytes(bytes: &[u8]) -> AppResult<()> {
     if !bytes.starts_with(b"%PDF-") {
         return Err(export_error(

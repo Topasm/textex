@@ -30,6 +30,8 @@ import {
   GitLogEntry,
   UserSettings,
   RecentProjectUpdates,
+  RemoteDirectoryListing,
+  RemoteStatus,
   LabelInfo,
   PackageData,
   CitationGroup,
@@ -119,6 +121,12 @@ export interface DesktopApi {
   ): Promise<{ projectPath: string; filePath: string } | null>
   readFile(filePath: string): Promise<OpenFileResult>
   openDirectory(): Promise<string | null>
+  /** Hosts configured in the user's SSH configuration. */
+  /** Reports the open SSH project's connection; returns an unsubscribe function. */
+  onRemoteStatus(cb: (status: RemoteStatus) => void): () => void
+  remoteListHosts(): Promise<string[]>
+  /** Connects to `host`; a null path lists the remote home directory. */
+  remoteListDirectories(host: string, path: string | null): Promise<RemoteDirectoryListing>
   /** Activates a dialog-authorized or native-persisted recent project root. */
   activateProject(projectPath: string): Promise<string>
   /** Returns the native project authority after an activation attempt. */

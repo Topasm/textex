@@ -8,7 +8,7 @@ use std::{
 
 use std::ffi::OsStr;
 
-use tauri::AppHandle;
+#[cfg(feature = "desktop")]
 use tauri_plugin_dialog::DialogExt;
 use tokio::fs;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -16,6 +16,7 @@ use tokio::sync::{Mutex, MutexGuard};
 
 use crate::{
     error::{AppError, AppResult},
+    host::AppHandle,
     models::{
         Base64FileResult, DirectoryEntry, DirectoryEntryType, OpenFileResult, SaveFileAsResult,
         SaveFileInput, SuccessResult,
@@ -50,6 +51,7 @@ impl FileSaveState {
     }
 }
 
+#[cfg(feature = "desktop")]
 pub async fn open_file(app: &AppHandle, state: &AppState) -> AppResult<Option<OpenFileResult>> {
     let selected = app
         .dialog()
@@ -89,6 +91,7 @@ async fn open_selected_file(state: &AppState, selected_path: PathBuf) -> AppResu
     Ok(result)
 }
 
+#[cfg(feature = "desktop")]
 pub async fn open_directory(app: &AppHandle, state: &AppState) -> AppResult<Option<String>> {
     let selected = app.dialog().file().blocking_pick_folder();
     let Some(selected) = selected else {
@@ -317,6 +320,7 @@ pub(crate) async fn validate_project_directory_target(
     resolve_directory_target(state, requested).await
 }
 
+#[cfg(feature = "desktop")]
 pub async fn save_file_as(
     app: &AppHandle,
     state: &AppState,
@@ -653,7 +657,7 @@ fn require_absolute_path(path: &Path) -> AppResult<PathBuf> {
 
 async fn canonicalize(path: PathBuf, operation: &'static str) -> AppResult<PathBuf> {
     let display_path = path.to_string_lossy().into_owned();
-    tauri::async_runtime::spawn_blocking(move || dunce::canonicalize(path))
+    crate::host::async_runtime::spawn_blocking(move || dunce::canonicalize(path))
         .await
         .map_err(|error| AppError::Worker(error.to_string()))?
         .map_err(|source| AppError::io(operation, display_path, source))
@@ -1219,7 +1223,7 @@ async fn replace_staged_file(staged: PathBuf, target: PathBuf) -> AppResult<()> 
 #[cfg(windows)]
 async fn replace_staged_file(staged: PathBuf, target: PathBuf) -> AppResult<()> {
     let display_target = path_to_string(&target)?;
-    tauri::async_runtime::spawn_blocking(move || move_file_replace(&staged, &target))
+    crate::host::async_runtime::spawn_blocking(move || move_file_replace(&staged, &target))
         .await
         .map_err(|error| AppError::Worker(error.to_string()))?
         .map_err(|source| AppError::io("replace file", display_target, source))
@@ -1415,7 +1419,7 @@ mod tests {
     }
 
     fn block_on<T>(future: impl Future<Output = T>) -> T {
-        tauri::async_runtime::block_on(future)
+        crate::host::async_runtime::block_on(future)
     }
 
     fn path_string(path: &Path) -> String {
@@ -1655,7 +1659,7 @@ mod tests {
             let (first_entered_tx, first_entered_rx) = oneshot::channel();
             let (release_first_tx, release_first_rx) = oneshot::channel();
             let first_state = Arc::clone(&save_state);
-            let first = tauri::async_runtime::spawn(async move {
+            let first = crate::host::async_runtime::spawn(async move {
                 let _guard = first_state.lock_source_save().await;
                 first_entered_tx.send(()).expect("signal first save entry");
                 release_first_rx.await.expect("release first save");
@@ -1664,7 +1668,7 @@ mod tests {
 
             let (second_entered_tx, mut second_entered_rx) = oneshot::channel();
             let second_state = Arc::clone(&save_state);
-            let second = tauri::async_runtime::spawn(async move {
+            let second = crate::host::async_runtime::spawn(async move {
                 let _guard = second_state.lock_source_save().await;
                 second_entered_tx
                     .send(())

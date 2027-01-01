@@ -1,3 +1,11 @@
+#[cfg(not(feature = "desktop"))]
+fn main() {
+    // tauri-build normally provides this to the compiler service.
+    let target = std::env::var("TARGET").expect("Cargo sets TARGET for build scripts");
+    println!("cargo:rustc-env=TAURI_ENV_TARGET_TRIPLE={target}");
+}
+
+#[cfg(feature = "desktop")]
 fn main() {
     const COMMANDS: &[&str] = &[
         "ai_generate",
@@ -114,6 +122,8 @@ fn main() {
         "check_app_update",
         "download_and_install_update",
         "restart_app",
+        "remote_list_hosts",
+        "remote_list_directories",
     ];
 
     tauri_build::try_build(

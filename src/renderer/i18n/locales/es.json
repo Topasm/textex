@@ -74,7 +74,15 @@
     "spell": "Ortografía",
     "toggleSpellCheck": "Alternar corrección ortográfica",
     "ln": "Lín",
-    "col": "Col"
+    "col": "Col",
+    "remote": {
+      "connected": "SSH: {{host}}",
+      "reconnecting": "SSH: {{host}}, reconectando…",
+      "disconnected": "SSH: {{host}}, desconectado",
+      "connectedHint": "Los archivos se editan y compilan en {{host}}",
+      "reconnectingHint": "Se perdió la conexión con {{host}}. Haz clic para reintentar ahora.",
+      "disconnectedHint": "{{host}} rechazó el inicio de sesión. Revisa tu clave SSH y haz clic para reconectar."
+    }
   },
   "sidebar": {
     "label": "Barra lateral del proyecto",
@@ -91,9 +99,25 @@
   "homeScreen": {
     "subtitle": "Editor LaTeX",
     "openFolder": "Abrir carpeta",
+    "openRemoteFolder": "Abrir por SSH",
     "learnTextEx": "Aprender TextEx",
     "newBlankProject": "Nuevo proyecto en blanco",
     "newFromTemplate": "Nuevo desde plantilla"
+  },
+  "remoteProject": {
+    "title": "Abrir una carpeta por SSH",
+    "noHosts": "No se encontraron servidores en ~/.ssh/config. Añade una entrada Host y vuelve a abrir esta ventana.",
+    "host": "Servidor",
+    "folder": "Carpeta",
+    "go": "Ir",
+    "connect": "Conectar",
+    "installNote": "La primera conexión instala un pequeño asistente de TextEx en ~/.textex-server en el servidor. El acceso usa tus claves SSH existentes.",
+    "folders": "Carpetas del servidor",
+    "parent": "Carpeta superior",
+    "truncated": "Solo se muestran las primeras carpetas. Escribe una ruta para abrir otra.",
+    "connecting": "Conectando…",
+    "opening": "Abriendo el proyecto…",
+    "open": "Abrir esta carpeta"
   },
   "loading": {
     "workspace": "Restaurando tu espacio de trabajo…",
@@ -605,7 +629,8 @@
   "externalChange": {
     "message": "\"{{file}}\" ha sido modificado externamente.",
     "reload": "Recargar",
-    "keep": "Mantener cambios"
+    "keep": "Mantener cambios",
+    "saveBlocked": "\"{{file}}\" cambió en el servidor. Elige qué versión conservar y guarda de nuevo."
   },
   "commandPalette": {
     "title": "Paleta de comandos",
@@ -633,6 +658,7 @@
     "commands": {
       "file_open": "Abrir archivo",
       "file_openFolder": "Abrir carpeta",
+      "file_openRemoteFolder": "Abrir carpeta por SSH",
       "project_openTerminal": "Abrir proyecto en la terminal",
       "file_save": "Guardar archivo",
       "file_saveAs": "Guardar archivo como",
@@ -1275,6 +1301,8 @@
     "systemTerminal": "No se pudo abrir el terminal.",
     "zotero": "La solicitud a Zotero falló.",
     "ai": "La solicitud de IA falló: {{detail}}",
+    "remote": "Conexión SSH: {{detail}}",
+    "remoteUnsupported": "Esta función no está disponible en proyectos abiertos por SSH.",
     "settings": "No se pudieron guardar los ajustes.",
     "updater": "El actualizador falló.",
     "recentProjectUnauthorized": "{{path}} no está en la lista de proyectos recientes de confianza.",

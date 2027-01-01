@@ -13,6 +13,7 @@ import i18n from '../i18n'
 import { errorMessage, logError } from '../utils/errorMessage'
 import { normalizeDocumentId } from '../models/documentRegistry'
 import type { RestoredFileData } from '../store/useEditorStore'
+import { projectIdentity } from '../../shared/remoteProject'
 import { findDefaultTexFile, isTexFilePath } from '../services/defaultTexFile'
 
 const SESSION_RESTORE_NOTIFICATION_ID = 'session-restore-failed'
@@ -118,7 +119,9 @@ export function useSessionRestore(): boolean {
     const restoreSession = async (): Promise<void> => {
       const projectState = useProjectStore.getState()
       const editorState = useEditorStore.getState()
-      const savedRoot = projectState.projectRoot
+      const savedRoot =
+        projectState.projectRoot &&
+        projectIdentity(projectState.projectRoot, projectState.projectRemoteHost)
       const { _sessionOpenPaths, _sessionActiveFile, _sessionCursors } = editorState
       const orderedSessionPaths = uniqueSessionPaths(_sessionOpenPaths)
       const activeDocumentId =
@@ -144,7 +147,7 @@ export function useSessionRestore(): boolean {
       } catch (error) {
         if (!isMountedRestore()) return
         logError('SessionRestore:project', error)
-        if (useProjectStore.getState().projectRoot === savedRoot) {
+        if (useProjectStore.getState().projectRoot === projectState.projectRoot) {
           useProjectStore.getState().setProjectRoot(null)
         }
         publishSessionRestoreFailure(savedRoot, error)

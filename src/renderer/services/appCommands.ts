@@ -16,6 +16,7 @@ export interface AppCommandContext {
   compile: () => Promise<void>
   openFile: () => Promise<void>
   openFolder: () => Promise<void>
+  openRemoteFolder: () => void
   openProjectTerminal: () => Promise<void>
   openHelp: (section?: LearnSectionId) => void
   openSettings: () => void
@@ -113,6 +114,9 @@ export async function executeAppCommand(
       return
     case 'file.openFolder':
       await context.openFolder()
+      return
+    case 'file.openRemoteFolder':
+      context.openRemoteFolder()
       return
     case 'project.openTerminal':
       await context.openProjectTerminal()

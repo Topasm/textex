@@ -158,6 +158,46 @@ pub async fn add_recent_project(
     Ok(settings)
 }
 
+/// Remembers an SSH project by its `ssh://host/path` identity. Its host is
+/// checked against the SSH configuration again whenever it is opened.
+pub async fn add_remote_recent_project(
+    settings_state: &SettingsState,
+    path: &Path,
+    identity: &str,
+) -> AppResult<UserSettings> {
+    let _guard = settings_state.operation_lock.lock().await;
+    let mut settings = load_settings_or_default(path).await?;
+    // Remote paths are case-sensitive even when this computer's are not.
+    let previous = settings
+        .recent_projects
+        .iter()
+        .find(|project| project.path == identity)
+        .cloned();
+    settings
+        .recent_projects
+        .retain(|project| project.path != identity);
+    let name = identity
+        .trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or(identity)
+        .to_owned();
+    settings.recent_projects.insert(
+        0,
+        RecentProject {
+            name,
+            path: identity.to_owned(),
+            last_opened: now_rfc3339()?,
+            title: previous.as_ref().and_then(|project| project.title.clone()),
+            tag: previous.as_ref().and_then(|project| project.tag.clone()),
+            pinned: previous.and_then(|project| project.pinned),
+        },
+    );
+    settings.recent_projects.truncate(MAX_RECENT_PROJECTS);
+    write_settings(path, &settings).await?;
+    Ok(settings)
+}
+
 pub async fn remove_recent_project(
     settings_state: &SettingsState,
     path: &Path,

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useCompileStore } from '../store/useCompileStore'
 import { useProjectStore } from '../store/useProjectStore'
 import { toDisposable } from '../utils/disposable'
@@ -37,6 +38,12 @@ export function useIpcListeners(
     })
     store.add(toDisposable(() => window.api.removeDiagnosticsListener()))
   }, [])
+
+  // SSH connection of a remote project
+  useEffect(
+    () => window.api.onRemoteStatus((remoteStatus) => useProjectStore.setState({ remoteStatus })),
+    []
+  )
 
   // Directory watcher refresh + external file reload
   useDisposable(

@@ -18,6 +18,7 @@ use crate::{
         filesystem,
         project_index::ProjectIndexState,
         references::{self, ReferenceIndexState},
+        remote::RemoteState,
         research::ResearchState,
         research_profile, research_snapshot,
         research_source::ResearchSourceState,
@@ -108,20 +109,32 @@ pub async fn ai_has_api_key(
     ai::has_api_key(ai_state.inner(), &ai::credential_path(&app)?, provider).await
 }
 
+/// The renderer sends the document text itself; the path only identifies it.
+/// It cannot be resolved on this computer for an SSH project, and nothing here
+/// opens it.
+async fn validate_ai_source(
+    project_state: &AppState,
+    remote_state: &RemoteState,
+    file_path: &str,
+) -> AppResult<()> {
+    if remote_state.active()?.is_none() {
+        filesystem::validate_existing_project_file(project_state, file_path).await?;
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn ai_process(
     app: AppHandle,
     ai_state: State<'_, AiState>,
     settings_state: State<'_, SettingsState>,
     project_state: State<'_, AppState>,
+    remote_state: State<'_, RemoteState>,
     request: AiProcessRequest,
 ) -> AppResult<String> {
-    filesystem::validate_existing_project_file(project_state.inner(), &request.file_path).await?;
-    filesystem::validate_existing_project_file(
-        project_state.inner(),
-        &request.light_context.file_path,
-    )
-    .await?;
+    for file_path in [&request.file_path, &request.light_context.file_path] {
+        validate_ai_source(project_state.inner(), remote_state.inner(), file_path).await?;
+    }
     let settings = current_settings(&app, ai_state.inner(), settings_state.inner()).await?;
     let cli_work_dir = ai::cli_work_dir(&app)?;
     ai::process(
@@ -140,14 +153,12 @@ pub async fn ai_process_custom(
     ai_state: State<'_, AiState>,
     settings_state: State<'_, SettingsState>,
     project_state: State<'_, AppState>,
+    remote_state: State<'_, RemoteState>,
     request: AiCustomProcessRequest,
 ) -> AppResult<String> {
-    filesystem::validate_existing_project_file(project_state.inner(), &request.file_path).await?;
-    filesystem::validate_existing_project_file(
-        project_state.inner(),
-        &request.light_context.file_path,
-    )
-    .await?;
+    for file_path in [&request.file_path, &request.light_context.file_path] {
+        validate_ai_source(project_state.inner(), remote_state.inner(), file_path).await?;
+    }
     let settings = current_settings(&app, ai_state.inner(), settings_state.inner()).await?;
     let cli_work_dir = ai::cli_work_dir(&app)?;
     ai::process_custom(
@@ -958,12 +969,17 @@ pub async fn ai_update_context(
     ai_state: State<'_, AiState>,
     settings_state: State<'_, SettingsState>,
     project_state: State<'_, AppState>,
+    remote_state: State<'_, RemoteState>,
     file_path: String,
     content: String,
 ) -> AppResult<AiContextEntry> {
-    let canonical =
-        filesystem::validate_existing_project_file(project_state.inner(), &file_path).await?;
-    let canonical = filesystem::path_to_string(&canonical)?;
+    let canonical = if remote_state.active()?.is_some() {
+        file_path
+    } else {
+        let canonical =
+            filesystem::validate_existing_project_file(project_state.inner(), &file_path).await?;
+        filesystem::path_to_string(&canonical)?
+    };
     let settings = current_settings(&app, ai_state.inner(), settings_state.inner()).await?;
     let cli_work_dir = ai::cli_work_dir(&app)?;
     ai::update_context(

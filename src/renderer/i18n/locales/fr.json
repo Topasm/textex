@@ -74,7 +74,15 @@
     "spell": "Ortho",
     "toggleSpellCheck": "Activer/désactiver la vérification orthographique",
     "ln": "Lig",
-    "col": "Col"
+    "col": "Col",
+    "remote": {
+      "connected": "SSH : {{host}}",
+      "reconnecting": "SSH : {{host}}, reconnexion…",
+      "disconnected": "SSH : {{host}}, déconnecté",
+      "connectedHint": "Les fichiers sont modifiés et compilés sur {{host}}",
+      "reconnectingHint": "La connexion à {{host}} a été interrompue. Cliquez pour réessayer maintenant.",
+      "disconnectedHint": "{{host}} a refusé la connexion. Vérifiez votre clé SSH, puis cliquez pour vous reconnecter."
+    }
   },
   "sidebar": {
     "label": "Barre latérale du projet",
@@ -91,9 +99,25 @@
   "homeScreen": {
     "subtitle": "Éditeur LaTeX",
     "openFolder": "Ouvrir un dossier",
+    "openRemoteFolder": "Ouvrir via SSH",
     "learnTextEx": "Découvrir TextEx",
     "newBlankProject": "Nouveau projet vide",
     "newFromTemplate": "Nouveau à partir d'un modèle"
+  },
+  "remoteProject": {
+    "title": "Ouvrir un dossier via SSH",
+    "noHosts": "Aucun hôte trouvé dans ~/.ssh/config. Ajoutez-y une entrée Host, puis rouvrez cette fenêtre.",
+    "host": "Serveur",
+    "folder": "Dossier",
+    "go": "Aller",
+    "connect": "Se connecter",
+    "installNote": "La première connexion installe un petit assistant TextEx dans ~/.textex-server sur le serveur. L’authentification utilise vos clés SSH existantes.",
+    "folders": "Dossiers du serveur",
+    "parent": "Dossier parent",
+    "truncated": "Seuls les premiers dossiers sont affichés. Saisissez un chemin pour en ouvrir un autre.",
+    "connecting": "Connexion…",
+    "opening": "Ouverture du projet…",
+    "open": "Ouvrir ce dossier"
   },
   "loading": {
     "workspace": "Restauration de votre espace de travail…",
@@ -605,7 +629,8 @@
   "externalChange": {
     "message": "\"{{file}}\" a été modifié en externe.",
     "reload": "Recharger",
-    "keep": "Conserver les modifications"
+    "keep": "Conserver les modifications",
+    "saveBlocked": "« {{file}} » a changé sur le serveur. Choisissez la version à conserver, puis enregistrez à nouveau."
   },
   "commandPalette": {
     "title": "Palette de commandes",
@@ -633,6 +658,7 @@
     "commands": {
       "file_open": "Ouvrir un fichier",
       "file_openFolder": "Ouvrir un dossier",
+      "file_openRemoteFolder": "Ouvrir un dossier via SSH",
       "project_openTerminal": "Ouvrir le projet dans le terminal",
       "file_save": "Enregistrer le fichier",
       "file_saveAs": "Enregistrer le fichier sous",
@@ -1275,6 +1301,8 @@
     "systemTerminal": "Le terminal n'a pas pu être ouvert.",
     "zotero": "La requête Zotero a échoué.",
     "ai": "La requête IA a échoué : {{detail}}",
+    "remote": "Connexion SSH : {{detail}}",
+    "remoteUnsupported": "Cette fonctionnalité n’est pas disponible pour les projets ouverts via SSH.",
     "settings": "Les paramètres n'ont pas pu être enregistrés.",
     "updater": "Le programme de mise à jour a échoué.",
     "recentProjectUnauthorized": "{{path}} ne figure pas dans la liste des projets récents approuvés.",

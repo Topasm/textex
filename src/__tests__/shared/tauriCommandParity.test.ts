@@ -38,7 +38,7 @@ const buildCommands = matches(
 const handlerCommands = matches(
   capture(
     handlerSource,
-    /\.invoke_handler\(tauri::generate_handler!\[(?<body>[\s\S]*?)\]\)/u,
+    /\.invoke_handler\(commands::remote::routed\(tauri::generate_handler!\[(?<body>[\s\S]*?)\]\)\)/u,
     'src-tauri/src/lib.rs invoke handler'
   ),
   /commands::[a-z0-9_]+::([a-z0-9_]+),/gu

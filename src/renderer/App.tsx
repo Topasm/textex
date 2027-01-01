@@ -28,6 +28,7 @@ import { LoadingFallback } from './components/LoadingFallback'
 import { useAutoCompile } from './hooks/useAutoCompile'
 import { useContinuousZoteroSync } from './hooks/useContinuousZoteroSync'
 import { useFileOps } from './hooks/useFileOps'
+import { useFeatureModal } from './hooks/useFeatureModal'
 import { useSessionRestore } from './hooks/useSessionRestore'
 import { useIpcListeners } from './hooks/useIpcListeners'
 import { useExternalFileReload } from './hooks/useExternalFileReload'
@@ -107,6 +108,7 @@ const HelpCenter = lazy(() =>
 const DraftModal = lazy(() =>
   import('./components/DraftModal').then((m) => ({ default: m.DraftModal }))
 )
+const RemoteProjectDialog = lazy(() => import('./components/RemoteProjectDialog'))
 const TemplateGallery = lazy(() => import('./components/TemplateGallery'))
 const EditorPane = lazy(async () => {
   await import('./data/monacoSetup')
@@ -204,6 +206,8 @@ function App() {
   const autoHideResearchPanel = useSettingsStore((s) => s.settings.autoHideResearchPanel)
   const showStatusBar = useSettingsStore((s) => s.settings.showStatusBar)
   const isTemplateGalleryOpen = useUiStore((s) => s.isTemplateGalleryOpen)
+  const isRemoteProjectOpen = useUiStore((s) => s.isRemoteProjectOpen)
+  useFeatureModal('remoteProject', isRemoteProjectOpen)
   const updateStatus = useUiStore((s) => s.updateStatus)
   const settingsRequested = useUiStore((s) => s.settingsRequested)
   const helpRequestedSection = useUiStore((s) => s.helpRequestedSection)
@@ -417,6 +421,10 @@ function App() {
     useUiStore.getState().setTemplateGalleryOpen(true)
   }, [overlaySnapshot])
 
+  const handleOpenRemoteFolder = useCallback(() => {
+    useUiStore.getState().setRemoteProjectOpen(true)
+  }, [])
+
   const handleNewBlankProject = useCallback(async () => {
     const blankContent = `\\documentclass[12pt,a4paper]{article}
 
@@ -519,6 +527,7 @@ function App() {
         compile: handleCompile,
         openFile: handleOpen,
         openFolder: handleOpenFolder,
+        openRemoteFolder: handleOpenRemoteFolder,
         openProjectTerminal: async () => {
           try {
             await window.api.openProjectTerminal()
@@ -886,6 +895,7 @@ function App() {
         <Suspense fallback={<LoadingFallback variant="workspace" label={t('loading.workspace')} />}>
           <HomeScreen
             onOpenFolder={handleOpenFolder}
+            onOpenRemoteFolder={handleOpenRemoteFolder}
             onOpenGuidedDemo={handleOpenGuidedDemo}
             onOpenHelp={() => handleOpenHelp('quick-start')}
             onNewBlankProject={handleNewBlankProject}
@@ -1021,6 +1031,11 @@ function App() {
         <CrashRecoveryDialog enabled={sessionRestored} />
       </Suspense>
       {showStatusBar && <StatusBar />}
+      {isRemoteProjectOpen && (
+        <Suspense fallback={null}>
+          <RemoteProjectDialog />
+        </Suspense>
+      )}
       {isTemplateGalleryOpen && (
         <Suspense
           fallback={

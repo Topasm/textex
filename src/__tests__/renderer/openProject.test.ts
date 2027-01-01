@@ -95,6 +95,17 @@ describe('openProject', () => {
     vi.restoreAllMocks()
   })
 
+  it('remembers the SSH host of a remote project and clears it for a local one', async () => {
+    vi.mocked(window.api.activateProject).mockResolvedValueOnce(projectRoot)
+    await openProject(`ssh://lab${projectRoot}`)
+    expect(window.api.activateProject).toHaveBeenCalledWith(`ssh://lab${projectRoot}`)
+    expect(useProjectStore.getState()).toMatchObject({ projectRoot, projectRemoteHost: 'lab' })
+    expect(window.api.readDirectory).toHaveBeenCalledWith(projectRoot)
+
+    await openProject('/workspace/local')
+    expect(useProjectStore.getState().projectRemoteHost).toBeNull()
+  })
+
   it('persists the selected tab and restores it after closing and reopening a project', async () => {
     const chapter = `${projectRoot}/chapters/results.tex`
     vi.mocked(window.api.readFile).mockImplementation(async (filePath) => ({

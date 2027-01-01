@@ -1050,6 +1050,17 @@ body,
   outline-offset: 1px;
 }
 
+.status-remote {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.status-remote:enabled {
+  color: var(--warning);
+  cursor: pointer;
+}
+
 .status-spellcheck {
   cursor: pointer;
   padding: 0 var(--space-4);
@@ -2805,6 +2816,11 @@ body,
 .update-banner-message {
   flex: 1;
   min-width: 180px;
+}
+
+/* Keeps the choices clear of notifications, which cover the right side. */
+.external-change-banner .update-banner-message {
+  flex: 0 1 auto;
 }
 
 .update-banner button {

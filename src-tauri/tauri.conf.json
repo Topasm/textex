@@ -51,6 +51,7 @@
       "../resources/data/packages/**/*": "data/packages/",
       "../resources/dictionaries/**/*": "dictionaries/",
       "../resources/licenses/**/*": "licenses/",
+      "../resources/remote-server/*": "remote-server/",
       "../resources/tectonic-cache/**/*": "tectonic-cache/"
     },
     "category": "Productivity",

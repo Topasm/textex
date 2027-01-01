@@ -15,7 +15,8 @@ import type {
   LabelInfo,
   PackageData,
   ProjectIndexDelta,
-  ProjectIndexSnapshot
+  ProjectIndexSnapshot,
+  RemoteStatus
 } from '../../shared/types'
 import type { AuxCitationMap } from '../../shared/auxparser'
 import type { GitStatusResult } from '../types/api'
@@ -77,6 +78,9 @@ interface PersistedResearchPanelState {
 
 interface ProjectState {
   projectRoot: string | null
+  /** SSH host that holds the open project, or null for a local project. */
+  projectRemoteHost: string | null
+  remoteStatus: RemoteStatus
   lastActiveFiles: Record<string, string>
   rememberActiveFile: (filePath: string) => void
   directoryTree: DirectoryEntry[] | null
@@ -119,7 +123,7 @@ interface ProjectState {
   gitStatus: GitStatusResult | null
 
   // Actions
-  setProjectRoot: (root: string | null) => void
+  setProjectRoot: (root: string | null, remoteHost?: string | null) => void
   setDirectoryTree: (tree: DirectoryEntry[] | null) => void
   invalidateDirectory: (directoryPath: string) => void
   setProjectIndex: (snapshot: ProjectIndexSnapshot | null) => void
@@ -158,6 +162,8 @@ export const useProjectStore = create<ProjectState>()(
   persist(
     subscribeWithSelector((set) => ({
       projectRoot: null,
+      projectRemoteHost: null,
+      remoteStatus: 'connected',
       lastActiveFiles: {},
       rememberActiveFile: (filePath) =>
         set((state) => {
@@ -196,11 +202,13 @@ export const useProjectStore = create<ProjectState>()(
       gitBranch: '',
       gitStatus: null,
 
-      setProjectRoot: (projectRoot) =>
+      setProjectRoot: (projectRoot, projectRemoteHost = null) =>
         set((state) => {
           const saved = projectRoot ? state.researchPanelStates[projectRoot] : undefined
           return {
             projectRoot,
+            projectRemoteHost,
+            remoteStatus: 'connected',
             directoryRefreshVersions: {},
             projectIndex: null,
             isResearchPanelOpen: saved?.open ?? false,
@@ -334,6 +342,7 @@ export const useProjectStore = create<ProjectState>()(
       name: 'textex-project-storage',
       partialize: (state) => ({
         projectRoot: state.projectRoot,
+        projectRemoteHost: state.projectRemoteHost,
         lastActiveFiles: state.lastActiveFiles,
         isSidebarOpen: state.isSidebarOpen,
         sidebarView: state.sidebarView,

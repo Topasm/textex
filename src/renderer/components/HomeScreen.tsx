@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react'
 import { ICON_SIZE } from './ui/IconSystem'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, CircleHelp, Compass, FolderOpen, FileText, FilePlus } from 'lucide-react'
+import {
+  ChevronRight,
+  CircleHelp,
+  Compass,
+  FolderOpen,
+  FileText,
+  FilePlus,
+  Server
+} from 'lucide-react'
 import type { RecentProject } from '../../shared/types'
 import { logError } from '../utils/errorMessage'
 import { RecentProjectList } from './home/RecentProjectList'
 
 interface HomeScreenProps {
   onOpenFolder: () => void
+  onOpenRemoteFolder: () => void
   onOpenGuidedDemo: () => void
   onOpenHelp: () => void
   onNewBlankProject: () => void
@@ -16,6 +25,7 @@ interface HomeScreenProps {
 
 function HomeScreen({
   onOpenFolder,
+  onOpenRemoteFolder,
   onOpenGuidedDemo,
   onOpenHelp,
   onNewBlankProject,
@@ -44,6 +54,10 @@ function HomeScreen({
         <button className="home-action-btn home-action-primary" onClick={onOpenFolder}>
           <FolderOpen size={ICON_SIZE.feature} />
           {t('homeScreen.openFolder')}
+        </button>
+        <button className="home-action-btn" onClick={onOpenRemoteFolder}>
+          <Server size={ICON_SIZE.feature} />
+          {t('homeScreen.openRemoteFolder')}
         </button>
         <>
           <button

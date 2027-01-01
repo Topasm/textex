@@ -7,14 +7,16 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::{AppHandle, Manager};
 use tokio::{
     fs,
     io::{AsyncReadExt, AsyncWriteExt},
     sync::{Mutex, RwLock, RwLockReadGuard},
 };
 
-use crate::error::{AppError, AppResult};
+use crate::{
+    error::{AppError, AppResult},
+    host::{AppHandle, Manager},
+};
 
 const MANIFEST_NAME: &str = "manifest.json";
 const SEED_FILES_DIRECTORY: &str = "files";

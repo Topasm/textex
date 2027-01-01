@@ -8,7 +8,6 @@ use std::{
 };
 
 use sha2::{Digest, Sha256};
-use tauri::{ipc::Channel, AppHandle, Manager};
 use tokio::{
     fs,
     io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, BufReader},
@@ -19,6 +18,7 @@ use tokio::{
 
 use crate::{
     error::{AppError, AppResult},
+    host::{AppHandle, Channel, Manager},
     models::{
         CompileDiagnostic, CompileDiagnosticSeverity, CompileEvent, CompileIdentity,
         CompileRequest, CompileResponse, CompileStage, LatexEngine,
@@ -1100,10 +1100,11 @@ pub(crate) async fn validate_project_tex_file(
     }
 
     let display_requested = requested.to_string_lossy().into_owned();
-    let canonical = tauri::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
-        .await
-        .map_err(|error| AppError::CompilerWorker(error.to_string()))?
-        .map_err(|source| AppError::io("resolve compile input", display_requested, source))?;
+    let canonical =
+        crate::host::async_runtime::spawn_blocking(move || dunce::canonicalize(requested))
+            .await
+            .map_err(|error| AppError::CompilerWorker(error.to_string()))?
+            .map_err(|source| AppError::io("resolve compile input", display_requested, source))?;
     let project_root = state.project_root()?;
     if !path_is_within(&project_root, &canonical) {
         return Err(AppError::OutsideProject(
@@ -1247,7 +1248,7 @@ fn system_latexmk_candidates(os: &str, path: Option<&OsStr>) -> Vec<PathBuf> {
 }
 
 fn resolve_tectonic_executable(app: &AppHandle) -> AppResult<PathBuf> {
-    let runtime_mode = if cfg!(debug_assertions) {
+    let runtime_mode = if cfg!(all(debug_assertions, feature = "desktop")) {
         RuntimeMode::Development
     } else {
         RuntimeMode::Packaged
@@ -1270,12 +1271,25 @@ fn resolve_tectonic_executable(app: &AppHandle) -> AppResult<PathBuf> {
                 ))
             })?;
             let resource_dir = app.path().resource_dir().ok();
-            packaged_candidates(
+            #[cfg_attr(feature = "desktop", allow(unused_mut))]
+            let mut candidates = packaged_candidates(
                 executable_dir,
                 resource_dir.as_deref(),
                 std::env::consts::OS,
                 std::env::consts::ARCH,
-            )
+            );
+            // An SSH host may provide its own Tectonic instead of the managed
+            // copy. The desktop app only ever runs its verified sidecar.
+            #[cfg(not(feature = "desktop"))]
+            if let Some(path) = std::env::var_os("PATH") {
+                for directory in std::env::split_paths(&path).filter(|path| path.is_absolute()) {
+                    push_unique(
+                        &mut candidates,
+                        directory.join(executable_name(std::env::consts::OS)),
+                    );
+                }
+            }
+            candidates
         }
     };
 
@@ -1451,11 +1465,11 @@ mod tests {
     #[cfg(unix)]
     use super::{isolate_process_group, monitor_child};
     #[cfg(unix)]
+    use crate::host::Channel;
+    #[cfg(unix)]
     use crate::models::CompileIdentity;
     use crate::models::{CompilePriority, CompileRequest};
     use crate::{error::AppError, state::AppState};
-    #[cfg(unix)]
-    use tauri::ipc::Channel;
     #[cfg(unix)]
     use tokio::{process::Command, sync::oneshot, time::Duration};
 

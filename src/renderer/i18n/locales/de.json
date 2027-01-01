@@ -74,7 +74,15 @@
     "spell": "Rechtschr.",
     "toggleSpellCheck": "Rechtschreibprüfung ein-/ausschalten",
     "ln": "Zl",
-    "col": "Sp"
+    "col": "Sp",
+    "remote": {
+      "connected": "SSH: {{host}}",
+      "reconnecting": "SSH: {{host}}, Verbindung wird wiederhergestellt…",
+      "disconnected": "SSH: {{host}}, getrennt",
+      "connectedHint": "Dateien werden auf {{host}} bearbeitet und kompiliert",
+      "reconnectingHint": "Die Verbindung zu {{host}} wurde unterbrochen. Klicken, um es sofort erneut zu versuchen.",
+      "disconnectedHint": "{{host}} hat die Anmeldung abgelehnt. SSH-Schlüssel prüfen und zum erneuten Verbinden klicken."
+    }
   },
   "sidebar": {
     "label": "Projekt-Seitenleiste",
@@ -91,9 +99,25 @@
   "homeScreen": {
     "subtitle": "LaTeX-Editor",
     "openFolder": "Ordner öffnen",
+    "openRemoteFolder": "Über SSH öffnen",
     "learnTextEx": "TextEx kennenlernen",
     "newBlankProject": "Neues leeres Projekt",
     "newFromTemplate": "Neu aus Vorlage"
+  },
+  "remoteProject": {
+    "title": "Ordner über SSH öffnen",
+    "noHosts": "In ~/.ssh/config wurden keine Hosts gefunden. Fügen Sie dort einen Host-Eintrag hinzu und öffnen Sie dieses Fenster erneut.",
+    "host": "Server",
+    "folder": "Ordner",
+    "go": "Los",
+    "connect": "Verbinden",
+    "installNote": "Beim ersten Verbinden wird ein kleines TextEx-Hilfsprogramm in ~/.textex-server auf dem Server installiert. Die Anmeldung nutzt Ihre vorhandenen SSH-Schlüssel.",
+    "folders": "Ordner auf dem Server",
+    "parent": "Übergeordneter Ordner",
+    "truncated": "Es werden nur die ersten Ordner angezeigt. Geben Sie einen Pfad ein, um einen anderen zu öffnen.",
+    "connecting": "Verbindung wird hergestellt…",
+    "opening": "Projekt wird geöffnet…",
+    "open": "Diesen Ordner öffnen"
   },
   "loading": {
     "workspace": "Arbeitsbereich wird wiederhergestellt…",
@@ -605,7 +629,8 @@
   "externalChange": {
     "message": "\"{{file}}\" wurde extern geändert.",
     "reload": "Neu laden",
-    "keep": "Änderungen behalten"
+    "keep": "Änderungen behalten",
+    "saveBlocked": "„{{file}}“ wurde auf dem Server geändert. Wählen Sie die gewünschte Version und speichern Sie erneut."
   },
   "commandPalette": {
     "title": "Befehlspalette",
@@ -633,6 +658,7 @@
     "commands": {
       "file_open": "Datei öffnen",
       "file_openFolder": "Ordner öffnen",
+      "file_openRemoteFolder": "Ordner über SSH öffnen",
       "project_openTerminal": "Projekt im Terminal öffnen",
       "file_save": "Datei speichern",
       "file_saveAs": "Datei speichern unter",
@@ -1275,6 +1301,8 @@
     "systemTerminal": "Das Terminal konnte nicht geöffnet werden.",
     "zotero": "Die Zotero-Anfrage ist fehlgeschlagen.",
     "ai": "Die KI-Anfrage ist fehlgeschlagen: {{detail}}",
+    "remote": "SSH-Verbindung: {{detail}}",
+    "remoteUnsupported": "Diese Funktion ist für über SSH geöffnete Projekte nicht verfügbar.",
     "settings": "Die Einstellungen konnten nicht gespeichert werden.",
     "updater": "Der Updater ist fehlgeschlagen.",
     "recentProjectUnauthorized": "{{path}} steht nicht in der Liste vertrauenswürdiger zuletzt verwendeter Projekte.",

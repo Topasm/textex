@@ -1,5 +1,7 @@
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+use serde::Deserialize;
 use tauri::{
+    http::HeaderMap,
     ipc::{InvokeBody, Request, Response},
     AppHandle, State,
 };
@@ -75,27 +77,36 @@ pub async fn write_file_binary(
     state: State<'_, AppState>,
     request: Request<'_>,
 ) -> AppResult<SaveFileAsResult> {
-    let encoded_path = request
-        .headers()
+    let file_path = binary_file_path(request.headers())?;
+    let data = binary_body(request.body())?;
+
+    filesystem::write_file_binary(state.inner(), &file_path, data).await
+}
+
+/// When a webview blocks the IPC protocol, Tauri falls back to messages that
+/// deliver a byte array as JSON numbers.
+pub(super) fn binary_body(body: &InvokeBody) -> AppResult<Vec<u8>> {
+    match body {
+        InvokeBody::Raw(data) => Ok(data.clone()),
+        InvokeBody::Json(value) => Vec::<u8>::deserialize(value).map_err(|_| {
+            AppError::InvalidPath("binary file writes require a raw IPC body".to_owned())
+        }),
+    }
+}
+
+/// Raw IPC bodies carry only file bytes, so the destination is a header.
+pub(super) fn binary_file_path(headers: &HeaderMap) -> AppResult<String> {
+    let encoded_path = headers
         .get(BINARY_FILE_PATH_HEADER)
         .ok_or_else(|| AppError::InvalidPath("missing binary destination header".to_owned()))?
         .to_str()
         .map_err(|_| AppError::InvalidPath("invalid binary destination header".to_owned()))?;
-    let file_path =
-        String::from_utf8(URL_SAFE_NO_PAD.decode(encoded_path).map_err(|_| {
-            AppError::InvalidPath("invalid binary destination encoding".to_owned())
-        })?)
-        .map_err(|_| AppError::InvalidPath("binary destination is not UTF-8".to_owned()))?;
-    let data = match request.body() {
-        InvokeBody::Raw(data) => data.clone(),
-        InvokeBody::Json(_) => {
-            return Err(AppError::InvalidPath(
-                "binary file writes require a raw IPC body".to_owned(),
-            ));
-        }
-    };
-
-    filesystem::write_file_binary(state.inner(), &file_path, data).await
+    String::from_utf8(
+        URL_SAFE_NO_PAD
+            .decode(encoded_path)
+            .map_err(|_| AppError::InvalidPath("invalid binary destination encoding".to_owned()))?,
+    )
+    .map_err(|_| AppError::InvalidPath("binary destination is not UTF-8".to_owned()))
 }
 
 #[tauri::command]

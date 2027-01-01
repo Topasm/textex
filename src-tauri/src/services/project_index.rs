@@ -11,7 +11,6 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use tauri::ipc::Channel;
 use tokio::{
     fs,
     io::{AsyncReadExt, AsyncWriteExt},
@@ -21,6 +20,7 @@ use tokio::{
 
 use crate::{
     error::{AppError, AppResult},
+    host::Channel,
     models::{
         DirectoryChangeEvent, DirectoryChangeType, DirectoryEntryType, ProjectIndexDelta,
         ProjectIndexEntry, ProjectIndexSnapshot,
@@ -607,7 +607,7 @@ impl ProjectIndexState {
         epoch_tracker: Arc<AtomicU64>,
     ) {
         let state = self.clone();
-        tauri::async_runtime::spawn(async move {
+        crate::host::async_runtime::spawn(async move {
             state
                 .refresh_cached_index(root, activation_id, project_epoch, epoch_tracker)
                 .await;
@@ -797,7 +797,7 @@ impl ProjectIndexState {
             return;
         }
         let state = self.clone();
-        tauri::async_runtime::spawn(async move {
+        crate::host::async_runtime::spawn(async move {
             state.cache_persist_worker().await;
         });
     }
@@ -907,7 +907,7 @@ async fn prepare_cache_path(app_cache_root: &Path, root: &Path) -> Option<PathBu
             Err(_) => return None,
         }
     }
-    let canonical_ancestor = tauri::async_runtime::spawn_blocking({
+    let canonical_ancestor = crate::host::async_runtime::spawn_blocking({
         let existing_ancestor = existing_ancestor.to_path_buf();
         move || dunce::canonicalize(existing_ancestor)
     })
@@ -921,7 +921,7 @@ async fn prepare_cache_path(app_cache_root: &Path, root: &Path) -> Option<PathBu
     }
 
     fs::create_dir_all(app_cache_root).await.ok()?;
-    let canonical_cache_root = tauri::async_runtime::spawn_blocking({
+    let canonical_cache_root = crate::host::async_runtime::spawn_blocking({
         let app_cache_root = app_cache_root.to_path_buf();
         move || dunce::canonicalize(app_cache_root)
     })
@@ -938,7 +938,7 @@ async fn prepare_cache_path(app_cache_root: &Path, root: &Path) -> Option<PathBu
     if metadata.file_type().is_symlink() || !metadata.is_dir() {
         return None;
     }
-    let canonical_directory = tauri::async_runtime::spawn_blocking({
+    let canonical_directory = crate::host::async_runtime::spawn_blocking({
         let directory = directory.clone();
         move || dunce::canonicalize(directory)
     })
@@ -1170,7 +1170,7 @@ async fn replace_cache_file(temporary: PathBuf, target: PathBuf) -> AppResult<()
 #[cfg(windows)]
 async fn replace_cache_file(temporary: PathBuf, target: PathBuf) -> AppResult<()> {
     let display = target.to_string_lossy().into_owned();
-    tauri::async_runtime::spawn_blocking(move || move_file_replace(&temporary, &target))
+    crate::host::async_runtime::spawn_blocking(move || move_file_replace(&temporary, &target))
         .await
         .map_err(|error| AppError::Worker(error.to_string()))?
         .map_err(|source| AppError::io("replace project index cache", display, source))

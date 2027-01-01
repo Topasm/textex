@@ -93,8 +93,32 @@ and PDF pages virtualize their DOM output.
 6. The preview swaps generations after the target page is ready, preserving the
    currently displayed PDF during compilation and rendering.
 
+## SSH projects
+
+An SSH project keeps its only copy on the host. The desktop uploads a headless
+build of the same Rust services (`src-tauri/src/remote_server.rs`) to
+`~/.textex-server` and exchanges framed messages with it over the standard
+streams of the system `ssh` process. No port is opened, and the server exits
+with the connection.
+
+- `commands::remote::routed` wraps the generated command handler. While an SSH
+  project is open it forwards the commands in `FORWARDED`, rejects those in
+  `UNAVAILABLE` with `remoteUnsupported`, and runs the rest locally. Add every
+  new project command to one of the two lists.
+- `ssh://host/absolute/path` identifies a project only when opening it and in
+  recent projects. Inside the project, paths are ordinary host paths.
+- A dropped connection is re-established in the background with increasing
+  delays, except after a refused login. Commands in flight are not repeated.
+- Host files can change unobserved while disconnected. Before replacing a file,
+  `documentDiskWrite` compares it with the last known disk text and raises the
+  external-change banner on a mismatch. Watcher events raise the same banner
+  instead of replacing unsaved edits.
+
 ## Security model
 
+- SSH authentication belongs to the system `ssh` in batch mode. TextEx accepts
+  only hosts named in the user's SSH configuration and never handles passwords
+  or keys.
 - Tauri global injection is disabled; only imported APIs are used.
 - The main window receives a generated allow-list of application commands.
 - CSP blocks remote scripts, arbitrary connections, frames, and objects.

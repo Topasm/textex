@@ -130,6 +130,8 @@
     "allow-get-performance-memory",
     "allow-check-app-update",
     "allow-download-and-install-update",
-    "allow-restart-app"
+    "allow-restart-app",
+    "allow-remote-list-hosts",
+    "allow-remote-list-directories"
   ]
 }

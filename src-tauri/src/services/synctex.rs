@@ -339,7 +339,7 @@ async fn load(
                 source,
             )
         })?;
-        tauri::async_runtime::spawn_blocking(move || {
+        crate::host::async_runtime::spawn_blocking(move || {
             let mut output = String::new();
             GzDecoder::new(bytes.as_slice())
                 .read_to_string(&mut output)
@@ -354,7 +354,7 @@ async fn load(
         })?
     };
 
-    let document = tauri::async_runtime::spawn_blocking(move || parse(&content))
+    let document = crate::host::async_runtime::spawn_blocking(move || parse(&content))
         .await
         .map_err(|error| AppError::SyncTex(format!("SyncTeX parser worker failed: {error}")))?;
     let loaded = LoadedSyncTex {
