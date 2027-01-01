@@ -1,6 +1,8 @@
 import { useCallback, useRef } from 'react'
 import { formatLatex } from '../../utils/formatter'
 import { HIDDEN_EDITOR_ACTIONS } from '../../constants'
+import { useEditorStore } from '../../store/useEditorStore'
+import { isLatexDocument } from '../../../shared/documentLanguage'
 import type { editor as monacoEditor } from 'monaco-editor'
 
 type MonacoInstance = typeof import('monaco-editor')
@@ -16,7 +18,7 @@ export function useEditorCommands() {
     // Shift+Alt+F: Format document
     editor.addCommand(monaco.KeyMod.Shift | monaco.KeyMod.Alt | monaco.KeyCode.KeyF, async () => {
       const model = editor.getModel()
-      if (!model) return
+      if (!model || !isLatexDocument(useEditorStore.getState().filePath)) return
       const requestId = ++formatRequestIdRef.current
       const modelVersion = model.getVersionId()
       const text = model.getValue()

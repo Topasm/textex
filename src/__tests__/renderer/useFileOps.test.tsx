@@ -42,6 +42,35 @@ describe('useFileOps', () => {
     vi.mocked(window.api.saveFile).mockResolvedValue({ success: true })
   })
 
+  it.each(['train.py', 'results.csv', 'refs.bib', 'Makefile'])(
+    'saves %s exactly as written with format on save enabled',
+    async (name) => {
+      const source = 'def f(x):\n    return x\n'
+      formatLatexMock.mockResolvedValue('def f(x): return x')
+      useEditorStore.getState().openFileInTab(`/project/${name}`, source)
+      const { result } = renderHook(() => useFileOps())
+
+      await act(async () => {
+        await result.current.handleSave()
+      })
+
+      expect(formatLatexMock).not.toHaveBeenCalled()
+      expect(window.api.saveFile).toHaveBeenCalledWith(source, `/project/${name}`)
+    }
+  )
+
+  it.each(['main.tex', 'PAPER.TEX', 'custom.sty'])('still formats %s on save', async (name) => {
+    formatLatexMock.mockResolvedValue('formatted')
+    useEditorStore.getState().openFileInTab(`/project/${name}`, 'source')
+    const { result } = renderHook(() => useFileOps())
+
+    await act(async () => {
+      await result.current.handleSave()
+    })
+
+    expect(window.api.saveFile).toHaveBeenCalledWith('formatted', `/project/${name}`)
+  })
+
   it('opens the chosen file without auto-opening the first project tex file', async () => {
     vi.mocked(window.api.openFile).mockResolvedValue({
       filePath: '/workspace/project/picked.tex',
