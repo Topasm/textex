@@ -19,6 +19,7 @@ export const NATIVE_ERROR_CODES = [
   'notAFile',
   'notADirectory',
   'fileTooLarge',
+  'binaryFile',
   'nonUtf8Path',
   'io',
   'worker',

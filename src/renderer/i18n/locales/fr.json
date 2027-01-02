@@ -201,7 +201,9 @@
     "clipboardImageInserted": "Image du presse-papiers collée sous le nom {{file}}.",
     "clipboardImageFailed": "Impossible de coller l’image du presse-papiers : {{error}}",
     "clipboardImageNoProject": "Ouvrez un projet avant de coller une image.",
-    "clipboardImageTooLarge": "Les images du presse-papiers de plus de {{limit}} ne peuvent pas être importées."
+    "clipboardImageTooLarge": "Les images du presse-papiers de plus de {{limit}} ne peuvent pas être importées.",
+    "reconnect": "Se reconnecter",
+    "reconnecting": "Connexion à {{path}}…"
   },
   "settings": {
     "title": "Paramètres",
@@ -496,7 +498,12 @@
     "exportOverleaf": "Exporter le ZIP source Overleaf",
     "exportOverleafComplete": "ZIP Overleaf enregistré dans {{path}}",
     "exportOverleafFailed": "Impossible de créer le ZIP Overleaf : {{reason}}",
-    "namePlaceholder": "nom"
+    "namePlaceholder": "nom",
+    "insertFigure": "Insérer comme figure",
+    "insertFigureNeedsTex": "Ouvrez d’abord un fichier .tex pour insérer une figure.",
+    "createFailed": "Impossible de créer {{name}} : {{reason}}",
+    "renameFailed": "Impossible de renommer {{name}} : {{reason}}",
+    "deleteFailed": "Impossible de supprimer {{name}} : {{reason}}"
   },
   "notesPanel": {
     "openProject": "Ouvrez un projet pour utiliser Notes",
@@ -581,7 +588,9 @@
     "close": "Fermer la recherche",
     "openFailed": "Impossible d’ouvrir le fichier : {{reason}}",
     "matches": "{{current}} / {{total}}",
-    "resultCount": "{{count}} résultats"
+    "resultCount": "{{count}} résultats",
+    "retry": "Réessayer",
+    "opening": "Ouverture de {{name}}…"
   },
   "errorBoundary": {
     "title": "Une erreur est survenue",
@@ -624,7 +633,8 @@
     "openFailed": "Impossible d’ouvrir {{path}} : {{reason}}",
     "replacementPath": "Dossier de projet de remplacement",
     "retry": "Réessayer",
-    "pathNotAuthorized": "Ce dossier n'a pas été choisi via Parcourir, il ne peut donc pas être enregistré."
+    "pathNotAuthorized": "Ce dossier n'a pas été choisi via Parcourir, il ne peut donc pas être enregistré.",
+    "opening": "Ouverture…"
   },
   "externalChange": {
     "message": "\"{{file}}\" a été modifié en externe.",
@@ -1315,7 +1325,8 @@
     "compilerFailed": "Le moteur LaTeX s'est arrêté sur une erreur ({{status}}).",
     "compiledPdfMissing": "Le moteur a terminé mais n'a produit aucun PDF à {{path}}.",
     "runtimePath": "Un chemin de l'application n'a pas pu être résolu.",
-    "compilerWorker": "La lecture de la sortie du moteur LaTeX a échoué."
+    "compilerWorker": "La lecture de la sortie du moteur LaTeX a échoué.",
+    "binaryFile": "Ce fichier n’est pas du texte et ne peut pas être ouvert dans l’éditeur : {{path}}"
   },
   "previewPane": {
     "compileFailed": "La compilation a échoué. Consultez l’onglet Problèmes.",
@@ -1345,7 +1356,12 @@
   },
   "imagePreview": {
     "failed": "Échec du chargement",
-    "loading": "Chargement…"
+    "loading": "Chargement…",
+    "tooLarge": "Ce fichier fait {{sizeMb}} Mo. L’aperçu est limité à 10 Mo.",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "pageOf": "Page {{page}} sur {{total}}",
+    "label": "Aperçu de {{name}}"
   },
   "selectionAi": {
     "askChat": "Demander au chat",

@@ -201,7 +201,9 @@
     "clipboardImageInserted": "已将剪贴板图片粘贴为 {{file}}。",
     "clipboardImageFailed": "无法粘贴剪贴板图片：{{error}}",
     "clipboardImageNoProject": "粘贴图片前请先打开项目。",
-    "clipboardImageTooLarge": "无法导入大于 {{limit}} 的剪贴板图片。"
+    "clipboardImageTooLarge": "无法导入大于 {{limit}} 的剪贴板图片。",
+    "reconnect": "重新连接",
+    "reconnecting": "正在连接 {{path}}…"
   },
   "settings": {
     "title": "设置",
@@ -496,7 +498,12 @@
     "exportOverleaf": "导出 Overleaf 源文件 ZIP",
     "exportOverleafComplete": "Overleaf ZIP 已保存到 {{path}}",
     "exportOverleafFailed": "无法创建 Overleaf ZIP：{{reason}}",
-    "namePlaceholder": "名称"
+    "namePlaceholder": "名称",
+    "insertFigure": "作为插图插入",
+    "insertFigureNeedsTex": "请先打开 .tex 文件再插入插图。",
+    "createFailed": "无法创建 {{name}}：{{reason}}",
+    "renameFailed": "无法重命名 {{name}}：{{reason}}",
+    "deleteFailed": "无法删除 {{name}}：{{reason}}"
   },
   "notesPanel": {
     "openProject": "打开一个项目以使用笔记",
@@ -581,7 +588,9 @@
     "close": "关闭搜索",
     "openFailed": "无法打开文件：{{reason}}",
     "matches": "{{current}} / {{total}}",
-    "resultCount": "{{count}} 个结果"
+    "resultCount": "{{count}} 个结果",
+    "retry": "重试",
+    "opening": "正在打开 {{name}}…"
   },
   "errorBoundary": {
     "title": "出了点问题",
@@ -624,7 +633,8 @@
     "openFailed": "无法打开 {{path}}：{{reason}}",
     "replacementPath": "替代项目文件夹",
     "retry": "重试",
-    "pathNotAuthorized": "该文件夹不是通过“浏览”选择的，因此无法保存。"
+    "pathNotAuthorized": "该文件夹不是通过“浏览”选择的，因此无法保存。",
+    "opening": "正在打开…"
   },
   "externalChange": {
     "message": "\"{{file}}\" 已被外部修改。",
@@ -1315,7 +1325,8 @@
     "compilerFailed": "LaTeX 引擎以错误退出（{{status}}）。",
     "compiledPdfMissing": "引擎已完成，但未在 {{path}} 生成 PDF。",
     "runtimePath": "无法解析应用程序路径。",
-    "compilerWorker": "读取 LaTeX 引擎输出失败。"
+    "compilerWorker": "读取 LaTeX 引擎输出失败。",
+    "binaryFile": "此文件不是文本文件，无法在编辑器中打开：{{path}}"
   },
   "previewPane": {
     "compileFailed": "编译失败。请查看“问题”标签页。",
@@ -1345,7 +1356,12 @@
   },
   "imagePreview": {
     "failed": "加载失败",
-    "loading": "加载中…"
+    "loading": "加载中…",
+    "tooLarge": "此文件大小为 {{sizeMb}} MB。预览最大支持 10 MB。",
+    "previousPage": "上一页",
+    "nextPage": "下一页",
+    "pageOf": "第 {{page}} 页，共 {{total}} 页",
+    "label": "{{name}} 的预览"
   },
   "selectionAi": {
     "askChat": "询问对话",

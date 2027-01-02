@@ -201,7 +201,9 @@
     "clipboardImageInserted": "Pasted clipboard image as {{file}}.",
     "clipboardImageFailed": "Could not paste the clipboard image: {{error}}",
     "clipboardImageNoProject": "Open a project before pasting an image.",
-    "clipboardImageTooLarge": "Clipboard images larger than {{limit}} cannot be imported."
+    "clipboardImageTooLarge": "Clipboard images larger than {{limit}} cannot be imported.",
+    "reconnect": "Reconnect",
+    "reconnecting": "Connecting to {{path}}…"
   },
   "settings": {
     "title": "Settings",
@@ -496,7 +498,12 @@
     "exportOverleaf": "Export Overleaf source ZIP",
     "exportOverleafComplete": "Overleaf ZIP saved to {{path}}",
     "exportOverleafFailed": "Could not create Overleaf ZIP: {{reason}}",
-    "namePlaceholder": "name"
+    "namePlaceholder": "name",
+    "insertFigure": "Insert as figure",
+    "insertFigureNeedsTex": "Open a .tex file first to insert a figure.",
+    "createFailed": "Could not create {{name}}: {{reason}}",
+    "renameFailed": "Could not rename {{name}}: {{reason}}",
+    "deleteFailed": "Could not delete {{name}}: {{reason}}"
   },
   "notesPanel": {
     "openProject": "Open a project to use Notes",
@@ -581,7 +588,9 @@
     "close": "Close search",
     "openFailed": "Could not open file: {{reason}}",
     "matches": "{{current}} / {{total}}",
-    "resultCount": "{{count}} results"
+    "resultCount": "{{count}} results",
+    "retry": "Try again",
+    "opening": "Opening {{name}}…"
   },
   "errorBoundary": {
     "title": "Something went wrong",
@@ -624,7 +633,8 @@
     "openFailed": "Could not open {{path}}: {{reason}}",
     "replacementPath": "Replacement folder",
     "retry": "Retry",
-    "pathNotAuthorized": "This folder was not chosen with Browse, so it cannot be saved."
+    "pathNotAuthorized": "This folder was not chosen with Browse, so it cannot be saved.",
+    "opening": "Opening…"
   },
   "externalChange": {
     "message": "\"{{file}}\" has been modified externally.",
@@ -1315,7 +1325,8 @@
     "compilerFailed": "The LaTeX engine exited with an error ({{status}}).",
     "compiledPdfMissing": "The engine finished but produced no PDF at {{path}}.",
     "runtimePath": "An application path could not be resolved.",
-    "compilerWorker": "The LaTeX engine output reader failed."
+    "compilerWorker": "The LaTeX engine output reader failed.",
+    "binaryFile": "This file is not text, so it cannot be opened in the editor: {{path}}"
   },
   "previewPane": {
     "compileFailed": "Compilation failed. Check the Problems tab.",
@@ -1345,7 +1356,12 @@
   },
   "imagePreview": {
     "failed": "Failed to load",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "tooLarge": "This file is {{sizeMb}} MB. Previews are limited to 10 MB.",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {{page}} of {{total}}",
+    "label": "Preview of {{name}}"
   },
   "selectionAi": {
     "askChat": "Ask Chat",

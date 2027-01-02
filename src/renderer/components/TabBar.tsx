@@ -1,15 +1,24 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { X } from 'lucide-react'
+import { LoaderCircle, X } from 'lucide-react'
 import { useEditorStore } from '../store/useEditorStore'
 import { closeEditorTab } from '../services/documentClose'
+import { closeAssetPreview } from '../services/assetPreview'
+import { useUiStore } from '../store/useUiStore'
 import { ICON_SIZE } from './ui/IconSystem'
 import { disambiguateFileLabels } from '../utils/path'
+
+function fileNameOf(filePath: string): string {
+  return filePath.split(/[\\/]/).pop() || filePath
+}
 
 const TabBar = React.memo(function TabBar() {
   const { t } = useTranslation()
   const openFiles = useEditorStore((s) => s.openFiles)
   const activeFilePath = useEditorStore((s) => s.activeFilePath)
+
+  const previewPath = useUiStore((s) => s.previewAssetPath)
+  const openingPath = useUiStore((s) => s.openingFilePath)
 
   const filePaths = useMemo(() => Object.keys(openFiles), [openFiles])
   const labels = useMemo(() => disambiguateFileLabels(filePaths), [filePaths])
@@ -24,6 +33,11 @@ const TabBar = React.memo(function TabBar() {
       tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
     }
   }, [activeFilePath])
+
+  useEffect(() => {
+    const bar = barRef.current
+    if (bar && (previewPath || openingPath)) bar.scrollLeft = bar.scrollWidth
+  }, [previewPath, openingPath])
 
   const handleClose = useCallback((e: React.MouseEvent, filePath: string) => {
     e.stopPropagation()
@@ -71,14 +85,16 @@ const TabBar = React.memo(function TabBar() {
     [filePaths]
   )
 
-  if (filePaths.length === 0) return <></>
+  const previewName = previewPath ? fileNameOf(previewPath) : ''
+
+  if (filePaths.length === 0 && !previewPath && !openingPath) return <></>
 
   return (
     <div className="tab-bar" role="tablist" aria-label={t('toolbar.fileOperations')} ref={barRef}>
       {filePaths.map((fp, index) => {
         const data = openFiles[fp]
         const name = labels.get(fp) ?? fp
-        const isActive = fp === activeFilePath
+        const isActive = fp === activeFilePath && !previewPath
         return (
           <div
             key={fp}
@@ -117,6 +133,41 @@ const TabBar = React.memo(function TabBar() {
           </div>
         )
       })}
+      {previewPath && (
+        <div className="tab tab-preview active" role="presentation" data-tab-path={previewPath}>
+          <button
+            type="button"
+            className="tab-select"
+            role="tab"
+            aria-selected
+            title={previewPath}
+            onKeyDown={(event) => {
+              if (event.key === 'Delete') {
+                event.preventDefault()
+                closeAssetPreview()
+              } else handleTabKeyDown(event, filePaths.length, previewPath)
+            }}
+          >
+            <span>{previewName}</span>
+          </button>
+          <button
+            type="button"
+            className="tab-close"
+            aria-label={t('toolbar.closeTab', { name: previewName })}
+            title={t('toolbar.closeTab', { name: previewName })}
+            tabIndex={-1}
+            onClick={closeAssetPreview}
+          >
+            <X size={ICON_SIZE.micro} />
+          </button>
+        </div>
+      )}
+      {openingPath && (
+        <div className="tab tab-opening" role="status" key={openingPath} title={openingPath}>
+          <LoaderCircle className="spin" size={ICON_SIZE.micro} aria-hidden="true" />
+          <span>{t('localSearch.opening', { name: fileNameOf(openingPath) })}</span>
+        </div>
+      )}
     </div>
   )
 })

@@ -1,8 +1,6 @@
 import { useProjectStore } from '../store/useProjectStore'
 import { searchProjectFiles } from '../services/projectIndex'
-import { openIndexedFile } from '../services/quickOpen'
-import { useNotificationStore } from '../store/useNotificationStore'
-import { errorMessage } from '../utils/errorMessage'
+import { openProjectFile } from '../services/quickOpen'
 import type { ShortcutBinding } from '../../shared/appCommandManifest'
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ICON_SIZE } from './ui/IconSystem'
@@ -178,13 +176,7 @@ export function CommandPalette({
     if (!entry.enabled) return
     onClose()
     if (entry.commandId) onRunCommand(entry.commandId)
-    else if (entry.filePath)
-      void openIndexedFile(entry.filePath).catch((error) => {
-        useNotificationStore.getState().pushNotification({
-          tone: 'error',
-          message: t('localSearch.openFailed', { reason: errorMessage(error) })
-        })
-      })
+    else if (entry.filePath) void openProjectFile(entry.filePath)
   }
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {

@@ -201,7 +201,9 @@
     "clipboardImageInserted": "클립보드 이미지를 {{file}}(으)로 붙여 넣었습니다.",
     "clipboardImageFailed": "클립보드 이미지를 붙여 넣지 못했습니다: {{error}}",
     "clipboardImageNoProject": "이미지를 붙여 넣기 전에 프로젝트를 여세요.",
-    "clipboardImageTooLarge": "{{limit}}보다 큰 클립보드 이미지는 가져올 수 없습니다."
+    "clipboardImageTooLarge": "{{limit}}보다 큰 클립보드 이미지는 가져올 수 없습니다.",
+    "reconnect": "다시 연결",
+    "reconnecting": "{{path}}에 연결하는 중…"
   },
   "settings": {
     "title": "설정",
@@ -496,7 +498,12 @@
     "exportOverleaf": "Overleaf 소스 ZIP 내보내기",
     "exportOverleafComplete": "Overleaf ZIP을 {{path}}에 저장했습니다.",
     "exportOverleafFailed": "Overleaf ZIP을 만들지 못했습니다: {{reason}}",
-    "namePlaceholder": "이름"
+    "namePlaceholder": "이름",
+    "insertFigure": "그림으로 삽입",
+    "insertFigureNeedsTex": "그림을 삽입하려면 먼저 .tex 파일을 여세요.",
+    "createFailed": "{{name}}을(를) 만들지 못했습니다: {{reason}}",
+    "renameFailed": "{{name}}의 이름을 바꾸지 못했습니다: {{reason}}",
+    "deleteFailed": "{{name}}을(를) 삭제하지 못했습니다: {{reason}}"
   },
   "notesPanel": {
     "openProject": "노트를 사용하려면 프로젝트를 여세요",
@@ -581,7 +588,9 @@
     "close": "검색 닫기",
     "openFailed": "파일을 열 수 없습니다: {{reason}}",
     "matches": "{{current}} / {{total}}",
-    "resultCount": "검색 결과 {{count}}개"
+    "resultCount": "검색 결과 {{count}}개",
+    "retry": "다시 시도",
+    "opening": "{{name}} 여는 중…"
   },
   "errorBoundary": {
     "title": "문제가 발생했습니다",
@@ -624,7 +633,8 @@
     "openFailed": "{{path}}을(를) 열지 못했습니다: {{reason}}",
     "replacementPath": "대체 프로젝트 폴더",
     "retry": "재시도",
-    "pathNotAuthorized": "찾아보기로 선택하지 않은 폴더여서 저장할 수 없습니다."
+    "pathNotAuthorized": "찾아보기로 선택하지 않은 폴더여서 저장할 수 없습니다.",
+    "opening": "여는 중…"
   },
   "externalChange": {
     "message": "\"{{file}}\" 파일이 외부에서 수정되었습니다.",
@@ -1315,7 +1325,8 @@
     "compilerFailed": "LaTeX 엔진이 오류로 종료되었습니다({{status}}).",
     "compiledPdfMissing": "엔진이 완료되었지만 {{path}}에 PDF가 생성되지 않았습니다.",
     "runtimePath": "애플리케이션 경로를 확인하지 못했습니다.",
-    "compilerWorker": "LaTeX 엔진 출력 읽기에 실패했습니다."
+    "compilerWorker": "LaTeX 엔진 출력 읽기에 실패했습니다.",
+    "binaryFile": "텍스트 파일이 아니어서 편집기로 열 수 없습니다: {{path}}"
   },
   "previewPane": {
     "compileFailed": "컴파일에 실패했습니다. 문제 탭을 확인하세요.",
@@ -1345,7 +1356,12 @@
   },
   "imagePreview": {
     "failed": "불러오지 못했습니다",
-    "loading": "불러오는 중…"
+    "loading": "불러오는 중…",
+    "tooLarge": "이 파일은 {{sizeMb}}MB입니다. 미리보기는 10MB까지 지원합니다.",
+    "previousPage": "이전 페이지",
+    "nextPage": "다음 페이지",
+    "pageOf": "{{total}}페이지 중 {{page}}페이지",
+    "label": "{{name}} 미리보기"
   },
   "selectionAi": {
     "askChat": "채팅에 묻기",

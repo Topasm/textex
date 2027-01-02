@@ -201,7 +201,9 @@
     "clipboardImageInserted": "Zwischenablage-Bild als {{file}} eingefügt.",
     "clipboardImageFailed": "Das Bild aus der Zwischenablage konnte nicht eingefügt werden: {{error}}",
     "clipboardImageNoProject": "Öffnen Sie ein Projekt, bevor Sie ein Bild einfügen.",
-    "clipboardImageTooLarge": "Bilder aus der Zwischenablage über {{limit}} können nicht importiert werden."
+    "clipboardImageTooLarge": "Bilder aus der Zwischenablage über {{limit}} können nicht importiert werden.",
+    "reconnect": "Erneut verbinden",
+    "reconnecting": "Verbindung zu {{path}} wird hergestellt…"
   },
   "settings": {
     "title": "Einstellungen",
@@ -496,7 +498,12 @@
     "exportOverleaf": "Overleaf-Quell-ZIP exportieren",
     "exportOverleafComplete": "Overleaf-ZIP wurde unter {{path}} gespeichert",
     "exportOverleafFailed": "Overleaf-ZIP konnte nicht erstellt werden: {{reason}}",
-    "namePlaceholder": "Name"
+    "namePlaceholder": "Name",
+    "insertFigure": "Als Abbildung einfügen",
+    "insertFigureNeedsTex": "Öffnen Sie zuerst eine .tex-Datei, um eine Abbildung einzufügen.",
+    "createFailed": "{{name}} konnte nicht erstellt werden: {{reason}}",
+    "renameFailed": "{{name}} konnte nicht umbenannt werden: {{reason}}",
+    "deleteFailed": "{{name}} konnte nicht gelöscht werden: {{reason}}"
   },
   "notesPanel": {
     "openProject": "Öffnen Sie ein Projekt, um Notizen zu nutzen",
@@ -581,7 +588,9 @@
     "close": "Suche schließen",
     "openFailed": "Datei konnte nicht geöffnet werden: {{reason}}",
     "matches": "{{current}} / {{total}}",
-    "resultCount": "{{count}} Ergebnisse"
+    "resultCount": "{{count}} Ergebnisse",
+    "retry": "Erneut versuchen",
+    "opening": "{{name}} wird geöffnet…"
   },
   "errorBoundary": {
     "title": "Etwas ist schiefgelaufen",
@@ -624,7 +633,8 @@
     "openFailed": "{{path}} konnte nicht geöffnet werden: {{reason}}",
     "replacementPath": "Ersatz-Projektordner",
     "retry": "Erneut versuchen",
-    "pathNotAuthorized": "Dieser Ordner wurde nicht über „Durchsuchen“ ausgewählt und kann daher nicht gespeichert werden."
+    "pathNotAuthorized": "Dieser Ordner wurde nicht über „Durchsuchen“ ausgewählt und kann daher nicht gespeichert werden.",
+    "opening": "Wird geöffnet…"
   },
   "externalChange": {
     "message": "\"{{file}}\" wurde extern geändert.",
@@ -1315,7 +1325,8 @@
     "compilerFailed": "Die LaTeX-Engine wurde mit einem Fehler beendet ({{status}}).",
     "compiledPdfMissing": "Die Engine war fertig, hat aber unter {{path}} kein PDF erzeugt.",
     "runtimePath": "Ein Anwendungspfad konnte nicht aufgelöst werden.",
-    "compilerWorker": "Das Lesen der LaTeX-Engine-Ausgabe ist fehlgeschlagen."
+    "compilerWorker": "Das Lesen der LaTeX-Engine-Ausgabe ist fehlgeschlagen.",
+    "binaryFile": "Diese Datei ist kein Text und kann nicht im Editor geöffnet werden: {{path}}"
   },
   "previewPane": {
     "compileFailed": "Kompilierung fehlgeschlagen. Prüfen Sie den Tab „Probleme“.",
@@ -1345,7 +1356,12 @@
   },
   "imagePreview": {
     "failed": "Laden fehlgeschlagen",
-    "loading": "Wird geladen…"
+    "loading": "Wird geladen…",
+    "tooLarge": "Diese Datei ist {{sizeMb}} MB groß. Die Vorschau ist auf 10 MB begrenzt.",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite",
+    "pageOf": "Seite {{page}} von {{total}}",
+    "label": "Vorschau von {{name}}"
   },
   "selectionAi": {
     "askChat": "Chat fragen",

@@ -201,7 +201,9 @@
     "clipboardImageInserted": "Se pegó la imagen del portapapeles como {{file}}.",
     "clipboardImageFailed": "No se pudo pegar la imagen del portapapeles: {{error}}",
     "clipboardImageNoProject": "Abre un proyecto antes de pegar una imagen.",
-    "clipboardImageTooLarge": "No se pueden importar imágenes del portapapeles de más de {{limit}}."
+    "clipboardImageTooLarge": "No se pueden importar imágenes del portapapeles de más de {{limit}}.",
+    "reconnect": "Volver a conectar",
+    "reconnecting": "Conectando con {{path}}…"
   },
   "settings": {
     "title": "Configuración",
@@ -496,7 +498,12 @@
     "exportOverleaf": "Exportar ZIP fuente de Overleaf",
     "exportOverleafComplete": "ZIP de Overleaf guardado en {{path}}",
     "exportOverleafFailed": "No se pudo crear el ZIP de Overleaf: {{reason}}",
-    "namePlaceholder": "nombre"
+    "namePlaceholder": "nombre",
+    "insertFigure": "Insertar como figura",
+    "insertFigureNeedsTex": "Abre primero un archivo .tex para insertar una figura.",
+    "createFailed": "No se pudo crear {{name}}: {{reason}}",
+    "renameFailed": "No se pudo cambiar el nombre de {{name}}: {{reason}}",
+    "deleteFailed": "No se pudo eliminar {{name}}: {{reason}}"
   },
   "notesPanel": {
     "openProject": "Abre un proyecto para usar Notas",
@@ -581,7 +588,9 @@
     "close": "Cerrar búsqueda",
     "openFailed": "No se pudo abrir el archivo: {{reason}}",
     "matches": "{{current}} / {{total}}",
-    "resultCount": "{{count}} resultados"
+    "resultCount": "{{count}} resultados",
+    "retry": "Reintentar",
+    "opening": "Abriendo {{name}}…"
   },
   "errorBoundary": {
     "title": "Algo salió mal",
@@ -624,7 +633,8 @@
     "openFailed": "No se pudo abrir {{path}}: {{reason}}",
     "replacementPath": "Carpeta de proyecto de reemplazo",
     "retry": "Reintentar",
-    "pathNotAuthorized": "Esta carpeta no se eligió con Examinar, por lo que no se puede guardar."
+    "pathNotAuthorized": "Esta carpeta no se eligió con Examinar, por lo que no se puede guardar.",
+    "opening": "Abriendo…"
   },
   "externalChange": {
     "message": "\"{{file}}\" ha sido modificado externamente.",
@@ -1315,7 +1325,8 @@
     "compilerFailed": "El motor LaTeX terminó con un error ({{status}}).",
     "compiledPdfMissing": "El motor terminó pero no generó ningún PDF en {{path}}.",
     "runtimePath": "No se pudo resolver una ruta de la aplicación.",
-    "compilerWorker": "Falló la lectura de la salida del motor LaTeX."
+    "compilerWorker": "Falló la lectura de la salida del motor LaTeX.",
+    "binaryFile": "Este archivo no es de texto y no se puede abrir en el editor: {{path}}"
   },
   "previewPane": {
     "compileFailed": "Falló la compilación. Revisa la pestaña Problemas.",
@@ -1345,7 +1356,12 @@
   },
   "imagePreview": {
     "failed": "No se pudo cargar",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "tooLarge": "Este archivo ocupa {{sizeMb}} MB. La vista previa admite hasta 10 MB.",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "pageOf": "Página {{page}} de {{total}}",
+    "label": "Vista previa de {{name}}"
   },
   "selectionAi": {
     "askChat": "Preguntar al chat",

@@ -22,6 +22,18 @@ describe('generated LaTeX file filtering', () => {
     ])
   })
 
+  it('shows experiment logs but hides the log of a compiled document', () => {
+    const entries = ['main.tex', 'main.log', 'main.out', 'train.log', 'slurm-48213.out'].map(
+      (name): DirectoryEntry => ({ name, path: `/project/${name}`, type: 'file' })
+    )
+
+    expect(filterGeneratedDirectoryEntries(entries).map((entry) => entry.name)).toEqual([
+      'main.tex',
+      'train.log',
+      'slurm-48213.out'
+    ])
+  })
+
   it('filters the flat project index without removing directories', () => {
     const entries = [
       {

@@ -76,7 +76,18 @@ interface PersistedResearchPanelState {
   source: ReferenceSource
 }
 
+/** Tabs of a project that could not be reopened yet, kept until it can be. */
+export interface SavedSessionTabs {
+  /** `projectIdentity` of the project, so it includes the SSH host. */
+  project: string
+  openPaths: string[]
+  activeFile: string | null
+  cursors: Record<string, { cursorLine: number; cursorColumn: number }>
+}
+
 interface ProjectState {
+  unrestoredSession: SavedSessionTabs | null
+  setUnrestoredSession: (session: SavedSessionTabs | null) => void
   projectRoot: string | null
   /** SSH host that holds the open project, or null for a local project. */
   projectRemoteHost: string | null
@@ -177,6 +188,8 @@ export const useProjectStore = create<ProjectState>()(
         }),
       directoryTree: null,
       directoryRefreshVersions: {},
+      unrestoredSession: null,
+      setUnrestoredSession: (unrestoredSession) => set({ unrestoredSession }),
       projectIndex: null,
       isSidebarOpen: false,
       sidebarView: 'files',
@@ -348,6 +361,7 @@ export const useProjectStore = create<ProjectState>()(
         projectRoot: state.projectRoot,
         projectRemoteHost: state.projectRemoteHost,
         lastActiveFiles: state.lastActiveFiles,
+        unrestoredSession: state.unrestoredSession,
         isSidebarOpen: state.isSidebarOpen,
         sidebarView: state.sidebarView,
         sidebarWidth: state.sidebarWidth,

@@ -5,6 +5,7 @@ import { useEditorStore } from '../../renderer/store/useEditorStore'
 import { useNotificationStore } from '../../renderer/store/useNotificationStore'
 import { useProjectStore } from '../../renderer/store/useProjectStore'
 import { useSettingsStore } from '../../renderer/store/useSettingsStore'
+import { normalizeNativeError } from '../../shared/appError'
 import type { OpenFileResult } from '../../renderer/types/api'
 
 const { isCurrentProjectTransitionSnapshotMock, openProjectMock } = vi.hoisted(() => ({
@@ -53,6 +54,7 @@ describe('useSessionRestore', () => {
     isCurrentProjectTransitionSnapshotMock.mockReturnValue(true)
     useNotificationStore.getState().clearNotifications()
     useProjectStore.getState().setProjectRoot(null)
+    useProjectStore.getState().setUnrestoredSession(null)
     useEditorStore.getState().resetEditor()
     useEditorStore.setState({
       _sessionOpenPaths: [],
@@ -128,6 +130,49 @@ describe('useSessionRestore', () => {
     expect(notification.message).toContain('Replacement folder not found')
     expect(notification.action).toBe(action)
     expect(notification.dismissible).toBe(true)
+  })
+
+  it('keeps the tabs of an unreachable SSH project and offers to reconnect', async () => {
+    const root = '/home/me/exp'
+    const project = `ssh://gpu${root}`
+    saveSession(root, [`${root}/main.tex`, `${root}/train.py`], `${root}/train.py`, {
+      [`${root}/train.py`]: { cursorLine: 42, cursorColumn: 7 }
+    })
+    useProjectStore.getState().setProjectRoot(root, 'gpu')
+    openProjectMock.mockImplementationOnce(async () => {
+      // A failed transition clears the editor before it rejects.
+      useEditorStore.getState().resetEditor()
+      throw normalizeNativeError({
+        code: 'remote',
+        message: 'SSH connection: timed out',
+        data: { detail: 'timed out' }
+      })
+    })
+
+    const { result } = renderHook(() => useSessionRestore())
+    await waitFor(() => expect(result.current).toBe(true))
+
+    const notification = useNotificationStore.getState().notifications[0]
+    expect(notification.message).toContain('timed out')
+    expect(notification.action?.label).toBe('Reconnect')
+    expect(useProjectStore.getState().unrestoredSession).toEqual({
+      project,
+      openPaths: [`${root}/main.tex`, `${root}/train.py`],
+      activeFile: `${root}/train.py`,
+      cursors: { [`${root}/train.py`]: { cursorLine: 42, cursorColumn: 7 } }
+    })
+
+    openProjectMock.mockRejectedValueOnce(new Error('still down'))
+    await act(async () => notification.action?.run())
+    expect(useNotificationStore.getState().notifications[0]).toMatchObject({
+      tone: 'error',
+      action: { label: 'Reconnect' }
+    })
+
+    openProjectMock.mockResolvedValueOnce({ generation: 2, projectPath: root })
+    await act(async () => useNotificationStore.getState().notifications[0].action?.run())
+    expect(openProjectMock).toHaveBeenLastCalledWith(project)
+    expect(useNotificationStore.getState().notifications).toEqual([])
   })
 
   it('publishes the saved active tab first, then restores tab order with bounded concurrency', async () => {

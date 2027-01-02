@@ -27,6 +27,9 @@ pub enum AppError {
     )]
     FileTooLarge { size_mb: u64 },
 
+    #[error("This file is not text and cannot be edited: {0}")]
+    BinaryFile(String),
+
     #[error("Path cannot be represented as UTF-8: {0}")]
     NonUtf8Path(String),
 
@@ -213,6 +216,7 @@ impl AppError {
             Self::NotAFile(_) => "notAFile",
             Self::NotADirectory(_) => "notADirectory",
             Self::FileTooLarge { .. } => "fileTooLarge",
+            Self::BinaryFile(_) => "binaryFile",
             Self::NonUtf8Path(_) => "nonUtf8Path",
             Self::Io { .. } => "io",
             Self::Worker(_) => "worker",
@@ -273,6 +277,7 @@ impl AppError {
             | Self::NotAFile(path)
             | Self::NotADirectory(path)
             | Self::NonUtf8Path(path)
+            | Self::BinaryFile(path)
             | Self::CompiledPdfMissing(path)
             | Self::RecentProjectUnauthorized(path) => json!({ "path": path }),
             Self::FileTooLarge { size_mb } => json!({ "sizeMb": size_mb }),

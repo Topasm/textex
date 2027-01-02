@@ -65,7 +65,7 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
   const [isSavingPath, setIsSavingPath] = useState(false)
   const [openFailure, setOpenFailure] = useState<RecentProjectOpenFailure | null>(null)
   const [isSavingRecovery, setIsSavingRecovery] = useState(false)
-  const [isRetryingPath, setIsRetryingPath] = useState(false)
+  const [openingPath, setOpeningPath] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
   const tagEditorRef = useRef<HTMLDivElement>(null)
   const pathEditorRef = useRef<HTMLDivElement>(null)
@@ -94,7 +94,10 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
 
   const getOpenErrorMessage = useCallback(
     (err: unknown) => {
-      if (nativeErrorCode(err) !== null) return getPathErrorMessage(err)
+      const code = nativeErrorCode(err)
+      if (code === 'io' || code === 'notADirectory' || code === 'recentProjectUnauthorized') {
+        return getPathErrorMessage(err)
+      }
       return describeNativeError(err).trim() || t('recentProjects.pathSaveFailed')
     },
     [getPathErrorMessage, t]
@@ -146,7 +149,7 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
 
   const handleOpenRecent = useCallback(
     async (project: RecentProject) => {
-      setIsRetryingPath(true)
+      setOpeningPath(project.path)
       try {
         const snapshot = await openProject(project.path)
         if (snapshot) {
@@ -164,7 +167,7 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
           replacementError: failure?.projectPath === project.path ? failure.replacementError : null
         }))
       } finally {
-        setIsRetryingPath(false)
+        setOpeningPath((current) => (current === project.path ? null : current))
       }
     },
     [getOpenErrorMessage]
@@ -342,7 +345,8 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
                 className="home-recent-item-open"
                 aria-label={project.title || project.name}
                 aria-describedby={failure ? `${recoveryId}-message` : undefined}
-                disabled={isRetryingPath && failure !== null}
+                aria-busy={openingPath === project.path}
+                disabled={openingPath === project.path}
                 onClick={() => void handleOpenRecent(project)}
               >
                 {project.pinned && (
@@ -359,7 +363,9 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
                 </span>
                 <span className="home-recent-item-meta">
                   <span className="home-recent-item-date">
-                    {formatRelativeDate(project.lastOpened, t)}
+                    {openingPath === project.path
+                      ? t('recentProjects.opening')
+                      : formatRelativeDate(project.lastOpened, t)}
                   </span>
                   {project.tag && <span className="home-recent-item-tag">{project.tag}</span>}
                 </span>
@@ -550,7 +556,7 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
                   <div className="home-recent-item-recovery-actions">
                     <button
                       type="button"
-                      disabled={isRetryingPath}
+                      disabled={openingPath === project.path}
                       onClick={() => void handleOpenRecent(project)}
                     >
                       <RotateCcw size={ICON_SIZE.compact} aria-hidden="true" />

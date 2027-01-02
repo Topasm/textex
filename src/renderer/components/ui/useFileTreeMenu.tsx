@@ -11,6 +11,8 @@ export function useFileTreeMenu(
     rename: () => void
     delete: () => void | Promise<void>
     activate: () => void | Promise<void>
+    /** Present for images and PDFs, which a LaTeX document can include. */
+    insertFigure?: () => void
   }
 ) {
   const { t } = useTranslation()
@@ -23,6 +25,9 @@ export function useFileTreeMenu(
           { id: 'new-file', label: t('fileTree.newFile'), run: () => actions.create('file') },
           { id: 'new-folder', label: t('fileTree.newFolder'), run: () => actions.create('folder') }
         ]
+      : []),
+    ...(actions.insertFigure
+      ? [{ id: 'insert-figure', label: t('fileTree.insertFigure'), run: actions.insertFigure }]
       : []),
     { id: 'rename', label: t('fileTree.rename'), run: actions.rename },
     { id: 'delete', label: t('fileTree.delete'), run: actions.delete }

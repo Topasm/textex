@@ -12,10 +12,8 @@ const GENERATED_SUFFIXES = [
   '.ilg',
   '.ind',
   '.lof',
-  '.log',
   '.lot',
   '.nav',
-  '.out',
   '.run.xml',
   '.snm',
   '.synctex',
@@ -24,6 +22,12 @@ const GENERATED_SUFFIXES = [
   '.vrb',
   '.xdv'
 ]
+
+/**
+ * Names LaTeX shares with other programs. Experiment logs and Slurm output use
+ * them too, so they only count as generated next to the `.tex` they came from.
+ */
+const SHARED_SUFFIX = /\.(?:log|out|pdf)$/
 
 function normalized(value: string): string {
   return value.replace(/\\/g, '/').toLocaleLowerCase('en-US')
@@ -36,7 +40,10 @@ function isGeneratedName(
 ): boolean {
   const lower = normalized(name)
   if (GENERATED_SUFFIXES.some((suffix) => lower.endsWith(suffix))) return true
-  return lower.endsWith('.pdf') && siblingPaths.has(normalized(fullPath).replace(/\.pdf$/, '.tex'))
+  return (
+    SHARED_SUFFIX.test(lower) &&
+    siblingPaths.has(normalized(fullPath).replace(SHARED_SUFFIX, '.tex'))
+  )
 }
 
 export function filterGeneratedProjectEntries(entries: ProjectIndexEntry[]): ProjectIndexEntry[] {

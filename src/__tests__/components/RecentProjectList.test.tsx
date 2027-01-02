@@ -173,6 +173,31 @@ describe('RecentProjectList', () => {
     })
   })
 
+  it('shows that a project is opening and names an SSH failure', async () => {
+    let fail!: (reason: unknown) => void
+    vi.mocked(openProject).mockReturnValueOnce(
+      new Promise((_, reject) => {
+        fail = reject
+      })
+    )
+    render(<RecentProjectList recentProjects={[recentProject]} setRecentProjects={vi.fn()} />)
+
+    const open = screen.getByRole('button', { name: 'Original Project' })
+    fireEvent.click(open)
+    expect(open).toBeDisabled()
+    expect(screen.getByText('Opening…')).toBeInTheDocument()
+
+    fail(
+      normalizeNativeError({
+        code: 'remote',
+        message: 'SSH connection: timed out',
+        data: { detail: 'timed out' }
+      })
+    )
+    expect(await screen.findByText(/SSH connection: timed out/)).toBeInTheDocument()
+    expect(open).toBeEnabled()
+  })
+
   it('validates and saves a browsed replacement without deleting the failed entry', async () => {
     const setRecentProjects = vi.fn()
     const replacementProjects = [

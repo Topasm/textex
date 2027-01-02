@@ -371,6 +371,10 @@ body,
   min-height: 0;
 }
 
+.editor-surface[hidden] {
+  display: none;
+}
+
 .editor-surface__tex {
   display: flex;
   flex: 1;
@@ -2063,6 +2067,28 @@ body,
 .tab .tab-close:hover {
   background-color: var(--bg-hover);
   color: var(--text-primary);
+}
+
+/* A preview is replaced by the next file, so it does not look like an open one. */
+.tab-preview .tab-select {
+  font-style: italic;
+}
+
+/* A file that arrives at once should not flash a loading tab. */
+.tab-opening {
+  gap: var(--space-6);
+  padding: 0 var(--space-12);
+  animation: tab-opening-reveal 0s 150ms both;
+}
+
+@keyframes tab-opening-reveal {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
 }
 
 /* Git Panel */
