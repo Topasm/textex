@@ -95,6 +95,34 @@ describe('openProject', () => {
     vi.restoreAllMocks()
   })
 
+  it('brings back the tabs kept from a failed restore of the same project', async () => {
+    const root = '/home/me/exp'
+    const session = {
+      project: `ssh://gpu${root}`,
+      openPaths: [`${root}/a.tex`, `${root}/train.py`],
+      activeFile: `${root}/train.py`,
+      cursors: { [`${root}/train.py`]: { cursorLine: 42, cursorColumn: 7 } }
+    }
+    useProjectStore.getState().setUnrestoredSession(session)
+    vi.mocked(window.api.activateProject).mockResolvedValue(root)
+    vi.mocked(window.api.readFile).mockImplementation(async (filePath) => ({
+      filePath,
+      content: 'x'
+    }))
+
+    // The same path on another host is another project.
+    await openProject(`ssh://other${root}`)
+    expect(useProjectStore.getState().unrestoredSession).toBe(session)
+
+    await openProject(`ssh://gpu${root}`)
+    expect(Object.keys(useEditorStore.getState().openFiles)).toEqual(session.openPaths)
+    expect(useEditorStore.getState()).toMatchObject({
+      activeFilePath: `${root}/train.py`,
+      cursorLine: 42
+    })
+    expect(useProjectStore.getState().unrestoredSession).toBeNull()
+  })
+
   it('remembers the SSH host of a remote project and clears it for a local one', async () => {
     vi.mocked(window.api.activateProject).mockResolvedValueOnce(projectRoot)
     await openProject(`ssh://lab${projectRoot}`)

@@ -55,6 +55,12 @@ interface UiState {
 
   searchRequest: LocalSearchRequest | null
 
+  /** Image or PDF shown in place of the editor. Transient, so never saved. */
+  previewAssetPath: string | null
+
+  /** File whose contents are still on their way, for example over SSH. */
+  openingFilePath: string | null
+
   // External file change conflicts
   externalChangeConflicts: string[]
 
@@ -107,6 +113,8 @@ interface UiState {
   setExportStatus: (status: ExportStatus) => void
   setDocumentSymbols: (symbols: DocumentSymbolNode[]) => void
   setSearchRequest: (request: LocalSearchRequest | null) => void
+  setPreviewAssetPath: (filePath: string | null) => void
+  setOpeningFilePath: (filePath: string | null) => void
   addExternalChangeConflict: (filePath: string) => void
   removeExternalChangeConflict: (filePath: string) => void
   requestSettings: () => void
@@ -171,6 +179,8 @@ export const useUiStore = create<UiState>()(
     exportStatus: 'idle',
     documentSymbols: [],
     searchRequest: null,
+    previewAssetPath: null,
+    openingFilePath: null,
     externalChangeConflicts: [],
     settingsRequested: false,
     helpRequestedSection: null,
@@ -193,6 +203,8 @@ export const useUiStore = create<UiState>()(
     setExportStatus: (exportStatus) => set({ exportStatus }),
     setDocumentSymbols: (documentSymbols) => set({ documentSymbols }),
     setSearchRequest: (searchRequest) => set({ searchRequest }),
+    setPreviewAssetPath: (previewAssetPath) => set({ previewAssetPath }),
+    setOpeningFilePath: (openingFilePath) => set({ openingFilePath }),
     addExternalChangeConflict: (filePath) =>
       set((state) => ({
         externalChangeConflicts: state.externalChangeConflicts.includes(filePath)

@@ -95,6 +95,8 @@ edits and compiles them in place and brings back only what you open, so there is
 - Files written by your experiments, such as new figures, appear in the file tree by themselves.
 - The status bar shows the connection. If it drops, TextEx reconnects by itself and your unsaved text
   stays in the editor. If a file changed on the server in the meantime, TextEx asks which version to keep.
+- If the server cannot be reached when TextEx starts, choose **Reconnect**. Your tabs come back once the
+  project opens, also when you open it later from the home screen.
 - PDFs are compiled on the server. With Tectonic the server needs internet access the first time; with
   pdfLaTeX it needs TeX Live and `latexmk`.
 - Servers must run 64-bit Linux (x86_64 or ARM). Research Chat, Zotero project changes, document and
@@ -108,7 +110,12 @@ root-level `main.tex`, root-level `root.tex`, then another `.tex` file in stable
 project order.
 Compiler outputs are kept in an engine-specific TextEx cache instead of beside
 your sources. Use the eye button to reveal legacy generated files, or the
-archive button to create a clean source ZIP for upload to Overleaf.
+archive button to create a clean source ZIP for upload to Overleaf. `.log`, `.out`,
+and `.pdf` files count as generated only next to a `.tex` file with the same name,
+so experiment logs stay visible.
+
+Click an image or PDF to preview it. Files that are not text, such as `.npz`, do not
+open in the editor, so they cannot be damaged by saving.
 
 <p align="center">
   <img src="images/sidebar-files.png" alt="Sidebar file tree with a multi-file LaTeX project" width="900" />
@@ -177,6 +184,8 @@ Enable **Scroll Sync** in Settings > General & Appearance to keep the editor and
   1. Copy the image to an `images/` folder in your project. A pasted bitmap with no file name
      is saved as `pasted-YYYYMMDD-HHMMSS` plus the clipboard's own image extension.
   2. Insert a complete `\begin{figure} ... \end{figure}` snippet at the cursor.
+- For a figure that is already in the project, drag it from the file tree into the editor, or choose
+  **Insert as figure** in its preview or right-click menu.
 
 ## Managing Citations
 - **BibTeX Support**: TextEx detects `.bib` files and auto-completes `\cite{...}` keys.

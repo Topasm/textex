@@ -193,6 +193,10 @@ async fn read_text_file_at(canonical: &Path) -> AppResult<OpenFileResult> {
         });
     }
 
+    if is_binary_content(&bytes) {
+        return Err(AppError::BinaryFile(display_path));
+    }
+
     Ok(OpenFileResult {
         content: decode_text_file(bytes),
         file_path: display_path,
@@ -1337,6 +1341,24 @@ const fn rounded_mebibytes(bytes: u64) -> u64 {
     (bytes + MEBIBYTE / 2) / MEBIBYTE
 }
 
+/// Whether decoding these bytes as text would lose data on the next save.
+///
+/// The Latin-1 fallback turns any byte sequence into characters, and saving
+/// them again as UTF-8 rewrites every byte above 0x7f. That is acceptable for
+/// old text encodings but destroys PDFs, arrays, and archives. Those carry
+/// control bytes that text in a legacy encoding does not.
+fn is_binary_content(bytes: &[u8]) -> bool {
+    if bytes.starts_with(b"%PDF-") {
+        return true;
+    }
+    if bytes.starts_with(&[0xff, 0xfe]) || std::str::from_utf8(bytes).is_ok() {
+        return false;
+    }
+    bytes.iter().any(|byte| {
+        matches!(byte, 0x00..=0x1f | 0x7f) && !matches!(byte, b'\t' | b'\n' | 0x0c | b'\r' | 0x1b)
+    })
+}
+
 fn decode_text_file(mut bytes: Vec<u8>) -> String {
     if bytes.starts_with(&[0xef, 0xbb, 0xbf]) {
         bytes.drain(..3);
@@ -1368,10 +1390,10 @@ mod tests {
     use super::path_is_within;
     use super::{
         create_directory, create_file, decode_text_file, delete_path, encode_base64,
-        ensure_binary_size, ensure_binary_write_size, mime_type_for_path, open_selected_file,
-        read_file_base64, rename_path, save_as_selected, save_file, save_file_batch,
-        write_file_binary, FileSaveState, BASE64_TRANSFER_LIMIT_BYTES, BINARY_WRITE_LIMIT_BYTES,
-        RAW_BINARY_TRANSFER_LIMIT_BYTES,
+        ensure_binary_size, ensure_binary_write_size, is_binary_content, mime_type_for_path,
+        open_selected_file, read_file_base64, rename_path, save_as_selected, save_file,
+        save_file_batch, write_file_binary, FileSaveState, BASE64_TRANSFER_LIMIT_BYTES,
+        BINARY_WRITE_LIMIT_BYTES, RAW_BINARY_TRANSFER_LIMIT_BYTES,
     };
     use crate::{
         models::SaveFileInput,
@@ -1442,6 +1464,25 @@ mod tests {
     #[test]
     fn falls_back_to_latin1_for_invalid_utf8() {
         assert_eq!(decode_text_file(vec![0x63, 0x61, 0x66, 0xe9]), "caf\u{e9}");
+    }
+
+    #[test]
+    fn recognizes_binary_content_without_rejecting_legacy_text() {
+        assert!(is_binary_content(b"%PDF-1.7\n1 0 obj"));
+        assert!(is_binary_content(
+            b"PK\x03\x04\x14\x00\x00\x00\x08\x00\xe9\xff"
+        ));
+        assert!(is_binary_content(b"\x89PNG\r\n\x1a\n\x00\x00"));
+
+        assert!(!is_binary_content(b""));
+        assert!(!is_binary_content(
+            "학습 로그 \u{1b}[32mok\u{1b}[0m\n".as_bytes()
+        ));
+        // Latin-1 and CP949 text keep opening through the legacy fallback.
+        assert!(!is_binary_content(b"caf\xe9\r\n"));
+        assert!(!is_binary_content(b"\xc7\xd1\xb1\xdb\n"));
+        // UTF-16 with a byte order mark is decoded, not rejected.
+        assert!(!is_binary_content(&[0xff, 0xfe, b'T', 0, b'e', 0]));
     }
 
     #[test]

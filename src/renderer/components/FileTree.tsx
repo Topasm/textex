@@ -22,11 +22,11 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { useEditorStore } from '../store/useEditorStore'
 import { useProjectStore } from '../store/useProjectStore'
 import { errorMessage, logError } from '../utils/errorMessage'
 import { isImageFile } from '../utils/imageExtensions'
-import { generateFigureSnippet } from '../utils/figureSnippet'
 import { ImagePreviewTooltip } from './ImagePreviewTooltip'
 import {
   buildProjectTreeIndex,
@@ -43,6 +43,10 @@ import {
 } from '../services/generatedFiles'
 import { useNotificationStore } from '../store/useNotificationStore'
 import { deleteFileTreeEntry, renameFileTreeEntry } from '../services/fileTreeActions'
+import { insertFigure, isPreviewableAsset } from '../services/assetPreview'
+import { describeNativeError } from '../services/nativeErrors'
+import { openProjectFile } from '../services/quickOpen'
+import { useUiStore } from '../store/useUiStore'
 
 function iconWrapper(kind: string, Icon: LucideIcon): ReactNode {
   return (
@@ -147,6 +151,25 @@ function notifyFileTreeWarning(message: string): void {
   useNotificationStore.getState().pushNotification({ message, tone: 'warning' })
 }
 
+function notifyFileTreeError(
+  action: 'createFailed' | 'renameFailed' | 'deleteFailed',
+  name: string,
+  error: unknown
+): void {
+  logError(`FileTree:${action}`, error)
+  useNotificationStore.getState().pushNotification({
+    message: i18n.t(`fileTree.${action}`, { name, reason: describeNativeError(error) }),
+    tone: 'error'
+  })
+}
+
+/** The row for what the editor area shows, which can be a preview. */
+function useIsShownFile(filePath: string): boolean {
+  const previewed = useUiStore((state) => state.previewAssetPath)
+  const isActive = useEditorStore((state) => state.activeFilePath === filePath)
+  return previewed === null ? isActive : previewed === filePath
+}
+
 function FileTreeNode({ entry, depth, gitFiles, onChanged, showGenerated }: FileTreeNodeProps) {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(depth < 1)
@@ -158,8 +181,6 @@ function FileTreeNode({ entry, depth, gitFiles, onChanged, showGenerated }: File
   const loadRequestIdRef = useRef(0)
   const loadedRefreshVersionRef = useRef(-1)
   const itemRef = useRef<HTMLDivElement>(null)
-  const activeFilePath = useEditorStore((s) => s.activeFilePath)
-  const projectRoot = useProjectStore((s) => s.projectRoot)
   const refreshVersion = useProjectStore(
     (s) => s.directoryRefreshVersions[projectPathKey(entry.path)] ?? 0
   )
@@ -205,23 +226,10 @@ function FileTreeNode({ entry, depth, gitFiles, onChanged, showGenerated }: File
   const handleClick = useCallback(async () => {
     if (entry.type === 'directory') {
       await toggleDirectory()
-    } else if (isImage && projectRoot) {
-      // Insert figure snippet at cursor for image files
-      const sep = projectRoot.includes('\\') ? '\\' : '/'
-      const relPath = entry.path.startsWith(projectRoot + sep)
-        ? entry.path.slice(projectRoot.length + 1).replace(/\\/g, '/')
-        : entry.name
-      const snippet = generateFigureSnippet(relPath, entry.name)
-      useEditorStore.getState().requestInsertAtCursor(snippet)
     } else {
-      try {
-        const result = await window.api.readFile(entry.path)
-        useEditorStore.getState().openFileInTab(result.filePath, result.content)
-      } catch (err) {
-        logError('FileTree:readFile', err)
-      }
+      await openProjectFile(entry.path)
     }
-  }, [entry, toggleDirectory, isImage, projectRoot])
+  }, [entry, toggleDirectory])
 
   const handleDragStart = useCallback(
     (e: React.DragEvent) => {
@@ -288,13 +296,12 @@ function FileTreeNode({ entry, depth, gitFiles, onChanged, showGenerated }: File
         } else {
           await window.api.createFile(fullPath)
           // Open the newly created file
-          const result = await window.api.readFile(fullPath)
-          useEditorStore.getState().openFileInTab(result.filePath, result.content)
+          await openProjectFile(fullPath)
         }
         // Refresh children
         await loadChildren()
       } catch (err) {
-        logError('FileTree:create', err)
+        notifyFileTreeError('createFailed', name, err)
       }
       setCreatingType(null)
     },
@@ -311,7 +318,7 @@ function FileTreeNode({ entry, depth, gitFiles, onChanged, showGenerated }: File
           notifyFileTreeWarning(t('fileTree.saveBeforeRename'))
         else if (result.status === 'renamed') await onChanged?.()
       } catch (error) {
-        logError('FileTree:rename', error)
+        notifyFileTreeError('renameFailed', entry.name, error)
       }
     },
     [entry, onChanged, t]
@@ -328,7 +335,7 @@ function FileTreeNode({ entry, depth, gitFiles, onChanged, showGenerated }: File
           notifyFileTreeWarning(t('fileTree.saveBeforeDelete'))
         else if (result.status === 'deleted') await onChanged?.()
       } catch (error) {
-        logError('FileTree:delete', error)
+        notifyFileTreeError('deleteFailed', entry.name, error)
       }
     },
     [entry, onChanged, t]
@@ -344,10 +351,13 @@ function FileTreeNode({ entry, depth, gitFiles, onChanged, showGenerated }: File
     },
     rename: () => setRenaming(true),
     delete: () => handleDelete(),
-    activate: handleClick
+    activate: handleClick,
+    ...(entry.type === 'file' && isPreviewableAsset(entry.name)
+      ? { insertFigure: () => void insertFigure(entry.path) }
+      : {})
   })
 
-  const isSelected = entry.path === activeFilePath
+  const isSelected = useIsShownFile(entry.path)
   const gitDeco = entry.type === 'file' ? getGitFileDecoration(entry.path, gitFiles) : null
 
   if (renaming) {
@@ -511,7 +521,7 @@ const ProjectFileTreeRow = memo(function ProjectFileTreeRow({
   const [hoverPreview, setHoverPreview] = useState<DOMRect | null>(null)
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const itemRef = useRef<HTMLDivElement>(null)
-  const isActiveFile = useEditorStore((state) => state.activeFilePath === entry.path)
+  const isActiveFile = useIsShownFile(entry.path)
   const isImage = entry.type === 'file' && isImageFile(entry.name)
 
   const handleClick = useCallback(async () => {
@@ -519,19 +529,8 @@ const ProjectFileTreeRow = memo(function ProjectFileTreeRow({
       onToggle(entry.relativePath)
       return
     }
-    if (isImage) {
-      useEditorStore
-        .getState()
-        .requestInsertAtCursor(generateFigureSnippet(entry.relativePath, entry.name))
-      return
-    }
-    try {
-      const result = await window.api.readFile(entry.path)
-      useEditorStore.getState().openFileInTab(result.filePath, result.content)
-    } catch (error) {
-      logError('FileTree:readIndexedFile', error)
-    }
-  }, [entry, isImage, onToggle])
+    await openProjectFile(entry.path)
+  }, [entry, onToggle])
 
   const handleRename = useCallback(
     async (name: string) => {
@@ -543,7 +542,7 @@ const ProjectFileTreeRow = memo(function ProjectFileTreeRow({
           notifyFileTreeWarning(t('fileTree.saveBeforeRename'))
         else if (result.status === 'renamed') onRenamed(entry, result.destination)
       } catch (error) {
-        logError('FileTree:renameIndexedPath', error)
+        notifyFileTreeError('renameFailed', entry.name, error)
       }
     },
     [entry, onRenamed, t]
@@ -560,7 +559,7 @@ const ProjectFileTreeRow = memo(function ProjectFileTreeRow({
           notifyFileTreeWarning(t('fileTree.saveBeforeDelete'))
         else if (result.status === 'deleted') onDeleted(entry)
       } catch (error) {
-        logError('FileTree:deleteIndexedPath', error)
+        notifyFileTreeError('deleteFailed', entry.name, error)
       }
     },
     [entry, onDeleted, t]
@@ -590,7 +589,10 @@ const ProjectFileTreeRow = memo(function ProjectFileTreeRow({
     create: (kind) => onCreate(row, kind),
     rename: () => setRenaming(true),
     delete: () => handleDelete(),
-    activate: handleClick
+    activate: handleClick,
+    ...(entry.type === 'file' && isPreviewableAsset(entry.name)
+      ? { insertFigure: () => void insertFigure(entry.path) }
+      : {})
   })
 
   if (renaming) {
@@ -835,11 +837,10 @@ function VirtualizedProjectFileTree({
         if (creating.type === 'folder') await window.api.createDirectory(fullPath)
         else {
           await window.api.createFile(fullPath)
-          const result = await window.api.readFile(fullPath)
-          useEditorStore.getState().openFileInTab(result.filePath, result.content)
+          await openProjectFile(fullPath)
         }
       } catch (error) {
-        logError('FileTree:createIndexedPath', error)
+        notifyFileTreeError('createFailed', name, error)
       } finally {
         setCreating(null)
       }
@@ -1073,12 +1074,11 @@ function FileTree() {
           await window.api.createDirectory(fullPath)
         } else {
           await window.api.createFile(fullPath)
-          const result = await window.api.readFile(fullPath)
-          useEditorStore.getState().openFileInTab(result.filePath, result.content)
+          await openProjectFile(fullPath)
         }
         await refreshRoot()
       } catch (err) {
-        logError('FileTree:rootCreate', err)
+        notifyFileTreeError('createFailed', name, err)
       }
       setCreatingType(null)
     },

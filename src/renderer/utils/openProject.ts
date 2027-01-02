@@ -13,10 +13,11 @@ import {
   hasUnsavedResearchProfileDraft
 } from '../services/researchProfileDraft'
 import type { DirectoryEntry } from '../../shared/types'
-import { parseRemoteProject } from '../../shared/remoteProject'
+import { parseRemoteProject, projectIdentity } from '../../shared/remoteProject'
 import { projectPathKey } from '../services/projectIndex'
 import { discardRecoveryForFiles } from '../services/crashRecovery'
 import { findDefaultTexFile } from '../services/defaultTexFile'
+import { restoreSessionTabs } from '../services/sessionTabs'
 import { flushAllPendingDocumentEdits } from '../services/pendingDocumentEdits'
 
 interface OpenProjectOptions {
@@ -113,7 +114,9 @@ export function clearProjectScopedRendererState(): void {
   })
   useUiStore.setState({
     documentSymbols: [],
-    externalChangeConflicts: []
+    externalChangeConflicts: [],
+    previewAssetPath: null,
+    openingFilePath: null
   })
 }
 
@@ -323,7 +326,22 @@ export async function openProject(
   const candidates = [
     ...new Set([savedFile, defaultFile].filter((path): path is string => Boolean(path)))
   ]
-  if (autoOpenFirstTex) {
+  const unrestoredSession = useProjectStore.getState().unrestoredSession
+  const openedProject = projectIdentity(projectPath, parseRemoteProject(dirPath)?.host ?? null)
+  if (
+    autoOpenFirstTex &&
+    unrestoredSession &&
+    unrestoredSession.openPaths.length > 0 &&
+    (unrestoredSession.project === openedProject || unrestoredSession.project === dirPath)
+  ) {
+    // The last launch could not reach this project. Bring its tabs back now.
+    await restoreSessionTabs(unrestoredSession, () =>
+      isCurrentProjectTransition(generation, projectPath)
+    )
+    if (useProjectStore.getState().unrestoredSession === unrestoredSession) {
+      useProjectStore.getState().setUnrestoredSession(null)
+    }
+  } else if (autoOpenFirstTex) {
     for (const filePath of candidates) {
       if (!isCurrentProjectTransition(generation, projectPath)) return null
       if (useEditorStore.getState().tabMutationEpoch !== expectedTabMutationEpoch) break

@@ -1,0 +1,60 @@
+.asset-preview {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ui-surface-app);
+}
+
+.asset-preview__header {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-4) var(--space-10);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.asset-preview__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asset-preview__pages {
+  display: inline-flex;
+  gap: var(--space-4);
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  white-space: nowrap;
+}
+
+.asset-preview__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+}
+
+/* Auto margins center a small figure without cutting off a large one. */
+.asset-preview__body > * {
+  margin: auto;
+}
+
+.asset-preview__body p {
+  color: var(--text-secondary);
+}
+
+/* Plots often have a transparent background and dark axes. */
+.asset-preview__body img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: white;
+}

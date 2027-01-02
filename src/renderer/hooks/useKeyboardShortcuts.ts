@@ -9,6 +9,8 @@ import { useEditorStore } from '../store/useEditorStore'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { commandRegistry } from '../services/commandRegistry'
 import { closeEditorTab } from '../services/documentClose'
+import { closeAssetPreview } from '../services/assetPreview'
+import { useUiStore } from '../store/useUiStore'
 
 interface KeyboardShortcutsOpts {
   runCommand: (command: AppCommandId) => void
@@ -36,6 +38,10 @@ export function useKeyboardShortcuts(opts: KeyboardShortcutsOpts): void {
       'font.increase': () => useSettingsStore.getState().increaseFontSize(),
       'font.decrease': () => useSettingsStore.getState().decreaseFontSize(),
       'tab.close': () => {
+        if (useUiStore.getState().previewAssetPath) {
+          closeAssetPreview()
+          return
+        }
         const state = useEditorStore.getState()
         if (state.activeFilePath) closeEditorTab(state.activeFilePath)
       },

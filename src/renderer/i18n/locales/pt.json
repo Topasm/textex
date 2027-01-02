@@ -201,7 +201,9 @@
     "clipboardImageInserted": "Imagem da área de transferência colada como {{file}}.",
     "clipboardImageFailed": "Não foi possível colar a imagem da área de transferência: {{error}}",
     "clipboardImageNoProject": "Abra um projeto antes de colar uma imagem.",
-    "clipboardImageTooLarge": "Imagens da área de transferência maiores que {{limit}} não podem ser importadas."
+    "clipboardImageTooLarge": "Imagens da área de transferência maiores que {{limit}} não podem ser importadas.",
+    "reconnect": "Reconectar",
+    "reconnecting": "Conectando a {{path}}…"
   },
   "settings": {
     "title": "Configurações",
@@ -496,7 +498,12 @@
     "exportOverleaf": "Exportar ZIP de fontes do Overleaf",
     "exportOverleafComplete": "ZIP do Overleaf salvo em {{path}}",
     "exportOverleafFailed": "Não foi possível criar o ZIP do Overleaf: {{reason}}",
-    "namePlaceholder": "nome"
+    "namePlaceholder": "nome",
+    "insertFigure": "Inserir como figura",
+    "insertFigureNeedsTex": "Abra primeiro um arquivo .tex para inserir uma figura.",
+    "createFailed": "Não foi possível criar {{name}}: {{reason}}",
+    "renameFailed": "Não foi possível renomear {{name}}: {{reason}}",
+    "deleteFailed": "Não foi possível excluir {{name}}: {{reason}}"
   },
   "notesPanel": {
     "openProject": "Abra um projeto para usar Notas",
@@ -581,7 +588,9 @@
     "close": "Fechar busca",
     "openFailed": "Não foi possível abrir o arquivo: {{reason}}",
     "matches": "{{current}} / {{total}}",
-    "resultCount": "{{count}} resultados"
+    "resultCount": "{{count}} resultados",
+    "retry": "Tentar novamente",
+    "opening": "Abrindo {{name}}…"
   },
   "errorBoundary": {
     "title": "Algo deu errado",
@@ -624,7 +633,8 @@
     "openFailed": "Não foi possível abrir {{path}}: {{reason}}",
     "replacementPath": "Pasta de projeto substituta",
     "retry": "Tentar novamente",
-    "pathNotAuthorized": "Esta pasta não foi escolhida com Procurar, portanto não pode ser salva."
+    "pathNotAuthorized": "Esta pasta não foi escolhida com Procurar, portanto não pode ser salva.",
+    "opening": "Abrindo…"
   },
   "externalChange": {
     "message": "\"{{file}}\" foi modificado externamente.",
@@ -1315,7 +1325,8 @@
     "compilerFailed": "O motor LaTeX terminou com erro ({{status}}).",
     "compiledPdfMissing": "O motor terminou, mas não gerou nenhum PDF em {{path}}.",
     "runtimePath": "Não foi possível resolver um caminho do aplicativo.",
-    "compilerWorker": "A leitura da saída do motor LaTeX falhou."
+    "compilerWorker": "A leitura da saída do motor LaTeX falhou.",
+    "binaryFile": "Este arquivo não é de texto e não pode ser aberto no editor: {{path}}"
   },
   "previewPane": {
     "compileFailed": "A compilação falhou. Verifique a aba Problemas.",
@@ -1345,7 +1356,12 @@
   },
   "imagePreview": {
     "failed": "Falha ao carregar",
-    "loading": "Carregando…"
+    "loading": "Carregando…",
+    "tooLarge": "Este arquivo tem {{sizeMb}} MB. A pré-visualização é limitada a 10 MB.",
+    "previousPage": "Página anterior",
+    "nextPage": "Próxima página",
+    "pageOf": "Página {{page}} de {{total}}",
+    "label": "Pré-visualização de {{name}}"
   },
   "selectionAi": {
     "askChat": "Perguntar ao chat",

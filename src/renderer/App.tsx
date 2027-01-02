@@ -143,6 +143,9 @@ const UpdateNotification = lazy(() => import('./components/UpdateNotification'))
 const ExternalChangeBanner = lazy(() => import('./components/ExternalChangeBanner'))
 const NotificationCenter = lazy(() => import('./components/NotificationCenter'))
 const HomeScreen = lazy(() => import('./components/HomeScreen'))
+const AssetPreviewPane = lazy(() =>
+  import('./components/AssetPreviewPane').then((module) => ({ default: module.AssetPreviewPane }))
+)
 const ProsePane = lazy(() =>
   import('./components/ProsePane').then((module) => ({ default: module.ProsePane }))
 )
@@ -217,6 +220,7 @@ function App() {
   const settingsRequested = useUiStore((s) => s.settingsRequested)
   const helpRequestedSection = useUiStore((s) => s.helpRequestedSection)
   const isProseMode = useProseModeVisible(filePath)
+  const previewAssetPath = useUiStore((s) => s.previewAssetPath)
   const isDataTable = useUiStore((s) => dataTableModeFor(s, filePath))
   const pdfViewMode = useSettingsStore((s) => s.settings.pdfViewMode ?? 'continuous')
   const helpHasDocument = Boolean(filePath)
@@ -939,8 +943,16 @@ function App() {
                 {/* Monaco stays mounted behind the prose view: it owns the
                     document adapter the prose edits are applied through, and
                     keeping it alive makes switching back instant. */}
+                {previewAssetPath && (
+                  <Suspense
+                    fallback={<LoadingFallback variant="pane" label={t('loading.editor')} />}
+                  >
+                    <AssetPreviewPane key={previewAssetPath} filePath={previewAssetPath} />
+                  </Suspense>
+                )}
                 <div
                   className="editor-surface"
+                  hidden={previewAssetPath !== null}
                   data-prose-mode={isProseMode ? 'true' : 'false'}
                   onWheelCapture={pdfOnly ? undefined : handleWorkspaceSwipe}
                 >

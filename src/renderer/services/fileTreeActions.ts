@@ -43,6 +43,14 @@ function affectedOpenDocuments(entryPath: string) {
   )
 }
 
+/** A preview of a file that moved or is gone has nothing left to show. */
+function closePreviewInside(entryPath: string): void {
+  const ui = useUiStore.getState()
+  if (ui.previewAssetPath && isPathInside(ui.previewAssetPath, entryPath)) {
+    ui.setPreviewAssetPath(null)
+  }
+}
+
 export async function renameFileTreeEntry(
   entry: FileTreeActionEntry,
   name: string
@@ -61,6 +69,7 @@ export async function renameFileTreeEntry(
 
   const destination = siblingPath(entry.path, name)
   await window.api.renamePath(entry.path, destination)
+  closePreviewInside(entry.path)
 
   const activePath = editor.activeFilePath
   const reopen = affected
@@ -94,6 +103,7 @@ export async function deleteFileTreeEntry(
   if (!confirmDelete()) return { status: 'cancelled' }
 
   await window.api.deletePath(entry.path)
+  closePreviewInside(entry.path)
   for (const [filePath] of affected) {
     useUiStore.getState().forgetProseMode(filePath)
     useEditorStore.getState().closeTab(filePath)
