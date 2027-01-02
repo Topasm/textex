@@ -67,15 +67,15 @@ async function main() {
     results.failed.push('TypeScript');
   }
 
-  // 2. ESLint
-  header('ESLint');
+  // 2. Oxlint
+  header('Oxlint');
   const lint = run('npm run lint');
   if (lint.success) {
     success('No linting errors');
-    results.passed.push('ESLint');
+    results.passed.push('Oxlint');
   } else {
     error('Linting errors found');
-    results.failed.push('ESLint');
+    results.failed.push('Oxlint');
   }
 
   // 3. Prettier
@@ -140,7 +140,7 @@ async function main() {
 
     // Quick fix suggestions
     log('Quick fixes:', 'cyan');
-    if (results.failed.includes('ESLint')) {
+    if (results.failed.includes('Oxlint')) {
       log('  npm run lint:fix', 'cyan');
     }
     if (results.failed.includes('Prettier')) {

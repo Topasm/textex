@@ -35,7 +35,7 @@ Clippy with Linux dependencies installed.
 ## Verification
 
 ```bash
-npm run check              # TypeScript, ESLint, Prettier, Rust format
+npm run check              # TypeScript, Oxlint, Prettier, Rust format
 npm run test               # Vitest (Node + renderer projects) and script tests
 npm run test:workflow      # Focused cross-component paper/Git workflows
 npx playwright install chromium webkit
@@ -100,10 +100,13 @@ host, or run one engine with `npm run test:browser -- --project=chromium` (or `w
   Browser tests execute the production worker in Chromium and WebKit.
 - Lucide icons follow the chunks that use them instead of putting icons for
   every lazy panel in the initial vendor bundle.
-- TypeScript remains on 6.0: `typescript-eslint` 8.77 supports TypeScript below
-  6.1. ESLint remains on 9: `eslint-plugin-react` 7.37.5 does not declare ESLint 10
-  support. Revisit these major upgrades when their peer ranges support them;
-  do not bypass peer checks with forced installs.
+- TypeScript 7 is the native compiler, used for type checks and for the CLI and MCP
+  builds. Do not add tools that need the TypeScript 6 JavaScript compiler API
+  without checking that they support version 7.
+- Oxlint replaces ESLint. `.oxlintrc.json` lists every enabled rule explicitly, so
+  an Oxlint upgrade does not silently add any. None of the rules need type
+  information, so `oxlint-tsgolint` is not installed. `no-octal` and `no-dupe-args`
+  are not listed because the parser already rejects that code.
 - `commander` 15 and `chokidar` 6 are ESM-only. The CLI still emits CommonJS, so
   `tsconfig.cli.json` uses `"module": "Node20"`, which lets the compiled CLI
   `require()` ES modules on the supported Node.js 22.13+ runtime.
