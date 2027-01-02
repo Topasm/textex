@@ -689,6 +689,7 @@
       "compile_submissionCheck": "Run Submission Check",
       "ai_draft": "Create AI Draft",
       "edit_find": "Find in Document",
+      "project_search": "Find in Project",
       "view_toggleSidebar": "Toggle Sidebar",
       "view_toggleResearchPanel": "Toggle Research Panel",
       "view_toggleLog": "Toggle Problems Panel",
@@ -1543,6 +1544,23 @@
     "unsavedDocuments": "{{count}} open documents have unsaved changes.",
     "unsavedProfile": "The research profile has unsaved changes.",
     "discardAndContinue": "Discard them and continue?",
-    "closeDocument": "{{name}} has unsaved changes. Discard them and close?"
+    "closeDocument": "Save changes to {{name}}?"
+  },
+  "contentSearch": {
+    "placeholder": "Search the text of project files…",
+    "matchCase": "Match case",
+    "prompt": "Type at least two characters to search every text file in the project.",
+    "searching": "Searching…",
+    "failed": "The search failed: {{reason}}",
+    "summary": "{{count}} matching lines in {{files}} files",
+    "truncated": "Only part of the results is shown. Type more to narrow the search.",
+    "skippedLarge": "{{count}} files over 20 MB were not searched."
+  },
+  "closeDocument": {
+    "body": "If you don't save, the changes will be lost.",
+    "save": "Save and Close",
+    "discard": "Don't Save",
+    "cancel": "Cancel",
+    "saving": "Saving…"
   }
 }

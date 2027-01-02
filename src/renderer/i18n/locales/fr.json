@@ -689,6 +689,7 @@
       "compile_submissionCheck": "Lancer la vérification de soumission",
       "ai_draft": "Créer un brouillon avec l’IA",
       "edit_find": "Rechercher dans le document",
+      "project_search": "Rechercher dans le projet",
       "view_toggleSidebar": "Afficher ou masquer la barre latérale",
       "view_toggleResearchPanel": "Afficher ou masquer le panneau de recherche",
       "view_toggleLog": "Afficher ou masquer le panneau Problèmes",
@@ -1543,6 +1544,23 @@
     "unsavedDocuments": "{{count}} documents ouverts contiennent des modifications non enregistrées.",
     "unsavedProfile": "Le profil de recherche contient des modifications non enregistrées.",
     "discardAndContinue": "Abandonner les modifications et continuer ?",
-    "closeDocument": "{{name}} contient des modifications non enregistrées. Les abandonner et fermer ?"
+    "closeDocument": "Enregistrer les modifications de {{name}} ?"
+  },
+  "contentSearch": {
+    "placeholder": "Rechercher dans le texte des fichiers…",
+    "matchCase": "Respecter la casse",
+    "prompt": "Saisissez au moins deux caractères pour chercher dans tous les fichiers texte du projet.",
+    "searching": "Recherche…",
+    "failed": "La recherche a échoué : {{reason}}",
+    "summary": "{{count}} lignes trouvées dans {{files}} fichiers",
+    "truncated": "Seule une partie des résultats est affichée. Précisez votre recherche.",
+    "skippedLarge": "{{count}} fichiers de plus de 20 Mo n'ont pas été parcourus."
+  },
+  "closeDocument": {
+    "body": "Sans enregistrement, les modifications seront perdues.",
+    "save": "Enregistrer et fermer",
+    "discard": "Ne pas enregistrer",
+    "cancel": "Annuler",
+    "saving": "Enregistrement…"
   }
 }

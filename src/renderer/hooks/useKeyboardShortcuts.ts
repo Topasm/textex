@@ -1,3 +1,4 @@
+import type { PaletteMode } from '../components/PaletteHeader'
 import { useEffect } from 'react'
 import type { AppCommandId } from '../../shared/types'
 import {
@@ -14,7 +15,7 @@ import { useUiStore } from '../store/useUiStore'
 
 interface KeyboardShortcutsOpts {
   runCommand: (command: AppCommandId) => void
-  openCommandPalette: (mode?: 'commands' | 'files') => void
+  openCommandPalette: (mode?: PaletteMode) => void
 }
 
 /**

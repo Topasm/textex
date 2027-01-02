@@ -61,6 +61,9 @@ interface UiState {
   /** File whose contents are still on their way, for example over SSH. */
   openingFilePath: string | null
 
+  /** Tab with unsaved changes that waits for the author to save or discard them. */
+  closingFilePath: string | null
+
   // External file change conflicts
   externalChangeConflicts: string[]
 
@@ -115,6 +118,7 @@ interface UiState {
   setSearchRequest: (request: LocalSearchRequest | null) => void
   setPreviewAssetPath: (filePath: string | null) => void
   setOpeningFilePath: (filePath: string | null) => void
+  setClosingFilePath: (filePath: string | null) => void
   addExternalChangeConflict: (filePath: string) => void
   removeExternalChangeConflict: (filePath: string) => void
   requestSettings: () => void
@@ -181,6 +185,7 @@ export const useUiStore = create<UiState>()(
     searchRequest: null,
     previewAssetPath: null,
     openingFilePath: null,
+    closingFilePath: null,
     externalChangeConflicts: [],
     settingsRequested: false,
     helpRequestedSection: null,
@@ -205,6 +210,7 @@ export const useUiStore = create<UiState>()(
     setSearchRequest: (searchRequest) => set({ searchRequest }),
     setPreviewAssetPath: (previewAssetPath) => set({ previewAssetPath }),
     setOpeningFilePath: (openingFilePath) => set({ openingFilePath }),
+    setClosingFilePath: (closingFilePath) => set({ closingFilePath }),
     addExternalChangeConflict: (filePath) =>
       set((state) => ({
         externalChangeConflicts: state.externalChangeConflicts.includes(filePath)

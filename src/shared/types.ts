@@ -60,6 +60,39 @@ export interface ProjectIndexSnapshot {
   entries: ProjectIndexEntry[]
 }
 
+export interface ProjectSearchRequest {
+  /** Grows with every search. A newer request stops the ones before it. */
+  requestId: number
+  /** An empty query only stops the running search. */
+  query: string
+  matchCase: boolean
+  /** Editor text that is not on disk yet, by file path. */
+  unsaved: Record<string, string>
+}
+
+/** The first match of one line, with the text around it. Line and column start at 1. */
+export interface ProjectSearchMatch {
+  line: number
+  column: number
+  before: string
+  matched: string
+  after: string
+}
+
+export interface ProjectSearchFile {
+  path: string
+  relativePath: string
+  matches: ProjectSearchMatch[]
+}
+
+export interface ProjectSearchResult {
+  files: ProjectSearchFile[]
+  /** More matches may exist than the ones listed. */
+  truncated: boolean
+  /** Text files left out because of their size. */
+  skippedLargeFiles: number
+}
+
 export interface ProjectIndexDelta {
   generation: number
   upserted: ProjectIndexEntry[]

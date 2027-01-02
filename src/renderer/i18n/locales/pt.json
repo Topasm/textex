@@ -689,6 +689,7 @@
       "compile_submissionCheck": "Executar verificação de submissão",
       "ai_draft": "Criar rascunho com IA",
       "edit_find": "Localizar no documento",
+      "project_search": "Buscar no projeto",
       "view_toggleSidebar": "Alternar barra lateral",
       "view_toggleResearchPanel": "Alternar painel de pesquisa",
       "view_toggleLog": "Alternar painel de problemas",
@@ -1543,6 +1544,23 @@
     "unsavedDocuments": "{{count}} documentos abertos têm alterações não salvas.",
     "unsavedProfile": "O perfil de pesquisa tem alterações não salvas.",
     "discardAndContinue": "Descartar as alterações e continuar?",
-    "closeDocument": "{{name}} tem alterações não salvas. Descartar e fechar?"
+    "closeDocument": "Salvar as alterações de {{name}}?"
+  },
+  "contentSearch": {
+    "placeholder": "Buscar no texto dos arquivos…",
+    "matchCase": "Diferenciar maiúsculas",
+    "prompt": "Digite pelo menos dois caracteres para buscar em todos os arquivos de texto do projeto.",
+    "searching": "Buscando…",
+    "failed": "A busca falhou: {{reason}}",
+    "summary": "{{count}} linhas encontradas em {{files}} arquivos",
+    "truncated": "Apenas parte dos resultados é exibida. Digite mais para refinar a busca.",
+    "skippedLarge": "{{count}} arquivos com mais de 20 MB não foram pesquisados."
+  },
+  "closeDocument": {
+    "body": "Se não salvar, as alterações serão perdidas.",
+    "save": "Salvar e fechar",
+    "discard": "Não salvar",
+    "cancel": "Cancelar",
+    "saving": "Salvando…"
   }
 }

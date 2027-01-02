@@ -27,6 +27,7 @@ const RENDERER_COMMANDS: &[&str] = &[
     "compile.submissionCheck",
     "ai.draft",
     "edit.find",
+    "project.search",
     "view.toggleSidebar",
     "view.toggleResearchPanel",
     "view.togglePdfOnly",
@@ -194,8 +195,14 @@ fn edit_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Submenu<R>> {
         .item(&command_item(
             app,
             "edit.find",
-            "Find in Project…",
+            "Find…",
             Some("CmdOrCtrl+F"),
+        )?)
+        .item(&command_item(
+            app,
+            "project.search",
+            "Find in Project…",
+            Some("CmdOrCtrl+Shift+H"),
         )?)
         .build()
 }

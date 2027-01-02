@@ -15,6 +15,7 @@ use services::history::HistoryState;
 use services::package_data::PackageDataState;
 use services::project_data::ProjectDataState;
 use services::project_index::ProjectIndexState;
+use services::project_search::ProjectSearchState;
 use services::recovery::RecoveryState;
 use services::references::ReferenceIndexState;
 use services::remote::RemoteState;
@@ -193,6 +194,7 @@ pub fn run() {
         .manage(ProjectIndexState::default())
         .manage(ProjectDataState::default())
         .manage(ReferenceIndexState::default())
+        .manage(ProjectSearchState::default())
         .manage(RemoteState::default())
         .manage(ResearchState::default())
         .manage(ResearchSourceState::default())
@@ -252,6 +254,7 @@ pub fn run() {
             commands::recovery::clear_recovery_snapshot,
             commands::package_data::load_package_data,
             commands::project_index::get_project_index,
+            commands::project_index::search_project,
             commands::project_data::load_citation_groups,
             commands::project_data::save_citation_groups,
             commands::references::parse_bib_file,

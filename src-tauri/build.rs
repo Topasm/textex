@@ -58,6 +58,7 @@ fn main() {
         "clear_recovery_snapshot",
         "load_package_data",
         "get_project_index",
+        "search_project",
         "load_citation_groups",
         "save_citation_groups",
         "parse_bib_file",

@@ -583,6 +583,14 @@ describe('Tauri DesktopApi adapter', () => {
     expect(invokeMock).toHaveBeenCalledWith('get_project_index')
   })
 
+  it('sends a project search as one request', async () => {
+    const found = { files: [], truncated: false, skippedLargeFiles: 0 }
+    invokeMock.mockResolvedValueOnce(found)
+    const request = { requestId: 7, query: 'loss', matchCase: false, unsaved: {} }
+    await expect(createTauriApi().searchProject(request)).resolves.toEqual(found)
+    expect(invokeMock).toHaveBeenCalledWith('search_project', { request })
+  })
+
   it('maps Git operations to project-scoped Rust commands', async () => {
     const status = {
       branch: 'main',

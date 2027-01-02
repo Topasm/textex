@@ -1347,6 +1347,11 @@ const fn rounded_mebibytes(bytes: u64) -> u64 {
 /// them again as UTF-8 rewrites every byte above 0x7f. That is acceptable for
 /// old text encodings but destroys PDFs, arrays, and archives. Those carry
 /// control bytes that text in a legacy encoding does not.
+/// Text as the editor would show it, or nothing for a binary file.
+pub(crate) fn decode_searchable_text(bytes: Vec<u8>) -> Option<String> {
+    (!is_binary_content(&bytes)).then(|| decode_text_file(bytes))
+}
+
 fn is_binary_content(bytes: &[u8]) -> bool {
     if bytes.starts_with(b"%PDF-") {
         return true;

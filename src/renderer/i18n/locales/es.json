@@ -689,6 +689,7 @@
       "compile_submissionCheck": "Ejecutar comprobación de envío",
       "ai_draft": "Crear borrador con IA",
       "edit_find": "Buscar en el documento",
+      "project_search": "Buscar en el proyecto",
       "view_toggleSidebar": "Alternar barra lateral",
       "view_toggleResearchPanel": "Alternar panel de investigación",
       "view_toggleLog": "Alternar panel de problemas",
@@ -1543,6 +1544,23 @@
     "unsavedDocuments": "{{count}} documentos abiertos tienen cambios sin guardar.",
     "unsavedProfile": "El perfil de investigación tiene cambios sin guardar.",
     "discardAndContinue": "¿Descartar los cambios y continuar?",
-    "closeDocument": "{{name}} tiene cambios sin guardar. ¿Descartarlos y cerrar?"
+    "closeDocument": "¿Guardar los cambios de {{name}}?"
+  },
+  "contentSearch": {
+    "placeholder": "Buscar en el texto de los archivos…",
+    "matchCase": "Distinguir mayúsculas",
+    "prompt": "Escribe al menos dos caracteres para buscar en todos los archivos de texto del proyecto.",
+    "searching": "Buscando…",
+    "failed": "La búsqueda falló: {{reason}}",
+    "summary": "{{count}} líneas encontradas en {{files}} archivos",
+    "truncated": "Solo se muestra una parte de los resultados. Escribe más para acotar la búsqueda.",
+    "skippedLarge": "No se buscó en {{count}} archivos de más de 20 MB."
+  },
+  "closeDocument": {
+    "body": "Si no los guardas, los cambios se perderán.",
+    "save": "Guardar y cerrar",
+    "discard": "No guardar",
+    "cancel": "Cancelar",
+    "saving": "Guardando…"
   }
 }

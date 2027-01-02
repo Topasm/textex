@@ -145,6 +145,14 @@ export const APP_COMMAND_MANIFEST = [
     shortcut: { key: 'f', mod: true }
   },
   {
+    id: 'project.search',
+    label: 'Find in Project',
+    group: 'edit',
+    keywords: ['search', 'text', 'content', 'files', 'grep'],
+    requiredContext: 'project',
+    shortcut: { key: ['h', 'H'], mod: true, shift: true }
+  },
+  {
     id: 'view.toggleSidebar',
     label: 'Toggle Sidebar',
     group: 'view',

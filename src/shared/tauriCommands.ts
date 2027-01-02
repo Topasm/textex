@@ -56,6 +56,7 @@ export const TAURI_COMMANDS = {
   clearRecoverySnapshot: 'clear_recovery_snapshot',
   loadPackageData: 'load_package_data',
   getProjectIndex: 'get_project_index',
+  searchProject: 'search_project',
   loadCitationGroups: 'load_citation_groups',
   saveCitationGroups: 'save_citation_groups',
   parseBibFile: 'parse_bib_file',

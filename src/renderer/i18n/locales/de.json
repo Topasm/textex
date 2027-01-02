@@ -689,6 +689,7 @@
       "compile_submissionCheck": "Einreichungsprüfung ausführen",
       "ai_draft": "KI-Entwurf erstellen",
       "edit_find": "Im Dokument suchen",
+      "project_search": "Im Projekt suchen",
       "view_toggleSidebar": "Seitenleiste umschalten",
       "view_toggleResearchPanel": "Rechercheleiste umschalten",
       "view_toggleLog": "Problembereich umschalten",
@@ -1543,6 +1544,23 @@
     "unsavedDocuments": "{{count}} geöffnete Dokumente haben ungespeicherte Änderungen.",
     "unsavedProfile": "Das Forschungsprofil hat ungespeicherte Änderungen.",
     "discardAndContinue": "Änderungen verwerfen und fortfahren?",
-    "closeDocument": "{{name}} hat ungespeicherte Änderungen. Verwerfen und schließen?"
+    "closeDocument": "Änderungen an {{name}} speichern?"
+  },
+  "contentSearch": {
+    "placeholder": "Text der Projektdateien durchsuchen…",
+    "matchCase": "Groß-/Kleinschreibung beachten",
+    "prompt": "Geben Sie mindestens zwei Zeichen ein, um alle Textdateien des Projekts zu durchsuchen.",
+    "searching": "Suche läuft…",
+    "failed": "Die Suche ist fehlgeschlagen: {{reason}}",
+    "summary": "{{count}} passende Zeilen in {{files}} Dateien",
+    "truncated": "Es wird nur ein Teil der Ergebnisse angezeigt. Geben Sie mehr ein, um die Suche einzugrenzen.",
+    "skippedLarge": "{{count}} Dateien über 20 MB wurden nicht durchsucht."
+  },
+  "closeDocument": {
+    "body": "Ohne Speichern gehen die Änderungen verloren.",
+    "save": "Speichern und schließen",
+    "discard": "Nicht speichern",
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert…"
   }
 }

@@ -205,6 +205,7 @@ Enable **Scroll Sync** in Settings > General & Appearance to keep the editor and
 ## Productivity Tools
 
 - **Search**: Find text inside the active TeX/Markdown editor or PDF viewer; search papers in References. Open project files with `Ctrl/Cmd+P`, and commands with `Ctrl/Cmd+Shift+P`.
+- **Find in Project**: `Ctrl/Cmd+Shift+H` searches the text of every file in the project, including text you have not saved yet. Press Enter to go to the line. For a project over SSH, the host does the search. Binary files, hidden folders and files over 20 MB are left out, and results stop at 500 lines or after 15 seconds.
 - **Code and data files**: Scripts and configuration files open with coloring for their own language. CSV and TSV files open as a read-only table that updates when the file changes on disk; click a column title to sort, use **Filter rows** to narrow the table, and **Copy as LaTeX** to copy the rows shown as a `booktabs` table (up to 100 rows). Choose **Text** above the table to edit the raw file.
 - **Working beside the paper**: **Hide preview** in the toolbar folds the PDF away so code and tables get the full width. Compiling while code or a CSV file is open rebuilds the paper you compiled last.
 - **Todo Panel**: Track writing tasks in the sidebar.
@@ -240,6 +241,7 @@ Enable **Scroll Sync** in Settings > General & Appearance to keep the editor and
 | `Ctrl/Cmd + B` | Toggle sidebar |
 | `Ctrl/Cmd + F` | Find in current document |
 | `Ctrl/Cmd + Shift + C` | Search citations |
+| `Ctrl/Cmd + Shift + H` | Find in project |
 | `Ctrl/Cmd + Shift + F` | Search PDF text |
 | `Shift + Alt + F` | Format document |
 | `Ctrl/Cmd + 0` | Fit PDF to width |

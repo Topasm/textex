@@ -24,6 +24,8 @@ import {
   DirectoryEntry,
   DirectoryChangeEvent,
   ProjectIndexSnapshot,
+  ProjectSearchRequest,
+  ProjectSearchResult,
   BibEntry,
   CitationUsage,
   GitFileStatus,
@@ -147,6 +149,7 @@ export interface DesktopApi {
   removeDirectoryChangedListener(): void
   /** Lazily builds or restores the native flat project metadata index. */
   getProjectIndex(): Promise<ProjectIndexSnapshot>
+  searchProject(request: ProjectSearchRequest): Promise<ProjectSearchResult>
 
   // Compilation
   compile(request: CompileRequest): Promise<CompileResponse>
