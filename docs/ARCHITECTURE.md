@@ -78,8 +78,10 @@ and size before reading or writing. Multi-file writes use staged files and
 atomic replacement where the platform permits it.
 
 The project index scans metadata without materializing file contents, excludes
-hidden/noisy/symlinked trees, and applies watcher deltas by generation. FileTree
-and PDF pages virtualize their DOM output.
+hidden/noisy/symlinked trees, and applies watcher deltas by generation, several
+at a time. The watcher skips the same trees. On Linux it registers each
+directory itself, because inotify cannot exclude part of a recursive watch.
+FileTree and PDF pages virtualize their DOM output.
 
 ## Compilation pipeline
 

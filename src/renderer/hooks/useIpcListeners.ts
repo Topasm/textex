@@ -9,6 +9,9 @@ import { ProjectIndexRefreshCoordinator, projectPathKey } from '../services/proj
 import type { DirectoryChangeEvent, ProjectIndexDelta } from '../../shared/types'
 import { logError } from '../utils/errorMessage'
 
+/** The watcher sends the changes it collected as separate messages. */
+const INDEX_DELTA_BATCH_MS = 50
+
 /**
  * Registers IPC event listeners for:
  * - Compile log streaming
@@ -55,6 +58,7 @@ export function useIpcListeners(
       let disposed = false
       let indexLoad: Promise<void> | null = null
       let pendingIndexDeltas: ProjectIndexDelta[] = []
+      let indexDeltaTimer: ReturnType<typeof setTimeout> | null = null
       let indexReloadGeneration = 0
       const projectIndex = new ProjectIndexRefreshCoordinator({
         projectRoot,
@@ -64,6 +68,20 @@ export function useIpcListeners(
           useProjectStore.getState().invalidateDirectory(directoryPath),
         onError: (error) => logError('ProjectIndex:refreshTree', error)
       })
+
+      // Rebuilding the file tree once per batch keeps many new files cheap.
+      const applyPendingIndexDeltas = (): boolean => {
+        const applied = useProjectStore.getState().applyProjectIndexDeltas(pendingIndexDeltas)
+        if (applied) pendingIndexDeltas = []
+        return applied
+      }
+
+      const flushIndexDeltas = (): void => {
+        indexDeltaTimer = null
+        // A load in progress applies them to its newer snapshot.
+        if (disposed || indexLoad || pendingIndexDeltas.length === 0) return
+        if (!applyPendingIndexDeltas()) loadProjectIndex()
+      }
 
       const loadProjectIndex = (): void => {
         if (indexLoad || disposed) return
@@ -77,18 +95,8 @@ export function useIpcListeners(
               projectPathKey(snapshot.root) !== projectPathKey(projectRoot)
             )
               return
-            const projectState = useProjectStore.getState()
-            projectState.setProjectIndex(snapshot)
-            const pending = pendingIndexDeltas.sort(
-              (left, right) => left.generation - right.generation
-            )
-            pendingIndexDeltas = []
-            for (const delta of pending) {
-              if (!useProjectStore.getState().applyProjectIndexDelta(delta)) {
-                pendingIndexDeltas.push(delta)
-                break
-              }
-            }
+            useProjectStore.getState().setProjectIndex(snapshot)
+            applyPendingIndexDeltas()
           })
           .catch((error) => {
             pendingIndexDeltas = []
@@ -113,13 +121,8 @@ export function useIpcListeners(
           loadProjectIndex()
         }
         if (change.indexDelta) {
-          const state = useProjectStore.getState()
-          if (indexLoad || !state.projectIndex) {
-            pendingIndexDeltas.push(change.indexDelta)
-          } else if (!state.applyProjectIndexDelta(change.indexDelta)) {
-            pendingIndexDeltas.push(change.indexDelta)
-            loadProjectIndex()
-          }
+          pendingIndexDeltas.push(change.indexDelta)
+          indexDeltaTimer ??= setTimeout(flushIndexDeltas, INDEX_DELTA_BATCH_MS)
         }
         onFileChange?.(change)
       })
@@ -128,6 +131,7 @@ export function useIpcListeners(
       store.add(
         toDisposable(() => {
           disposed = true
+          if (indexDeltaTimer !== null) clearTimeout(indexDeltaTimer)
           pendingIndexDeltas = []
         })
       )

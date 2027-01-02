@@ -7,6 +7,8 @@ import type {
 } from '../../shared/types'
 
 const DEFAULT_REFRESH_DELAY_MS = 16
+/** Orders like `localeCompare`, several times faster. */
+const nameCollator = new Intl.Collator()
 
 export function projectPathKey(filePath: string): string {
   const normalized = filePath.replace(/\\/g, '/').replace(/\/+$/, '') || '/'
@@ -48,7 +50,7 @@ export function buildProjectTreeIndex(
     children.sort(
       (left, right) =>
         Number(left.type === 'file') - Number(right.type === 'file') ||
-        left.name.localeCompare(right.name)
+        nameCollator.compare(left.name, right.name)
     )
   }
   return { root, childrenByParent }
@@ -136,44 +138,51 @@ export function calculateVirtualRowRange(
   return { start, end }
 }
 
-/** Applies one ordered watcher delta, returning null when a generation was missed. */
-export function applyProjectIndexDelta(
+/**
+ * Applies watcher deltas as one update, returning null when a generation was
+ * missed. New entries go to the end: readers sort what they show.
+ */
+export function applyProjectIndexDeltas(
   snapshot: ProjectIndexSnapshot,
-  delta: ProjectIndexDelta
+  deltas: readonly ProjectIndexDelta[]
 ): ProjectIndexSnapshot | null {
-  if (delta.generation <= snapshot.generation) return snapshot
-  if (delta.generation !== snapshot.generation + 1) return null
+  const ordered = deltas
+    .filter((delta) => delta.generation > snapshot.generation)
+    .sort((left, right) => left.generation - right.generation)
+  if (ordered.length === 0) return snapshot
+  if (ordered.some((delta, index) => delta.generation !== snapshot.generation + index + 1)) {
+    return null
+  }
 
+  const generation = snapshot.generation + ordered.length
   const currentEntries = projectIndexEntryLookup(snapshot)
-  const changesTree =
-    delta.removedPaths.length > 0 ||
-    delta.upserted.some((entry) => {
-      const current = currentEntries.get(projectRelativePathKey(snapshot.root, entry.relativePath))
-      return !current || !hasSameTreeIdentity(current, entry)
-    })
+  const changesTree = ordered.some(
+    (delta) =>
+      delta.removedPaths.length > 0 ||
+      delta.upserted.some((entry) => {
+        const current = currentEntries.get(
+          projectRelativePathKey(snapshot.root, entry.relativePath)
+        )
+        return !current || !hasSameTreeIdentity(current, entry)
+      })
+  )
   if (!changesTree) {
-    const next = { ...snapshot, generation: delta.generation }
+    const next = { ...snapshot, generation }
     projectIndexEntryLookups.set(next, currentEntries)
     return next
   }
 
   const entries = new Map(currentEntries)
-  for (const relativePath of delta.removedPaths) {
-    entries.delete(projectRelativePathKey(snapshot.root, relativePath))
-  }
-  for (const entry of delta.upserted) {
-    entries.set(projectRelativePathKey(snapshot.root, entry.relativePath), entry)
+  for (const delta of ordered) {
+    for (const relativePath of delta.removedPaths) {
+      entries.delete(projectRelativePathKey(snapshot.root, relativePath))
+    }
+    for (const entry of delta.upserted) {
+      entries.set(projectRelativePathKey(snapshot.root, entry.relativePath), entry)
+    }
   }
 
-  const next = {
-    ...snapshot,
-    generation: delta.generation,
-    entries: [...entries.values()].sort((left, right) =>
-      projectRelativePathKey(snapshot.root, left.relativePath).localeCompare(
-        projectRelativePathKey(snapshot.root, right.relativePath)
-      )
-    )
-  }
+  const next = { ...snapshot, generation, entries: [...entries.values()] }
   projectIndexEntryLookups.set(next, entries)
   return next
 }

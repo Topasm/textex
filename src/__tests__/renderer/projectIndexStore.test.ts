@@ -21,29 +21,33 @@ describe('project index store', () => {
 
   it('publishes ordered deltas and leaves the snapshot unchanged across a gap', () => {
     expect(
-      useProjectStore.getState().applyProjectIndexDelta({
-        generation: 2,
-        removedPaths: [],
-        upserted: [
-          {
-            path: '/project/chapter.tex',
-            relativePath: 'chapter.tex',
-            parentRelativePath: '',
-            name: 'chapter.tex',
-            type: 'file'
-          }
-        ]
-      })
+      useProjectStore.getState().applyProjectIndexDeltas([
+        {
+          generation: 2,
+          removedPaths: [],
+          upserted: [
+            {
+              path: '/project/chapter.tex',
+              relativePath: 'chapter.tex',
+              parentRelativePath: '',
+              name: 'chapter.tex',
+              type: 'file'
+            }
+          ]
+        }
+      ])
     ).toBe(true)
     expect(useProjectStore.getState().projectIndex?.generation).toBe(2)
     expect(useProjectStore.getState().projectIndex?.entries).toHaveLength(2)
 
     expect(
-      useProjectStore.getState().applyProjectIndexDelta({
-        generation: 4,
-        removedPaths: [],
-        upserted: []
-      })
+      useProjectStore.getState().applyProjectIndexDeltas([
+        {
+          generation: 4,
+          removedPaths: [],
+          upserted: []
+        }
+      ])
     ).toBe(false)
     expect(useProjectStore.getState().projectIndex?.generation).toBe(2)
   })

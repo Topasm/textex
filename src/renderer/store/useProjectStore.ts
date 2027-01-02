@@ -20,7 +20,7 @@ import type {
 } from '../../shared/types'
 import type { AuxCitationMap } from '../../shared/auxparser'
 import type { GitStatusResult } from '../types/api'
-import { applyProjectIndexDelta, projectPathKey } from '../services/projectIndex'
+import { applyProjectIndexDeltas, projectPathKey } from '../services/projectIndex'
 import {
   clearResearchProfileDraft,
   confirmResearchProfileDraftDiscard
@@ -140,7 +140,7 @@ interface ProjectState {
   setDirectoryTree: (tree: DirectoryEntry[] | null) => void
   invalidateDirectory: (directoryPath: string) => void
   setProjectIndex: (snapshot: ProjectIndexSnapshot | null) => void
-  applyProjectIndexDelta: (delta: ProjectIndexDelta) => boolean
+  applyProjectIndexDeltas: (deltas: readonly ProjectIndexDelta[]) => boolean
   toggleSidebar: () => void
   setSidebarView: (view: SidebarView) => void
   setSidebarWidth: (width: number) => void
@@ -251,11 +251,11 @@ export const useProjectStore = create<ProjectState>()(
           }
         }),
       setProjectIndex: (projectIndex) => set({ projectIndex }),
-      applyProjectIndexDelta: (delta) => {
+      applyProjectIndexDeltas: (deltas) => {
         let applied = false
         set((state) => {
           if (!state.projectIndex) return state
-          const next = applyProjectIndexDelta(state.projectIndex, delta)
+          const next = applyProjectIndexDeltas(state.projectIndex, deltas)
           if (!next) return state
           applied = true
           return { projectIndex: next }
