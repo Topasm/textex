@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Trans, useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next'
 import { documentRegistry } from '../../models/documentRegistry'
 import { useEditorStore } from '../../store/useEditorStore'
 import { useProjectStore } from '../../store/useProjectStore'
@@ -28,6 +28,12 @@ export function BibliographyRegistrationDialog() {
     close()
   }
 
+  // react-i18next's Trans would put its HTML parser into the startup code.
+  const [beforeFile, , afterFile] = t('researchPanel.bibliographyRegistration.body', {
+    file: '',
+    format: request.mode === 'biblatex' ? 'BibLaTeX' : 'BibTeX'
+  }).split(/<\/?file>/)
+
   return (
     <div className="modal-overlay bibliography-registration-overlay" role="presentation">
       <section
@@ -44,14 +50,9 @@ export function BibliographyRegistrationDialog() {
           {t('researchPanel.bibliographyRegistration.title')}
         </h2>
         <p>
-          <Trans
-            i18nKey="researchPanel.bibliographyRegistration.body"
-            values={{
-              file: request.bibliographyFile,
-              format: request.mode === 'biblatex' ? 'BibLaTeX' : 'BibTeX'
-            }}
-            components={{ file: <strong /> }}
-          />
+          {beforeFile}
+          <strong>{request.bibliographyFile}</strong>
+          {afterFile}
         </p>
         <pre>{request.command}</pre>
         {error && <div className="research-status">{error}</div>}

@@ -13,6 +13,18 @@ test('the shared formatter bundle works in a real module worker', async ({ page 
   expect(result).toEqual({ type: 'format-result', requestId: 1, formatted: 'Hello world.' })
 })
 
+test('Korean text in a font that is not embedded is drawn and selectable', async ({ page }) => {
+  await page.goto('/?korean')
+  await expect(page.locator('.textLayer span').filter({ hasText: '한글' })).toBeVisible()
+  const inked = await page.locator('.react-pdf__Page__canvas').evaluate((canvas) => {
+    const scale = canvas.width / 600
+    const { data } = canvas.getContext('2d')
+      .getImageData(60 * scale, 40 * scale, 36 * scale, 24 * scale)
+    return data.filter((value, index) => index % 4 === 0 && value < 128).length
+  })
+  expect(inked).toBeGreaterThan(20)
+})
+
 test('PDF loading errors remain local and a subsequent compilation recovers', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))

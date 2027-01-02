@@ -51,6 +51,7 @@ import 'react-pdf/dist/Page/TextLayer.css'
 import '../platform/readableStreamAsyncIterator'
 // Use ?url so Vite emits a stable worker asset URL for the Tauri webview.
 // The new URL() pattern can fail for node_modules dependencies.
+import { PDFJS_OPTIONS } from '../services/pdfjsOptions'
 import pdfjsWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 pdfjs.GlobalWorkerOptions.workerSrc = pdfjsWorkerUrl
 
@@ -768,6 +769,7 @@ function PreviewPane({ onCompile }: { onCompile?: (options?: CompileOptions) => 
                   <Document
                     suspense={false}
                     file={generation.file}
+                    options={PDFJS_OPTIONS}
                     onLoadSuccess={(document) =>
                       handleDocumentLoadSuccess(generation.revision, document)
                     }

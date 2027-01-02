@@ -69,11 +69,8 @@ import { isFeatureEnabled } from './utils/featureFlags'
 import type { AppCommandId } from '../shared/types'
 import type { LearnSectionId } from '../shared/learningIds'
 import { parseAuxContent } from '../shared/auxparser'
-import { guidedDemoTemplate } from '../shared/templates'
 import { runtimePerformance } from './services/runtimePerformance'
 import { handleWindowCloseRequest, quitApplication } from './services/applicationLifecycle'
-import { checkForAppUpdate } from './services/updateLifecycle'
-import { exportDocumentWithFeedback } from './services/documentExportLifecycle'
 import {
   canOpenExclusiveAppOverlay,
   shouldSuppressBackgroundSurfaces,
@@ -443,6 +440,7 @@ function App() {
       const fp = useEditorStore.getState().filePath
       if (!fp) return
       const formatLabel = format.toLocaleUpperCase()
+      const { exportDocumentWithFeedback } = await import('./services/documentExportLifecycle')
       await exportDocumentWithFeedback(fp, format, {
         exporting: t('notifications.exporting', { format: formatLabel }),
         complete: (outputPath) =>
@@ -498,6 +496,7 @@ function App() {
 
   const handleOpenGuidedDemo = useCallback(async () => {
     try {
+      const { guidedDemoTemplate } = await import('../shared/templates')
       const result = await window.api.createTemplateProject(
         guidedDemoTemplate.name,
         guidedDemoTemplate.content,
@@ -513,6 +512,7 @@ function App() {
   }, [])
 
   const handleCheckForUpdates = useCallback(async (): Promise<void> => {
+    const { checkForAppUpdate } = await import('./services/updateLifecycle')
     await checkForAppUpdate({ interactive: true })
   }, [])
 

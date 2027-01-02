@@ -1,5 +1,6 @@
 import '../platform/readableStreamAsyncIterator'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { PDFJS_OPTIONS } from './pdfjsOptions'
 
 /**
  * Opens in-memory PDF bytes with pdf.js for one read and always destroys the
@@ -15,7 +16,7 @@ export async function withPdfDocument<T>(
   const { default: worker } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
   checkpoint()
   pdfjs.GlobalWorkerOptions.workerSrc = worker
-  const task = pdfjs.getDocument({ data: bytes })
+  const task = pdfjs.getDocument({ ...PDFJS_OPTIONS, data: bytes })
   const cancel = () => {
     void task.destroy().catch(() => {})
   }
