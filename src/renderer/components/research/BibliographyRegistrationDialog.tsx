@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import { documentRegistry } from '../../models/documentRegistry'
 import { useEditorStore } from '../../store/useEditorStore'
 import { useProjectStore } from '../../store/useProjectStore'
+import { trapTab } from '../ui/focusTrap'
 import { useFeatureModal } from '../../hooks/useFeatureModal'
 
 export function BibliographyRegistrationDialog() {
@@ -34,6 +35,10 @@ export function BibliographyRegistrationDialog() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="bibliography-registration-title"
+        onKeyDown={(event) => {
+          trapTab(event, event.currentTarget)
+          if (event.key === 'Escape') close()
+        }}
       >
         <h2 id="bibliography-registration-title">
           {t('researchPanel.bibliographyRegistration.title')}
@@ -54,7 +59,7 @@ export function BibliographyRegistrationDialog() {
           <button type="button" onClick={close}>
             {t('researchPanel.bibliographyRegistration.notNow')}
           </button>
-          <button type="button" className="primary" onClick={apply}>
+          <button type="button" className="primary" autoFocus onClick={apply}>
             {t('researchPanel.bibliographyRegistration.apply')}
           </button>
         </div>

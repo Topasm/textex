@@ -21,7 +21,7 @@ import { buildDiagnosticRepairPrompt } from '../services/diagnosticRepair'
 
 import { fixDiagnosticInline } from '../services/inlineDiagnosticFix'
 import { useNotificationStore } from '../store/useNotificationStore'
-import { errorMessage } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 
 type SeverityFilter = 'error' | 'warning' | 'info'
 
@@ -82,7 +82,7 @@ function LogPanel({
     } catch (error) {
       useNotificationStore
         .getState()
-        .pushNotification({ tone: 'error', message: errorMessage(error) })
+        .pushNotification({ tone: 'error', message: describeNativeError(error) })
     } finally {
       setFixing(null)
     }

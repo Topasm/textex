@@ -51,23 +51,19 @@ function HomeScreen({
       </div>
 
       <div className="home-actions">
-        <button className="home-action-btn home-action-primary" onClick={onOpenFolder}>
-          <FolderOpen size={ICON_SIZE.feature} />
-          {t('homeScreen.openFolder')}
-        </button>
-        <button className="home-action-btn" onClick={onOpenRemoteFolder}>
-          <Server size={ICON_SIZE.feature} />
-          {t('homeScreen.openRemoteFolder')}
-        </button>
-        <>
-          <button
-            className="home-action-btn home-action-guided"
-            onClick={onOpenGuidedDemo}
-            data-testid="guided-demo-action"
-          >
-            <Compass size={ICON_SIZE.feature} />
-            {t('toolbar.guidedDemo')}
+        <div className="home-action-group" role="group" aria-labelledby="home-open">
+          <h2 id="home-open">{t('homeScreen.open')}</h2>
+          <button className="home-action-btn home-action-primary" onClick={onOpenFolder}>
+            <FolderOpen size={ICON_SIZE.feature} />
+            {t('homeScreen.openFolder')}
           </button>
+          <button className="home-action-btn" onClick={onOpenRemoteFolder}>
+            <Server size={ICON_SIZE.feature} />
+            {t('homeScreen.openRemoteFolder')}
+          </button>
+        </div>
+        <div className="home-action-group" role="group" aria-labelledby="home-start">
+          <h2 id="home-start">{t('homeScreen.start')}</h2>
           <button className="home-action-btn" onClick={onNewBlankProject}>
             <FilePlus size={ICON_SIZE.feature} />
             {t('homeScreen.newBlankProject')}
@@ -76,7 +72,15 @@ function HomeScreen({
             <FileText size={ICON_SIZE.feature} />
             {t('homeScreen.newFromTemplate')}
           </button>
-        </>
+          <button
+            className="home-action-btn home-action-guided"
+            onClick={onOpenGuidedDemo}
+            data-testid="guided-demo-action"
+          >
+            <Compass size={ICON_SIZE.feature} />
+            {t('toolbar.guidedDemo')}
+          </button>
+        </div>
       </div>
 
       <button type="button" className="home-learn-button" onClick={onOpenHelp}>

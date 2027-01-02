@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 let researchProfileDraftDirty = false
 
 export function setResearchProfileDraftDirty(dirty: boolean): void {
@@ -10,7 +12,9 @@ export function hasUnsavedResearchProfileDraft(): boolean {
 
 export function confirmResearchProfileDraftDiscard(): boolean {
   if (!researchProfileDraftDirty) return true
-  return window.confirm('The research profile has unsaved changes. Discard them and continue?')
+  return window.confirm(
+    `${i18n.t('confirm.unsavedProfile')}\n${i18n.t('confirm.discardAndContinue')}`
+  )
 }
 
 export function clearResearchProfileDraft(): void {

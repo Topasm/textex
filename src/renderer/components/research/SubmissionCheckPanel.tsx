@@ -17,7 +17,7 @@ import type {
 import { navigateToDiagnostic } from '../../services/diagnosticNavigation'
 import { useEditorStore } from '../../store/useEditorStore'
 import { useProjectStore } from '../../store/useProjectStore'
-import { errorMessage } from '../../utils/errorMessage'
+import { describeNativeError } from '../../services/nativeErrors'
 import { ICON_SIZE } from '../ui/IconSystem'
 
 const SEVERITIES: SubmissionCheckSeverity[] = ['error', 'warning', 'info']
@@ -126,7 +126,7 @@ export function SubmissionCheckPanel() {
     } catch (runError) {
       if (requestEpoch.current !== epoch) return
       setResult(null)
-      setError(errorMessage(runError))
+      setError(describeNativeError(runError))
     } finally {
       if (requestEpoch.current === epoch) setLoading(false)
     }

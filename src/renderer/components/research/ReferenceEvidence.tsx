@@ -4,7 +4,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useProjectStore } from '../../store/useProjectStore'
 const CitationEvidencePanel = lazy(() => import('./CitationEvidencePanel'))
 import { useTranslation } from 'react-i18next'
-import { errorMessage } from '../../utils/errorMessage'
+import { describeNativeError } from '../../services/nativeErrors'
 
 /** Metadata/abstract context is never presented as verified full-text support. */
 export function ReferenceEvidence({
@@ -39,7 +39,7 @@ export function ReferenceEvidence({
               setError('')
               void window.api
                 .openExternal(safeUrl)
-                .catch((reason) => setError(errorMessage(reason)))
+                .catch((reason) => setError(describeNativeError(reason)))
             }}
           >
             <ExternalLink size={ICON_SIZE.compact} />

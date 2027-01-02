@@ -2,6 +2,7 @@ import { forwardRef, type KeyboardEventHandler, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
 import type { ExclusiveAppOverlay } from '../../services/appOverlayPolicy'
+import { trapTab } from './focusTrap'
 import { ICON_SIZE } from './IconSystem'
 
 interface ModalFrameProps {
@@ -23,7 +24,10 @@ export const ModalFrame = forwardRef<HTMLDivElement, ModalFrameProps>(function M
       role="presentation"
       data-app-overlay-owner={owner}
       onClick={onClose}
-      onKeyDown={onKeyDown}
+      onKeyDown={(event) => {
+        trapTab(event, event.currentTarget.querySelector<HTMLElement>('[role="dialog"]'))
+        onKeyDown?.(event)
+      }}
     >
       <div
         ref={ref}

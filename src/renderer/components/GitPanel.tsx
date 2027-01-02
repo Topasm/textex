@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Download, Minus, Plus, RefreshCw, Upload } from 'lucide-react'
 import { useProjectStore } from '../store/useProjectStore'
 import { getGitFileDecoration } from '../utils/gitStatus'
-import { errorMessage, logError } from '../utils/errorMessage'
+import { logError } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import type { GitRemoteStatus } from '../types/api'
 import { ICON_SIZE } from './ui/IconSystem'
 
@@ -39,7 +40,7 @@ function GitPanel() {
         generation === remoteGeneration.current &&
         useProjectStore.getState().projectRoot === projectRoot
       ) {
-        setRemoteError(errorMessage(error))
+        setRemoteError(describeNativeError(error))
       }
     } finally {
       if (
@@ -169,7 +170,7 @@ function GitPanel() {
           generation === remoteGeneration.current &&
           useProjectStore.getState().projectRoot === projectRoot
         ) {
-          setRemoteError(errorMessage(error))
+          setRemoteError(describeNativeError(error))
           logError(`GitPanel:${action}`, error)
         }
       } finally {

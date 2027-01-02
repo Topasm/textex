@@ -19,7 +19,7 @@ import { usePanelTabSwipe } from '../hooks/usePanelTabSwipe'
 import type { AnimatedPresencePhase } from '../hooks/useAnimatedPresence'
 import { RESEARCH_PANEL_WIDTH_MAX, RESEARCH_PANEL_WIDTH_MIN } from '../constants'
 import { getKeyboardResizeValue } from '../utils/keyboardResize'
-import { errorMessage } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import {
   clearResearchProfileDraft,
   confirmResearchProfileDraftDiscard
@@ -171,7 +171,7 @@ export function ResearchPanel({
       } catch (error) {
         useNotificationStore.getState().pushNotification({
           tone: 'error',
-          message: errorMessage(error)
+          message: describeNativeError(error)
         })
       }
     },

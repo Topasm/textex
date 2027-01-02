@@ -7,7 +7,8 @@ import { projectIdentity } from '../../shared/remoteProject'
 import { projectPathKey } from '../services/projectIndex'
 import { useProjectStore } from '../store/useProjectStore'
 import { focusCollectionItem, type CollectionFocusPosition } from '../utils/collectionFocus'
-import { errorMessage, logError } from '../utils/errorMessage'
+import { logError } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import { openProject } from '../utils/openProject'
 import './RecentProjectSwitcher.css'
 
@@ -174,7 +175,7 @@ export function RecentProjectSwitcher() {
       setMenuError(
         t('projectSwitcher.openFailed', {
           name: projectLabel(project),
-          reason: errorMessage(error)
+          reason: describeNativeError(error)
         })
       )
     } finally {

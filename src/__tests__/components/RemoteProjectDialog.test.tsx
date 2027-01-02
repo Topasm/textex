@@ -81,6 +81,17 @@ describe('RemoteProjectDialog', () => {
     expect(screen.getByRole('button', { name: 'Open this folder' })).toBeDisabled()
   })
 
+  it('keeps Tab inside the dialog', async () => {
+    render(<RemoteProjectDialog />)
+    await screen.findByRole('option', { name: 'lab' })
+    const dialog = screen.getByRole('dialog')
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    expect(dialog).not.toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' })
+    expect(screen.getAllByRole('button')[0]).toHaveFocus()
+  })
+
   it('ignores a listing that arrives after the host was changed', async () => {
     let resolve!: (value: typeof home) => void
     vi.mocked(window.api.remoteListDirectories).mockReturnValue(

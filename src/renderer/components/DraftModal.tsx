@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { describeNativeError } from '../services/nativeErrors'
 import { ModalCloseButton, ModalFrame } from './ui/ModalChrome'
 
 interface DraftModalProps {
@@ -54,7 +55,7 @@ export const DraftModal: React.FC<DraftModalProps> = ({
       setGeneratedLatex(result.latex)
       setPhase('preview')
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError(describeNativeError(err))
       setPhase('input')
     }
   }, [input, aiProvider, aiModel, t])

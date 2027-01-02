@@ -104,7 +104,9 @@
     "openRemoteFolder": "通过 SSH 打开",
     "learnTextEx": "学习 TextEx",
     "newBlankProject": "新建空白项目",
-    "newFromTemplate": "从模板新建"
+    "newFromTemplate": "从模板新建",
+    "open": "打开",
+    "start": "新建"
   },
   "remoteProject": {
     "title": "通过 SSH 打开文件夹",
@@ -508,7 +510,8 @@
     "renameFailed": "无法重命名 {{name}}：{{reason}}",
     "deleteFailed": "无法删除 {{name}}：{{reason}}",
     "copySshCommand": "复制进入此文件夹的 SSH 命令",
-    "sshCommandCopied": "已复制 SSH 命令，请粘贴到终端。"
+    "sshCommandCopied": "已复制 SSH 命令，请粘贴到终端。",
+    "label": "项目文件"
   },
   "notesPanel": {
     "openProject": "打开一个项目以使用笔记",
@@ -1534,5 +1537,12 @@
     "reconnecting": "与 {{host}} 的连接已断开，正在重新连接。未保存的内容仍在这里。",
     "disconnected": "{{host}} 拒绝登录。请检查 SSH 密钥。未保存的内容仍在这里。",
     "retry": "立即连接"
+  },
+  "confirm": {
+    "unsavedDocument": "{{count}} 个打开的文档有未保存的更改。",
+    "unsavedDocuments": "{{count}} 个打开的文档有未保存的更改。",
+    "unsavedProfile": "研究资料有未保存的更改。",
+    "discardAndContinue": "放弃更改并继续？",
+    "closeDocument": "{{name}} 有未保存的更改。放弃更改并关闭？"
   }
 }

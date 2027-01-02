@@ -1,23 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFeatureModal } from '../hooks/useFeatureModal'
+import { trapTab } from './ui/focusTrap'
 import { useTranslation } from 'react-i18next'
 import type { RecoveryItem, RecoverySnapshot } from '../../shared/types'
 import { documentRegistry } from '../models/documentRegistry'
 import { applyRecoveryToEditor } from '../services/crashRecovery'
 import { useProjectStore } from '../store/useProjectStore'
-import { errorMessage } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import './CrashRecoveryDialog.css'
 
 const MAX_COMPARISON_CHARACTERS = 200_000
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])'
-].join(',')
-
 function fileName(filePath: string): string {
   return filePath.split(/[\\/]/).pop() || filePath
 }
@@ -59,30 +51,7 @@ export function CrashRecoveryDialog({ enabled }: CrashRecoveryDialogProps) {
         event.stopPropagation()
         return
       }
-      if (event.key !== 'Tab') return
-
-      const dialog = dialogRef.current
-      if (!dialog) return
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      if (focusable.length === 0) {
-        event.preventDefault()
-        dialog.focus()
-        return
-      }
-      const first = focusable[0]
-      const last = focusable.at(-1)
-      if (!first || !last) return
-      if (!dialog.contains(document.activeElement)) {
-        event.preventDefault()
-        const target = event.shiftKey ? last : first
-        target.focus()
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
+      trapTab(event, dialogRef.current)
     }
 
     document.addEventListener('keydown', handleKeyDown)
@@ -110,7 +79,7 @@ export function CrashRecoveryDialog({ enabled }: CrashRecoveryDialogProps) {
       })
       .catch((reason: unknown) => {
         if (active && useProjectStore.getState().projectRoot === expectedRoot) {
-          setError(errorMessage(reason))
+          setError(describeNativeError(reason))
         }
       })
     return () => {
@@ -144,7 +113,7 @@ export function CrashRecoveryDialog({ enabled }: CrashRecoveryDialogProps) {
     try {
       return await window.api.loadRecoverySnapshot(selectedId)
     } catch (reason) {
-      setError(errorMessage(reason))
+      setError(describeNativeError(reason))
       return null
     } finally {
       setBusy(false)
@@ -197,7 +166,7 @@ export function CrashRecoveryDialog({ enabled }: CrashRecoveryDialogProps) {
       await window.api.discardRecoverySnapshot(selected.id)
       removeItem(selected.id)
     } catch (reason) {
-      setError(errorMessage(reason))
+      setError(describeNativeError(reason))
     } finally {
       setBusy(false)
     }

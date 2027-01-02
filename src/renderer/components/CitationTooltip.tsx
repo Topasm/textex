@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ExternalLink, X } from 'lucide-react'
 import type { CitationTooltipData } from '../hooks/preview/useCitationTooltip'
 import { useZoteroCitationPreview } from '../hooks/preview/useZoteroCitationPreview'
-import { errorMessage } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import { ICON_SIZE } from './ui/IconSystem'
 import { plainBibText } from '../utils/bibText'
 
@@ -124,7 +124,7 @@ function CitationTooltip({
                     setError('')
                     void window.api
                       .zoteroOpenItem(match.item.itemKey, zotero.port)
-                      .catch((reason) => setError(errorMessage(reason)))
+                      .catch((reason) => setError(describeNativeError(reason)))
                   }}
                 >
                   <ExternalLink size={ICON_SIZE.compact} />
@@ -139,7 +139,7 @@ function CitationTooltip({
                     setError('')
                     void window.api
                       .openExternal(url)
-                      .catch((reason) => setError(errorMessage(reason)))
+                      .catch((reason) => setError(describeNativeError(reason)))
                   }}
                 >
                   <ExternalLink size={ICON_SIZE.compact} />

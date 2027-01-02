@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import { useEditorStore } from '../store/useEditorStore'
 import { useCompileStore } from '../store/useCompileStore'
 import { usePdfStore } from '../store/usePdfStore'
@@ -54,13 +55,16 @@ export function confirmProjectTransition(): boolean {
   const dirtyResearchProfile = hasUnsavedResearchProfileDraft()
   if (dirtyDocumentCount === 0 && !dirtyResearchProfile) return true
 
-  const dirtyItems: string[] = []
-  if (dirtyDocumentCount > 0) {
-    const documentLabel = dirtyDocumentCount === 1 ? 'document has' : 'documents have'
-    dirtyItems.push(`${dirtyDocumentCount} open ${documentLabel} unsaved changes`)
-  }
-  if (dirtyResearchProfile) dirtyItems.push('the research profile has unsaved changes')
-  return window.confirm(`${dirtyItems.join(' and ')}. Discard them and continue?`)
+  const lines: string[] = []
+  if (dirtyDocumentCount > 0)
+    lines.push(
+      i18n.t(dirtyDocumentCount === 1 ? 'confirm.unsavedDocument' : 'confirm.unsavedDocuments', {
+        count: dirtyDocumentCount
+      })
+    )
+  if (dirtyResearchProfile) lines.push(i18n.t('confirm.unsavedProfile'))
+  lines.push(i18n.t('confirm.discardAndContinue'))
+  return window.confirm(lines.join('\n'))
 }
 
 function isCurrentProjectTransition(generation: number, projectPath?: string): boolean {

@@ -27,10 +27,10 @@
   --ui-icon-size-empty-state: 28px;
   --ui-icon-stroke: 1.75;
 
-  /* Type scale — dense by design; `base` is the workspace body size. */
-  --font-2xs: 9px;
-  --font-xs: 10px;
-  --font-sm: 11px;
+  /* Type scale — `base` is the workspace body size. Anything a reader needs is `sm` or larger. */
+  --font-2xs: 10px;
+  --font-xs: 11px;
+  --font-sm: 12px;
   --font-md: 12px;
   --font-base: 13px;
   --font-lg: 14px;

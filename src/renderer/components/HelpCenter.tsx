@@ -58,6 +58,7 @@ import {
   type CommandAvailabilityContext
 } from '../services/commandSearch'
 import { useLearningStore } from '../store/useLearningStore'
+import { trapTab } from './ui/focusTrap'
 import { ICON_SIZE } from './ui/IconSystem'
 import { ModalCloseButton } from './ui/ModalChrome'
 import { AppPageFrame } from './ui/AppPageFrame'
@@ -96,13 +97,6 @@ const VISUAL_ICONS: Record<LearnVisual, ComponentType<{ size?: number }>> = {
   chat: Bot,
   project: FolderKanban
 }
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])'
-].join(',')
 
 const RENDERER_SHORTCUT_LABEL_KEYS: Record<RendererShortcutId, string> = {
   'commandPalette.open': 'commandPalette.title',
@@ -508,20 +502,7 @@ export const HelpCenter = memo(function HelpCenter({
         onBack()
         return
       }
-      if (event.key !== 'Tab') return
-      const dialog = dialogRef.current
-      if (!dialog) return
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      const first = focusable[0]
-      const last = focusable.at(-1)
-      if (!first || !last) return
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
+      trapTab(event, dialogRef.current)
     },
     [onBack, onClose, query]
   )
