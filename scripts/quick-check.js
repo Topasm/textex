@@ -52,15 +52,15 @@ if (rustFormat.success) {
   results.failed.push('Rust format');
 }
 
-// ESLint
-process.stdout.write('ESLint... ');
+// Oxlint
+process.stdout.write('Oxlint... ');
 const lint = run('npm run lint');
 if (lint.success) {
   log('pass', 'green');
-  results.passed.push('ESLint');
+  results.passed.push('Oxlint');
 } else {
   log('fail', 'red');
-  results.failed.push('ESLint');
+  results.failed.push('Oxlint');
 }
 
 // Prettier
@@ -81,7 +81,7 @@ if (results.failed.length === 0) {
   log('Run "npm run pre-commit" for full checks including tests.', 'cyan');
 } else {
   log(`${results.failed.length} check(s) failed: ${results.failed.join(', ')}`, 'red');
-  if (results.failed.includes('ESLint')) log('  Fix: npm run lint:fix', 'yellow');
+  if (results.failed.includes('Oxlint')) log('  Fix: npm run lint:fix', 'yellow');
   if (results.failed.includes('Prettier')) log('  Fix: npm run format', 'yellow');
   if (results.failed.includes('Rust format')) log('  Fix: npm run format:rust', 'yellow');
   process.exit(1);
