@@ -139,6 +139,11 @@ with the connection.
   Claude tools are disabled and Codex uses read-only/no-approval isolation.
 - System terminal launch receives the trusted active-project root from native state and
   passes it as an OS argument without shell interpolation.
+- The terminal panel is a real shell, so whatever is typed into it runs with the
+  user's rights, and a compromised renderer could type into it too. The program,
+  folder, and SSH host come only from native state (`services/terminal.rs`), and
+  no command accepts a path, program, or argument list. The application keeps
+  one shell. It ends when the project closes, another shell starts, or the app quits.
 
 ## CLI and MCP
 
@@ -150,9 +155,15 @@ their own processes and reuse pure compiler, parser, and export modules from
 
 Filesystem, compilation, PDF delivery, SyncTeX, Git, templates, settings,
 history, bibliography/Zotero and online research, spellcheck, export, updater,
-performance sampling, AI provider/CLI execution, and safe system-terminal launch
-are implemented through the native backend. TextEx does not embed a PTY, terminal
-emulator, or external language-server process.
+performance sampling, AI provider/CLI execution, the terminal panel, and safe
+system-terminal launch are implemented through the native backend. TextEx does
+not embed an external language-server process.
+
+The terminal panel draws with xterm.js, which loads when the panel first opens,
+and runs a pseudo terminal on this computer. For an SSH project that terminal
+runs its own `ssh` login instead of using the project connection: it can ask for
+a password, and a dropped project connection does not end programs running in it.
+Output is raw bytes, and reading pauses once about 1 MB waits to be drawn.
 
 On macOS a normal main-window close is a hide operation. The Dock reopen event
 restores the existing window and renderer state. Explicit Quit remains a

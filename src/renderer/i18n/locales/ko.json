@@ -797,7 +797,7 @@
       "selectionAi": "TeX 텍스트를 선택해 편집기 밖으로 복사하지 않고 채팅에 묻거나 자료를 찾습니다.",
       "aiSettings": "API와 Claude Code·Codex CLI 연결을 독립적으로 설정합니다. 채팅에서는 대화별로 기본값을 바꿀 수 있습니다.",
       "templates": "내장 템플릿으로 시작하거나 템플릿을 가져오고 재사용 가능한 프로젝트 템플릿을 만듭니다.",
-      "projectTerminal": "renderer가 전달한 경로를 신뢰하지 않고 검증된 프로젝트 루트를 시스템 터미널에서 엽니다.",
+      "projectTerminal": "프로젝트 폴더에서 명령을 실행합니다. SSH 프로젝트에서는 서버에서 실행됩니다.",
       "exportDocument": "Pandoc이 있으면 문서로 내보내고, 프로젝트 도구에서는 소스만 포함한 Overleaf ZIP을 만듭니다."
     },
     "gestures": {
@@ -1562,5 +1562,13 @@
     "discard": "저장 안 함",
     "cancel": "취소",
     "saving": "저장 중…"
+  },
+  "terminal": {
+    "title": "터미널",
+    "openExternal": "시스템 터미널에서 열기",
+    "restart": "터미널 새로 시작",
+    "hide": "터미널 숨기기(실행 중인 작업은 계속됨)",
+    "ended": "종료됨",
+    "resize": "터미널 크기 조절"
   }
 }

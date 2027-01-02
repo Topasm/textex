@@ -156,7 +156,6 @@ describe('virtualized FileTree', () => {
       success: true,
       outputPath: '/exports/large-overleaf.zip'
     })
-    vi.mocked(window.api.openProjectTerminal).mockResolvedValue({ success: true })
 
     render(<FileTree />)
 
@@ -173,6 +172,6 @@ describe('virtualized FileTree', () => {
     await waitFor(() => expect(window.api.exportOverleafZip).toHaveBeenCalledOnce())
 
     fireEvent.click(screen.getByRole('button', { name: 'Open project in terminal' }))
-    await waitFor(() => expect(window.api.openProjectTerminal).toHaveBeenCalledOnce())
+    expect(useProjectStore.getState().terminal).toBe('open')
   })
 })

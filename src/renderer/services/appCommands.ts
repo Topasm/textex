@@ -17,7 +17,6 @@ export interface AppCommandContext {
   openFile: () => Promise<void>
   openFolder: () => Promise<void>
   openRemoteFolder: () => void
-  openProjectTerminal: () => Promise<void>
   openHelp: (section?: LearnSectionId) => void
   openSettings: () => void
   openTemplateGallery: () => void
@@ -120,7 +119,7 @@ export async function executeAppCommand(
       context.openRemoteFolder()
       return
     case 'project.openTerminal':
-      await context.openProjectTerminal()
+      useProjectStore.getState().toggleTerminal()
       return
     case 'file.save':
       await context.save()

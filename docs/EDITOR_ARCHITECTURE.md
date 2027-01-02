@@ -303,7 +303,7 @@ Phase 3  Rust ProjectManager + watcher
 Phase 4  revision-aware CompileManager + Tectonic
 Phase 5  PDF delivery + virtualization
 Phase 6  native outline/completion/diagnostics workflow (complete)
-Phase 7  safe system-terminal launch (complete; no embedded PTY)
+Phase 7  safe system-terminal launch and terminal panel (complete)
 Phase 8  Monaco/CodeMirror A/B decision
 ```
 

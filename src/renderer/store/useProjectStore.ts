@@ -94,6 +94,8 @@ interface ProjectState {
   remoteStatus: RemoteStatus
   /** Advances on every open, including when a restored session reopens the same root. */
   projectOpenCount: number
+  /** The terminal panel. Hiding it leaves its shell running. */
+  terminal: 'closed' | 'open' | 'hidden'
   lastActiveFiles: Record<string, string>
   rememberActiveFile: (filePath: string) => void
   directoryTree: DirectoryEntry[] | null
@@ -137,6 +139,7 @@ interface ProjectState {
 
   // Actions
   setProjectRoot: (root: string | null, remoteHost?: string | null) => void
+  toggleTerminal: () => void
   setDirectoryTree: (tree: DirectoryEntry[] | null) => void
   invalidateDirectory: (directoryPath: string) => void
   setProjectIndex: (snapshot: ProjectIndexSnapshot | null) => void
@@ -178,6 +181,7 @@ export const useProjectStore = create<ProjectState>()(
       projectRemoteHost: null,
       remoteStatus: 'connected',
       projectOpenCount: 0,
+      terminal: 'closed',
       lastActiveFiles: {},
       rememberActiveFile: (filePath) =>
         set((state) => {
@@ -226,6 +230,11 @@ export const useProjectStore = create<ProjectState>()(
             projectRemoteHost,
             remoteStatus: 'connected',
             projectOpenCount: state.projectOpenCount + 1,
+            // Reconnecting opens the same project again and keeps its shell.
+            terminal:
+              projectRoot === state.projectRoot && projectRemoteHost === state.projectRemoteHost
+                ? state.terminal
+                : 'closed',
             directoryRefreshVersions: {},
             projectIndex: null,
             isResearchPanelOpen: saved?.open ?? false,
@@ -239,6 +248,8 @@ export const useProjectStore = create<ProjectState>()(
             bibliographyRegistrationRequest: null
           }
         }),
+      toggleTerminal: () =>
+        set((state) => ({ terminal: state.terminal === 'open' ? 'hidden' : 'open' })),
       setDirectoryTree: (directoryTree) => set({ directoryTree }),
       invalidateDirectory: (directoryPath) =>
         set((state) => {

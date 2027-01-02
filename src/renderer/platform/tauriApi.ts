@@ -602,6 +602,27 @@ const openExternal: DesktopApi['openExternal'] = (url) =>
 const openProjectTerminal: DesktopApi['openProjectTerminal'] = () =>
   invoke(TAURI_COMMANDS.openProjectTerminal)
 
+const terminalOpen: DesktopApi['terminalOpen'] = (cols, rows, onOutput, onExit) => {
+  const onEvent = new Channel<ArrayBuffer | number>()
+  onEvent.onmessage = (event) => {
+    if (typeof event === 'number') onExit(event)
+    else onOutput(new Uint8Array(event))
+  }
+  return invoke(TAURI_COMMANDS.terminalOpen, { cols, rows, onEvent })
+}
+
+const terminalWrite: DesktopApi['terminalWrite'] = (id, data) =>
+  invoke(TAURI_COMMANDS.terminalWrite, { id, data })
+
+const terminalResize: DesktopApi['terminalResize'] = (id, cols, rows) =>
+  invoke(TAURI_COMMANDS.terminalResize, { id, cols, rows })
+
+const terminalAcknowledge: DesktopApi['terminalAcknowledge'] = (id, bytes) =>
+  invoke(TAURI_COMMANDS.terminalAcknowledge, { id, bytes })
+
+const terminalClose: DesktopApi['terminalClose'] = (id) =>
+  invoke(TAURI_COMMANDS.terminalClose, { id })
+
 const getPerformanceMemory: DesktopApi['getPerformanceMemory'] = () =>
   invoke(TAURI_COMMANDS.getPerformanceMemory)
 
@@ -827,6 +848,11 @@ const tauriDesktopApi = {
   runSubmissionCheck,
   openExternal,
   openProjectTerminal,
+  terminalOpen,
+  terminalWrite,
+  terminalResize,
+  terminalAcknowledge,
+  terminalClose,
   exitApp,
   getPerformanceMemory,
   loadSettings,

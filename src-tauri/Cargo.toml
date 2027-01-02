@@ -14,6 +14,7 @@ default = ["desktop"]
 # The Tauri application. Shared services must also build without it.
 desktop = [
   "dep:futures-util",
+  "dep:portable-pty",
   "dep:reqwest",
   "dep:spellbook",
   "dep:sysinfo",
@@ -49,6 +50,7 @@ dunce = "1.0.5"
 flate2 = "1"
 futures-util = { version = "0.3", optional = true }
 notify = "8.2.0"
+portable-pty = { version = "0.9", optional = true }
 regex = "1"
 reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls", "stream"], optional = true }
 serde = { version = "1", features = ["derive"] }

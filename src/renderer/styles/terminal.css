@@ -1,0 +1,55 @@
+.terminal-panel {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  max-height: 75%;
+  background: var(--bg-primary);
+  border-top: 1px solid var(--border);
+}
+
+.terminal-panel[hidden] {
+  display: none;
+}
+
+.terminal-resize-handle {
+  position: absolute;
+  z-index: 1;
+  top: -3px;
+  right: 0;
+  left: 0;
+  height: 6px;
+  cursor: row-resize;
+  touch-action: none;
+}
+
+.terminal-resize-handle:hover,
+.terminal-resize-handle:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+
+.terminal-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8) var(--space-4) var(--space-12);
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+}
+
+.terminal-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-screen {
+  flex: 1;
+  min-height: 0;
+  margin: 0 0 var(--space-4) var(--space-12);
+  overflow: hidden;
+  font-family: Menlo, Consolas, 'DejaVu Sans Mono', 'Noto Sans Mono CJK KR', monospace;
+}

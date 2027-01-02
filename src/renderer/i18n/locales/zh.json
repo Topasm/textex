@@ -797,7 +797,7 @@
       "selectionAi": "选择 TeX 文本即可询问 Chat 或查找来源，无需复制到编辑器外。",
       "aiSettings": "分别配置 API、Claude Code 与 Codex CLI；聊天可按对话覆盖默认项。",
       "templates": "使用内置模板开始、导入模板或创建可复用的项目模板。",
-      "projectTerminal": "在系统终端中打开经过验证的项目根目录。",
+      "projectTerminal": "在项目文件夹中运行命令；SSH 项目在服务器上运行。",
       "exportDocument": "安装 Pandoc 后可导出文档，或创建仅含源码的 Overleaf ZIP。"
     },
     "gestures": {
@@ -1562,5 +1562,13 @@
     "discard": "不保存",
     "cancel": "取消",
     "saving": "正在保存…"
+  },
+  "terminal": {
+    "title": "终端",
+    "openExternal": "在系统终端中打开",
+    "restart": "启动新的终端",
+    "hide": "隐藏终端（程序继续运行）",
+    "ended": "已结束",
+    "resize": "调整终端大小"
   }
 }

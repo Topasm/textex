@@ -26,6 +26,7 @@ use services::settings::SettingsState;
 use services::spellcheck::SpellcheckState;
 use services::synctex::SyncTexState;
 use services::templates::TemplateState;
+use services::terminal::TerminalState;
 use services::updater::AppUpdaterState;
 use services::watcher::DirectoryWatcherState;
 use services::zotero::ZoteroSyncState;
@@ -202,6 +203,7 @@ pub fn run() {
         .manage(SpellcheckState::default())
         .manage(TemplateState::default())
         .manage(SyncTexState::default())
+        .manage(TerminalState::default())
         .manage(AppUpdaterState::default())
         .manage(ZoteroSyncState::default())
         .invoke_handler(commands::remote::routed(tauri::generate_handler![
@@ -315,6 +317,11 @@ pub fn run() {
             commands::submission_check::run_submission_check,
             commands::runtime::open_external,
             commands::runtime::open_project_terminal,
+            commands::terminal::terminal_open,
+            commands::terminal::terminal_write,
+            commands::terminal::terminal_resize,
+            commands::terminal::terminal_acknowledge,
+            commands::terminal::terminal_close,
             commands::runtime::exit_app,
             commands::runtime::get_performance_memory,
             commands::updater::check_app_update,

@@ -797,7 +797,7 @@
       "selectionAi": "TeX-Text auswählen und Chat fragen oder Quellen suchen, ohne ihn aus dem Editor zu kopieren.",
       "aiSettings": "API, Claude Code und Codex CLI getrennt konfigurieren; Unterhaltungen können den Standard überschreiben.",
       "templates": "Mit einer integrierten Vorlage beginnen, eine importieren oder eine wiederverwendbare erstellen.",
-      "projectTerminal": "Den geprüften Projektstamm im Systemterminal öffnen.",
+      "projectTerminal": "Befehle im Projektordner ausführen, bei einem SSH-Projekt auf dem Server.",
       "exportDocument": "Mit installiertem Pandoc exportieren oder ein Overleaf-ZIP nur mit Quellen erstellen."
     },
     "gestures": {
@@ -1562,5 +1562,13 @@
     "discard": "Nicht speichern",
     "cancel": "Abbrechen",
     "saving": "Wird gespeichert…"
+  },
+  "terminal": {
+    "title": "Terminal",
+    "openExternal": "Im System-Terminal öffnen",
+    "restart": "Neue Shell starten",
+    "hide": "Terminal ausblenden (Programme laufen weiter)",
+    "ended": "Beendet",
+    "resize": "Terminalgröße ändern"
   }
 }

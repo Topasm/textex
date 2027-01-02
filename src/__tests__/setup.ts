@@ -163,6 +163,11 @@ Object.defineProperty(window, 'api', {
     loadPackageData: vi.fn(),
     openExternal: vi.fn(),
     openProjectTerminal: vi.fn().mockResolvedValue({ success: true }),
+    terminalOpen: vi.fn().mockResolvedValue(1),
+    terminalWrite: vi.fn().mockResolvedValue(undefined),
+    terminalResize: vi.fn().mockResolvedValue(undefined),
+    terminalAcknowledge: vi.fn().mockResolvedValue(undefined),
+    terminalClose: vi.fn().mockResolvedValue(undefined),
     getPerformanceMemory: vi.fn().mockResolvedValue({
       sampledAtEpochMs: 0,
       totalWorkingSetKiB: 0,

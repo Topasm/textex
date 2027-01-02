@@ -12,11 +12,11 @@
     },
     "allJavaScript.rawBytes": {
       "baselineBytes": 8436188,
-      "maxBytes": 8605999
+      "maxBytes": 8950999
     },
     "allRendererFiles.rawBytes": {
       "baselineBytes": 11300777,
-      "maxBytes": 11513386
+      "maxBytes": 11863386
     }
   }
 }
