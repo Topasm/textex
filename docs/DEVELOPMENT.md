@@ -106,7 +106,7 @@ host, or run one engine with `npm run test:browser -- --project=chromium` (or `w
 - Oxlint replaces ESLint. `.oxlintrc.json` lists every enabled rule explicitly, so
   an Oxlint upgrade does not silently add any. None of the rules need type
   information, so `oxlint-tsgolint` is not installed. `no-octal` and `no-dupe-args`
-  are not listed because the parser already rejects that code.
+  are not listed because TypeScript already reports that code as an error.
 - `commander` 15 and `chokidar` 6 are ESM-only. The CLI still emits CommonJS, so
   `tsconfig.cli.json` uses `"module": "Node20"`, which lets the compiled CLI
   `require()` ES modules on the supported Node.js 22.13+ runtime.
