@@ -48,6 +48,30 @@ import 'monaco-editor/features/wordHighlighter/register'
 import 'monaco-editor/features/wordOperations/register'
 import 'monaco-editor/features/wordPartOperations/register'
 
+// Syntax coloring for the code and data beside a paper. Each registration is
+// small and loads its tokenizer only when a file of that language opens. Keep
+// this list aligned with src/shared/documentLanguage.ts.
+import 'monaco-editor/languages/definitions/cpp/register'
+import 'monaco-editor/languages/definitions/css/register'
+import 'monaco-editor/languages/definitions/dockerfile/register'
+import 'monaco-editor/languages/definitions/go/register'
+import 'monaco-editor/languages/definitions/html/register'
+import 'monaco-editor/languages/definitions/ini/register'
+import 'monaco-editor/languages/definitions/java/register'
+import 'monaco-editor/languages/definitions/javascript/register'
+import 'monaco-editor/languages/definitions/julia/register'
+import 'monaco-editor/languages/definitions/lua/register'
+import 'monaco-editor/languages/definitions/markdown/register'
+import 'monaco-editor/languages/definitions/perl/register'
+import 'monaco-editor/languages/definitions/python/register'
+import 'monaco-editor/languages/definitions/r/register'
+import 'monaco-editor/languages/definitions/rust/register'
+import 'monaco-editor/languages/definitions/shell/register'
+import 'monaco-editor/languages/definitions/sql/register'
+import 'monaco-editor/languages/definitions/typescript/register'
+import 'monaco-editor/languages/definitions/xml/register'
+import 'monaco-editor/languages/definitions/yaml/register'
+
 // TextEx provides LaTeX and BibTeX language services itself. A generic editor
 // worker is sufficient for model synchronization and diff computation, so do
 // not bundle Monaco's unused TypeScript, JSON, CSS, and HTML workers.

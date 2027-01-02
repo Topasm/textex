@@ -3,6 +3,7 @@ import { useEditorStore } from '../../store/useEditorStore'
 import { useProjectStore } from '../../store/useProjectStore'
 import { logError } from '../../utils/errorMessage'
 import { documentRegistry } from '../../models/documentRegistry'
+import { isLatexDocument } from '../../../shared/documentLanguage'
 
 function arraysEqual(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false
@@ -19,6 +20,8 @@ function arraysEqual(a: string[], b: string[]): boolean {
 export function usePackageDetection(): { detectPackages: () => void } {
   const detectPackages = useCallback(() => {
     const filePath = useEditorStore.getState().filePath
+    // Editing a script must not drop the packages its paper loads.
+    if (!isLatexDocument(filePath)) return
     const snapshot = filePath ? documentRegistry.snapshot(filePath) : null
     if (!filePath || !snapshot) return
     const currentContent = snapshot.text

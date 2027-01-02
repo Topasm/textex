@@ -92,7 +92,9 @@ TextEx integrates [Prettier](https://prettier.io/) for opinionated, consistent L
 
 ## Syntax Highlighting
 
-TextEx currently highlights LaTeX with its local Monaco Monarch tokenizer.
+TextEx highlights LaTeX, BibTeX, and JSON with its own Monaco Monarch tokenizers, and
+code such as Python, R, Julia, shell, C++, and YAML with the tokenizers Monaco ships.
+The file name decides the language (`src/shared/documentLanguage.ts`).
 
 - **Standard**: Commands, environments, comments, delimiters, and math receive local syntax coloring.
 - **Sections**: Optional section bands use the configurable section color palette.

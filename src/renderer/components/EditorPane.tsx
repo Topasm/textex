@@ -46,6 +46,7 @@ import { setActiveEditorAdapter } from '../editor/activeEditorAdapter'
 import { runtimePerformance } from '../services/runtimePerformance'
 import { documentRegistry } from '../models/documentRegistry'
 import { isFeatureEnabled } from '../utils/featureFlags'
+import { documentLanguage, isLatexDocument } from '../../shared/documentLanguage'
 import { errorMessage, logError } from '../utils/errorMessage'
 import { LoadingFallback } from './LoadingFallback'
 import {
@@ -74,7 +75,7 @@ function EditorPane() {
   const theme = settings.theme
   const fontSize = settings.fontSize
   const spellCheckEnabled = isFeatureEnabled(settings, 'spellcheck')
-  const mathPreviewEnabled = settings.mathPreviewEnabled !== false
+  const mathPreviewEnabled = settings.mathPreviewEnabled !== false && isLatexDocument(filePath)
   const aiEnabled = isFeatureEnabled(settings, 'ai')
   const editorRef = useRef<monacoEditor.IStandaloneCodeEditor | null>(null)
   const monacoRef = useRef<MonacoInstance | null>(null)
@@ -569,7 +570,7 @@ function EditorPane() {
           <Editor
             height="100%"
             loading={<LoadingFallback variant="pane" label={t('loading.preparingEditor')} />}
-            defaultLanguage="latex"
+            defaultLanguage={documentLanguage(filePath)}
             theme={getMonacoTheme(resolveTheme(theme))}
             path={filePath ?? undefined}
             defaultValue={initialContent}

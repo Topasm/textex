@@ -1357,6 +1357,15 @@
     "commandPlaceholder": "Ask AI to transform this selection…",
     "commandLabel": "AI command"
   },
+  "dataTable": {
+    "viewAs": "View data as",
+    "table": "Table",
+    "text": "Text",
+    "summary": "{{rows}} rows × {{columns}} columns",
+    "truncated": "Only the first {{rows}} rows are shown",
+    "empty": "This file has no data yet.",
+    "row": "Row"
+  },
   "prosePane": {
     "showProse": "Show prose view",
     "showTex": "Show TeX source",

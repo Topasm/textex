@@ -3,6 +3,8 @@ import type { MutableRefObject } from 'react'
 import type { editor as monacoEditor } from 'monaco-editor'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { isFeatureEnabled } from '../../utils/featureFlags'
+import { useEditorStore } from '../../store/useEditorStore'
+import { isProseDocument } from '../../../shared/documentLanguage'
 
 type MonacoInstance = typeof import('monaco-editor')
 
@@ -101,7 +103,10 @@ export function useSpelling({ enabled, editorRef, monacoRef }: UseSpellingParams
     const model = editor.getModel()
     if (!model) return
 
-    if (!isFeatureEnabled(useSettingsStore.getState().settings, 'spellcheck')) {
+    if (
+      !isFeatureEnabled(useSettingsStore.getState().settings, 'spellcheck') ||
+      !isProseDocument(useEditorStore.getState().filePath)
+    ) {
       const existing = monaco.editor.getModelMarkers({ owner: 'spellcheck' })
       if (existing.length > 0) {
         monaco.editor.setModelMarkers(model, 'spellcheck', [])

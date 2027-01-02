@@ -1,11 +1,11 @@
 /**
- * Monaco Editor language and theme configuration for LaTeX/BibTeX.
+ * Monaco Editor theme, and the languages Monaco does not ship: LaTeX, BibTeX, JSON.
  * Extracted from EditorPane.tsx to reduce component size.
  */
 
 type MonacoInstance = typeof import('monaco-editor')
 
-/** Register LaTeX and BibTeX languages with Monarch tokenizers and define custom themes. */
+/** Register TextEx's own languages with Monarch tokenizers and define custom themes. */
 export function configureMonacoLanguages(monaco: MonacoInstance): void {
   // Register LaTeX language with Monarch tokenizer for syntax highlighting
   monaco.languages.register({ id: 'latex' })
@@ -96,6 +96,7 @@ export function configureMonacoLanguages(monaco: MonacoInstance): void {
       root: [
         [/%.*$/, 'comment'],
         [/@[a-zA-Z]+/, 'keyword'],
+        [/[a-zA-Z][\w-]*(?=\s*=)/, 'tag'],
         [/[{}]/, 'delimiter.curly'],
         [/=/, 'delimiter'],
         [/"[^"]*"/, 'string'],
@@ -104,6 +105,46 @@ export function configureMonacoLanguages(monaco: MonacoInstance): void {
         [/\d+/, 'number']
       ]
     }
+  })
+
+  monaco.languages.setLanguageConfiguration('bibtex', {
+    comments: { lineComment: '%' },
+    brackets: [['{', '}']],
+    autoClosingPairs: [
+      { open: '{', close: '}' },
+      { open: '"', close: '"' }
+    ]
+  })
+
+  // Monaco ships JSON coloring only with its language worker, which TextEx
+  // leaves out.
+  monaco.languages.register({ id: 'json' })
+  monaco.languages.setMonarchTokensProvider('json', {
+    defaultToken: '',
+    tokenPostfix: '.json',
+
+    tokenizer: {
+      root: [
+        [/"(?:[^"\\]|\\.)*"(?=\s*:)/, 'tag'],
+        [/"(?:[^"\\]|\\.)*"/, 'string'],
+        [/-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/, 'number'],
+        [/\b(?:true|false|null)\b/, 'keyword'],
+        [/[{}]/, 'delimiter.curly'],
+        [/[[\]]/, 'delimiter.square'],
+        [/[,:]/, 'delimiter']
+      ]
+    }
+  })
+  monaco.languages.setLanguageConfiguration('json', {
+    brackets: [
+      ['{', '}'],
+      ['[', ']']
+    ],
+    autoClosingPairs: [
+      { open: '{', close: '}' },
+      { open: '[', close: ']' },
+      { open: '"', close: '"' }
+    ]
   })
 
   // Set LaTeX language configuration (comment toggling, brackets, etc.)

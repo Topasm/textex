@@ -4,6 +4,7 @@ import { useUiStore } from '../../store/useUiStore'
 import type { DocumentSymbolNode, SectionNode } from '../../../shared/types'
 import { documentRegistry } from '../../models/documentRegistry'
 import type { DocumentSnapshot } from '../../models/documentModel'
+import { isLatexDocument } from '../../../shared/documentLanguage'
 
 /** Convert the native LaTeX outline into the shape consumed by OutlinePanel. */
 export function sectionNodesToSymbols(nodes: SectionNode[]): DocumentSymbolNode[] {
@@ -30,6 +31,13 @@ export function sectionNodesToSymbols(nodes: SectionNode[]): DocumentSymbolNode[
 
 let outlineGeneration = 0
 let pendingFetchKey: string | null = null
+
+/** Only LaTeX has sections; code and data would cross to the parser for nothing. */
+function clearOutline(): void {
+  outlineGeneration += 1
+  pendingFetchKey = null
+  if (useUiStore.getState().documentSymbols.length > 0) useUiStore.getState().setDocumentSymbols([])
+}
 
 function fetchOutline(currentFile: string, snapshot: DocumentSnapshot): void {
   const requestKey = `${snapshot.documentId}:${snapshot.revision}`
@@ -61,6 +69,7 @@ export function useDocumentSymbols(): { refreshOutline: () => void } {
   const refreshOutline = useCallback(() => {
     const currentFile = useEditorStore.getState().filePath
     if (!currentFile) return
+    if (!isLatexDocument(currentFile)) return clearOutline()
     const snapshot = documentRegistry.snapshot(currentFile)
     if (snapshot) fetchOutline(currentFile, snapshot)
   }, [])
@@ -68,6 +77,7 @@ export function useDocumentSymbols(): { refreshOutline: () => void } {
   useEffect(() => {
     if (!filePath || filePath === previousFilePath.current) return
     previousFilePath.current = filePath
+    if (!isLatexDocument(filePath)) return clearOutline()
     const snapshot = documentRegistry.snapshot(filePath)
     if (snapshot?.text) fetchOutline(filePath, snapshot)
   }, [filePath])
