@@ -18,6 +18,7 @@ pub mod spellcheck;
 pub mod submission_check;
 pub mod synctex;
 pub mod templates;
+pub mod terminal;
 pub mod updater;
 pub mod watcher;
 pub mod zotero;

@@ -12,8 +12,8 @@ export function sshTerminalCommand(host: string, projectRoot: string): string {
   return `ssh -t ${shellQuote(host)} ${shellQuote(`cd ${shellQuote(projectRoot)} && exec "$SHELL" -l`)}`
 }
 
-/** Opens a terminal in the project, or for SSH copies the command that gets there. */
-export async function openProjectTerminal(): Promise<void> {
+/** Opens the system terminal in the project, or for SSH copies the command that gets there. */
+export async function openExternalTerminal(): Promise<void> {
   const { projectRoot, projectRemoteHost } = useProjectStore.getState()
   if (!projectRoot) return
   const notify = useNotificationStore.getState().pushNotification

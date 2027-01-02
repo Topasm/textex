@@ -797,7 +797,7 @@
       "selectionAi": "Select TeX text to ask Chat or find sources without copying the passage out of the editor.",
       "aiSettings": "Configure independent API and Claude Code or Codex CLI connections. Chat may override the default per conversation.",
       "templates": "Start from a built-in template, import one, or create a reusable project template.",
-      "projectTerminal": "Open the trusted project root in your system terminal without accepting a renderer-supplied path.",
+      "projectTerminal": "Run commands in the project folder, on the server for an SSH project.",
       "exportDocument": "Export through Pandoc when installed, or create a source-only Overleaf ZIP from the project tools."
     },
     "gestures": {
@@ -1562,5 +1562,13 @@
     "discard": "Don't Save",
     "cancel": "Cancel",
     "saving": "Saving…"
+  },
+  "terminal": {
+    "title": "Terminal",
+    "openExternal": "Open in the system terminal",
+    "restart": "Start a new shell",
+    "hide": "Hide terminal (programs keep running)",
+    "ended": "Ended",
+    "resize": "Resize terminal"
   }
 }

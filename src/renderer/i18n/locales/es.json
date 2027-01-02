@@ -797,7 +797,7 @@
       "selectionAi": "Selecciona texto TeX para preguntar al Chat o buscar fuentes sin copiarlo fuera del editor.",
       "aiSettings": "Configura por separado API, Claude Code y Codex CLI; cada conversación puede cambiar el valor predeterminado.",
       "templates": "Empieza con una plantilla integrada, importa otra o crea una plantilla reutilizable.",
-      "projectTerminal": "Abre la raíz validada del proyecto en el terminal del sistema.",
+      "projectTerminal": "Ejecuta comandos en la carpeta del proyecto, en el servidor si es un proyecto SSH.",
       "exportDocument": "Exporta con Pandoc cuando esté instalado o crea un ZIP de Overleaf solo con fuentes."
     },
     "gestures": {
@@ -1562,5 +1562,13 @@
     "discard": "No guardar",
     "cancel": "Cancelar",
     "saving": "Guardando…"
+  },
+  "terminal": {
+    "title": "Terminal",
+    "openExternal": "Abrir en la terminal del sistema",
+    "restart": "Iniciar una shell nueva",
+    "hide": "Ocultar terminal (los programas siguen en marcha)",
+    "ended": "Finalizada",
+    "resize": "Cambiar el tamaño de la terminal"
   }
 }

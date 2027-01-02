@@ -305,6 +305,20 @@ export interface DesktopApi {
   openExternal(url: string): Promise<{ success: boolean }>
   openProjectTerminal(): Promise<{ success: boolean }>
 
+  // Terminal panel
+  /** Starts a shell in the open project, on the SSH host for an SSH project. */
+  terminalOpen(
+    cols: number,
+    rows: number,
+    onOutput: (bytes: Uint8Array) => void,
+    onExit: (code: number) => void
+  ): Promise<number>
+  terminalWrite(id: number, data: string): Promise<void>
+  terminalResize(id: number, cols: number, rows: number): Promise<void>
+  /** Reports output as drawn. Without it the shell stops after about 1 MB. */
+  terminalAcknowledge(id: number, bytes: number): Promise<void>
+  terminalClose(id: number): Promise<void>
+
   // Performance diagnostics
   getPerformanceMemory(): Promise<PerformanceMemorySample>
 

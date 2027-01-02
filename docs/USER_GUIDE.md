@@ -19,7 +19,7 @@ TextEx is a free, local-first Tauri desktop LaTeX editor. It runs on your machin
 | **Citations** | BibTeX auto-complete + Zotero integration |
 | **Paper Preflight** | Citation provenance, duplicate warnings, and a deterministic submission check |
 | **Research & AI** | Crossref/arXiv search plus native HTTP, Claude Code, and Codex CLI assistants |
-| **Language & Project Tools** | Native LaTeX outline, completion, diagnostics, and one-click project launch in the system terminal |
+| **Language & Project Tools** | Native LaTeX outline, completion, diagnostics, and a terminal in the project folder |
 | **Git Integration** | Built-in staging, commits, branch status, and confirmed Fetch/Pull/Push |
 | **Export** | Create a clean Overleaf source ZIP or convert to DOCX, ODT, HTML, and EPUB via Pandoc |
 | **7 Languages** | EN, KO, ES, FR, DE, PT, ZH |
@@ -100,8 +100,18 @@ edits and compiles them in place and brings back only what you open, so there is
 - PDFs are compiled on the server. With Tectonic the server needs internet access the first time; with
   pdfLaTeX it needs TeX Live and `latexmk`.
 - Servers must run 64-bit Linux (x86_64 or ARM). Research Chat, Zotero project changes, document and
-  Overleaf export, and Save As are not available over SSH yet. The terminal button in the file list
-  copies an SSH command that opens the project folder.
+  Overleaf export, and Save As are not available over SSH yet.
+
+### Terminal
+
+The terminal button in the file list opens a shell in the project folder below the editor. For an SSH
+project the shell runs on the server, and it can ask for a password.
+
+- Hiding the terminal keeps its programs running. Closing the project or quitting TextEx ends them, so
+  start long experiments in `tmux` or with `nohup`.
+- On Windows and Linux, copy with Ctrl+Shift+C and paste with Ctrl+Shift+V.
+- The buttons at its top right open the system terminal (for SSH they copy the login command), start a
+  new shell, and hide the panel.
 
 ## Multi-File Projects
 

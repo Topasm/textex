@@ -30,6 +30,9 @@ implementation in `src/renderer/platform/tauriApi.ts`.
 
 Never use command string literals in components or feature hooks. Never expose
 an unrestricted filesystem, shell, process, or opener plugin to the renderer.
+The `terminal_*` commands run a shell, but the renderer cannot choose its program,
+folder, or host. They always run on this computer, where an SSH project's shell
+is an `ssh` process, so they belong in neither list below.
 
 A command that touches the project must also be listed in `FORWARDED` or
 `UNAVAILABLE` in `src-tauri/src/commands/remote.rs`, and a forwarded one needs a
