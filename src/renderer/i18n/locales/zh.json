@@ -689,6 +689,7 @@
       "compile_submissionCheck": "运行投稿检查",
       "ai_draft": "创建 AI 草稿",
       "edit_find": "在文档中查找",
+      "project_search": "在项目中查找",
       "view_toggleSidebar": "切换侧边栏",
       "view_toggleResearchPanel": "切换研究面板",
       "view_toggleLog": "切换问题面板",
@@ -1543,6 +1544,23 @@
     "unsavedDocuments": "{{count}} 个打开的文档有未保存的更改。",
     "unsavedProfile": "研究资料有未保存的更改。",
     "discardAndContinue": "放弃更改并继续？",
-    "closeDocument": "{{name}} 有未保存的更改。放弃更改并关闭？"
+    "closeDocument": "保存对 {{name}} 的更改？"
+  },
+  "contentSearch": {
+    "placeholder": "搜索项目文件内容…",
+    "matchCase": "区分大小写",
+    "prompt": "输入至少两个字符，即可搜索项目中的所有文本文件。",
+    "searching": "正在搜索…",
+    "failed": "搜索失败：{{reason}}",
+    "summary": "在 {{files}} 个文件中找到 {{count}} 行",
+    "truncated": "仅显示部分结果。请输入更多内容以缩小范围。",
+    "skippedLarge": "{{count}} 个超过 20 MB 的文件未被搜索。"
+  },
+  "closeDocument": {
+    "body": "如果不保存，更改将会丢失。",
+    "save": "保存并关闭",
+    "discard": "不保存",
+    "cancel": "取消",
+    "saving": "正在保存…"
   }
 }

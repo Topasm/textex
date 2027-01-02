@@ -3,9 +3,11 @@ import { searchProjectFiles } from '../services/projectIndex'
 import { openProjectFile } from '../services/quickOpen'
 import type { ShortcutBinding } from '../../shared/appCommandManifest'
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { trapTab } from './ui/focusTrap'
+import { ContentSearch } from './ContentSearch'
+import { PaletteHeader, type PaletteMode } from './PaletteHeader'
+import { usePaletteDialog } from './ui/usePaletteDialog'
 import { ICON_SIZE } from './ui/IconSystem'
-import { CornerDownLeft, Search, X } from 'lucide-react'
+import { CornerDownLeft, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { AppCommandId } from '../../shared/types'
 import {
@@ -18,7 +20,6 @@ import './CommandPalette.css'
 
 export { formatCommandShortcut } from '../services/commandSearch'
 
-type PaletteMode = 'commands' | 'files'
 interface PaletteEntry {
   command: { id: string; group: string; shortcut?: ShortcutBinding }
   label: string
@@ -46,7 +47,14 @@ const DEFAULT_CONTEXT: CommandPaletteContext = Object.freeze({
   project: true
 })
 
-export function CommandPalette({
+export function CommandPalette(props: CommandPaletteProps) {
+  if (props.mode !== 'content') return <ListPalette {...props} />
+  return props.isOpen ? (
+    <ContentSearch onModeChange={props.onModeChange} onClose={props.onClose} />
+  ) : null
+}
+
+function ListPalette({
   isOpen,
   mode = 'commands',
   onModeChange,
@@ -61,15 +69,10 @@ export function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const onCloseRef = useRef(onClose)
   const titleId = useId()
   const hintId = useId()
   const statusId = useId()
   const listboxId = useId()
-
-  useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
 
   const commands = useMemo(() => createCommandSearchEntries(t, context), [context, t])
 
@@ -96,33 +99,13 @@ export function CommandPalette({
     setActiveIndex(0)
   }, [query, mode, projectRoot])
 
+  usePaletteDialog(isOpen, dialogRef, inputRef, onClose)
+
   useEffect(() => {
     if (!isOpen) return
-
-    const previouslyFocused =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null
     setQuery('')
     setActiveIndex(0)
     inputRef.current?.focus()
-
-    const handleDocumentKeyDown = (event: KeyboardEvent): void => {
-      if (event.defaultPrevented) return
-
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        event.stopPropagation()
-        onCloseRef.current()
-        return
-      }
-
-      trapTab(event, dialogRef.current)
-    }
-
-    document.addEventListener('keydown', handleDocumentKeyDown)
-    return () => {
-      document.removeEventListener('keydown', handleDocumentKeyDown)
-      if (previouslyFocused?.isConnected) previouslyFocused.focus()
-    }
   }, [isOpen, mode, projectRoot])
 
   useEffect(() => {
@@ -191,27 +174,12 @@ export function CommandPalette({
         aria-describedby={hintId}
         tabIndex={-1}
       >
-        <div className="command-palette-header">
-          <h2 id={titleId}>{t(mode === 'files' ? 'localSearch.files' : 'commandPalette.title')}</h2>
-          {onModeChange && (
-            <button
-              type="button"
-              className="command-palette-mode"
-              onClick={() => onModeChange(mode === 'files' ? 'commands' : 'files')}
-              disabled={mode === 'commands' && !projectRoot}
-            >
-              {t(mode === 'files' ? 'commandPalette.title' : 'localSearch.files')}
-            </button>
-          )}
-          <button
-            type="button"
-            className="command-palette-close"
-            onClick={onClose}
-            aria-label={t('commandPalette.close')}
-          >
-            <X size={ICON_SIZE.control} aria-hidden="true" />
-          </button>
-        </div>
+        <PaletteHeader
+          titleId={titleId}
+          mode={mode}
+          onModeChange={onModeChange}
+          onClose={onClose}
+        />
         <div className="command-palette-search">
           <Search size={ICON_SIZE.control} aria-hidden="true" />
           <input

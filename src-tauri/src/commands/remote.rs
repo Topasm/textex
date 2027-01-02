@@ -66,6 +66,7 @@ const FORWARDED: &[&str] = &[
     "save_recovery_snapshot",
     "scan_citations",
     "scan_labels",
+    "search_project",
     "synctex_build_line_map",
     "synctex_forward",
     "synctex_inverse",

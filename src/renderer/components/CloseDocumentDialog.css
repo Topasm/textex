@@ -1,0 +1,48 @@
+.close-document-dialog {
+  width: min(440px, calc(100vw - 40px));
+  padding: var(--space-20);
+}
+
+.close-document-dialog h2 {
+  margin: 0 0 var(--space-8);
+  color: var(--text-primary);
+  font-size: var(--font-xl);
+  overflow-wrap: anywhere;
+}
+
+.close-document-dialog p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-md);
+  line-height: 1.5;
+}
+
+.close-document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  margin-top: var(--space-20);
+}
+
+.close-document-actions button {
+  padding: var(--space-8) var(--space-12);
+  font-size: var(--font-md);
+  border-radius: var(--ui-radius-control);
+}
+
+/* Giving up the changes stays apart from the two safe answers. */
+.close-document-actions button:first-child {
+  margin-right: auto;
+}
+
+.close-document-actions button:not(.primary-button) {
+  color: var(--text-primary);
+  background: transparent;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.close-document-actions button:not(.primary-button):hover:not(:disabled) {
+  background: var(--bg-hover);
+}

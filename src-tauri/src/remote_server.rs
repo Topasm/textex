@@ -24,6 +24,7 @@ use crate::{
         history::{self, HistoryState},
         project_data::{self, ProjectDataState},
         project_index::ProjectIndexState,
+        project_search::{self, ProjectSearchState},
         project_session,
         recovery::{self, RecoveryState},
         references::{self, ReferenceIndexState},
@@ -53,6 +54,7 @@ struct Server {
     index: ProjectIndexState,
     project_data: ProjectDataState,
     references: ReferenceIndexState,
+    search: ProjectSearchState,
     synctex: SyncTexState,
     watcher: DirectoryWatcherState,
 }
@@ -212,6 +214,7 @@ impl Server {
             index: ProjectIndexState::default(),
             project_data: ProjectDataState::default(),
             references: ReferenceIndexState::default(),
+            search: ProjectSearchState::default(),
             synctex: SyncTexState::default(),
             watcher: DirectoryWatcherState::default(),
         })
@@ -363,6 +366,20 @@ impl Server {
                     self.index
                         .snapshot_with_cache(state, cache.as_deref())
                         .await?,
+                )
+            }
+            "search_project" => {
+                let request = args.take("request")?;
+                let cache = self.app.path().app_cache_dir().ok();
+                json_output(
+                    project_search::search(
+                        state,
+                        &self.index,
+                        &self.search,
+                        cache.as_deref(),
+                        request,
+                    )
+                    .await?,
                 )
             }
             "parse_bib_file" => {

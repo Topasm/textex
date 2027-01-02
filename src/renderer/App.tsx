@@ -1,3 +1,4 @@
+import type { PaletteMode } from './components/PaletteHeader'
 import { WorkspaceSourcePane } from './components/WorkspaceSourcePane'
 import {
   useCallback,
@@ -103,6 +104,7 @@ import {
 } from './constants'
 
 // Lazy-load heavy modals and panels that are rarely shown
+const CloseDocumentDialog = lazy(() => import('./components/CloseDocumentDialog'))
 const SettingsModal = lazy(() =>
   import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
 )
@@ -170,7 +172,7 @@ function App() {
   const [helpReturnsToSettings, setHelpReturnsToSettings] = useState(false)
   const [helpSection, setHelpSection] = useState<LearnSectionId>('quick-start')
   const [pendingHelpCommand, setPendingHelpCommand] = useState<AppCommandId | null>(null)
-  const [paletteMode, setPaletteMode] = useState<'commands' | 'files'>('commands')
+  const [paletteMode, setPaletteMode] = useState<PaletteMode>('commands')
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
   // Auto-hide shows the sidebar as an absolutely-positioned overlay on
   // hover, so it never pushes the editor. Pinning switches it to a normal
@@ -218,6 +220,7 @@ function App() {
   const autoHideResearchPanel = useSettingsStore((s) => s.settings.autoHideResearchPanel)
   const showStatusBar = useSettingsStore((s) => s.settings.showStatusBar)
   const isTemplateGalleryOpen = useUiStore((s) => s.isTemplateGalleryOpen)
+  const isClosingDocument = useUiStore((s) => s.closingFilePath !== null)
   const isRemoteProjectOpen = useUiStore((s) => s.isRemoteProjectOpen)
   useFeatureModal('remoteProject', isRemoteProjectOpen)
   const updateStatus = useUiStore((s) => s.updateStatus)
@@ -548,7 +551,7 @@ function App() {
   )
 
   const openCommandPalette = useCallback(
-    (mode: 'commands' | 'files' = 'commands'): void => {
+    (mode: PaletteMode = 'commands'): void => {
       if (!canOpenExclusiveAppOverlay('commandPalette', overlaySnapshot)) return
       setPaletteMode(mode)
       setIsCommandPaletteOpen(true)
@@ -569,6 +572,7 @@ function App() {
         openSettings: handleOpenSettings,
         openTemplateGallery: handleOpenTemplateGallery,
         runAiDraft: () => handleAiDraft(),
+        searchProject: () => openCommandPalette('content'),
         save: handleSave,
         saveAs: handleSaveAs,
         toggleLog: toggleLogPanel,
@@ -591,7 +595,8 @@ function App() {
       handleQuitApplication,
       handleRequestWindowClose,
       handleSave,
-      handleSaveAs
+      handleSaveAs,
+      openCommandPalette
     ]
   )
 
@@ -1070,6 +1075,11 @@ function App() {
         <CrashRecoveryDialog enabled={sessionRestored} />
       </Suspense>
       {showStatusBar && <StatusBar />}
+      {isClosingDocument && (
+        <Suspense fallback={null}>
+          <CloseDocumentDialog />
+        </Suspense>
+      )}
       {isRemoteProjectOpen && (
         <Suspense fallback={null}>
           <RemoteProjectDialog />

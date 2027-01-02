@@ -17,6 +17,8 @@ import type {
   AppUpdateDownloadProgress,
   AppUpdateMetadata,
   ProjectIndexSnapshot,
+  ProjectSearchRequest,
+  ProjectSearchResult,
   RemoteDirectoryListing,
   RemoteStatus,
   SyncTeXForwardResult,
@@ -424,6 +426,9 @@ const removeDirectoryChangedListener: DesktopApi['removeDirectoryChangedListener
 const getProjectIndex = (): Promise<ProjectIndexSnapshot> =>
   invoke<ProjectIndexSnapshot>(TAURI_COMMANDS.getProjectIndex)
 
+const searchProject = (request: ProjectSearchRequest): Promise<ProjectSearchResult> =>
+  invoke<ProjectSearchResult>(TAURI_COMMANDS.searchProject, { request })
+
 const loadCitationGroups: DesktopApi['loadCitationGroups'] = (projectRoot) =>
   invoke(TAURI_COMMANDS.loadCitationGroups, { projectRoot })
 
@@ -764,6 +769,7 @@ const tauriDesktopApi = {
   onDirectoryChanged,
   removeDirectoryChangedListener,
   getProjectIndex,
+  searchProject,
   loadCitationGroups,
   saveCitationGroups,
   parseBibFile,

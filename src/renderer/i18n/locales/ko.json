@@ -689,6 +689,7 @@
       "compile_submissionCheck": "제출 전 검사 실행",
       "ai_draft": "AI 초안 만들기",
       "edit_find": "문서에서 찾기",
+      "project_search": "프로젝트에서 찾기",
       "view_toggleSidebar": "사이드바 전환",
       "view_toggleResearchPanel": "연구 패널 전환",
       "view_toggleLog": "문제 패널 전환",
@@ -1543,6 +1544,23 @@
     "unsavedDocuments": "저장하지 않은 문서가 {{count}}개 있습니다.",
     "unsavedProfile": "연구 프로필에 저장하지 않은 내용이 있습니다.",
     "discardAndContinue": "저장하지 않은 내용을 버리고 계속할까요?",
-    "closeDocument": "{{name}}에 저장하지 않은 내용이 있습니다. 버리고 닫을까요?"
+    "closeDocument": "{{name}}의 변경 내용을 저장할까요?"
+  },
+  "contentSearch": {
+    "placeholder": "프로젝트 파일 내용 검색…",
+    "matchCase": "대소문자 구분",
+    "prompt": "두 글자 이상 입력하면 프로젝트의 모든 텍스트 파일에서 찾습니다.",
+    "searching": "찾는 중…",
+    "failed": "검색하지 못했습니다: {{reason}}",
+    "summary": "파일 {{files}}개에서 {{count}}줄 찾음",
+    "truncated": "결과가 일부만 표시됩니다. 더 자세히 입력해 범위를 좁혀 보세요.",
+    "skippedLarge": "20MB가 넘는 파일 {{count}}개는 검색하지 않았습니다."
+  },
+  "closeDocument": {
+    "body": "저장하지 않으면 변경 내용이 사라집니다.",
+    "save": "저장 후 닫기",
+    "discard": "저장 안 함",
+    "cancel": "취소",
+    "saving": "저장 중…"
   }
 }

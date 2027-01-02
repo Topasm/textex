@@ -130,6 +130,7 @@ chmod +x TextEx_*.AppImage
 | `Ctrl/Cmd + L` | Toggle log panel |
 | `Ctrl/Cmd + F` | Find in current document |
 | `Ctrl/Cmd + Shift + C` | Search citations |
+| `Ctrl/Cmd + Shift + H` | Find in project |
 | `Ctrl/Cmd + Shift + F` | Search PDF text |
 | `Shift + Alt + F` | Format document |
 | `Ctrl/Cmd + 0` / `9` | Fit PDF to width / height |

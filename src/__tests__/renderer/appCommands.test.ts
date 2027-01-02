@@ -26,6 +26,7 @@ const context = {
   openSettings: vi.fn(),
   openTemplateGallery: vi.fn(),
   runAiDraft: vi.fn(),
+  searchProject: vi.fn(),
   save: vi.fn().mockResolvedValue(undefined),
   saveAs: vi.fn().mockResolvedValue(undefined),
   toggleLog: vi.fn(),

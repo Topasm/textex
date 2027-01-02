@@ -21,6 +21,7 @@ const EXPECTED_APP_COMMAND_IDS = [
   'compile.submissionCheck',
   'ai.draft',
   'edit.find',
+  'project.search',
   'view.toggleSidebar',
   'view.toggleResearchPanel',
   'view.togglePdfOnly',

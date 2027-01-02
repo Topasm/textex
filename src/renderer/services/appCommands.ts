@@ -22,6 +22,7 @@ export interface AppCommandContext {
   openSettings: () => void
   openTemplateGallery: () => void
   runAiDraft: () => void
+  searchProject: () => void
   save: () => Promise<void>
   saveAs: () => Promise<void>
   toggleLog: () => void
@@ -142,6 +143,9 @@ export async function executeAppCommand(
       return
     case 'edit.find':
       requestLocalSearch('document')
+      return
+    case 'project.search':
+      context.searchProject()
       return
     case 'view.toggleSidebar':
       toggleProjectSidebar()

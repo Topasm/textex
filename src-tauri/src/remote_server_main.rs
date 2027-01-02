@@ -19,6 +19,7 @@ mod services {
     pub mod history;
     pub mod project_data;
     pub mod project_index;
+    pub mod project_search;
     pub mod project_session;
     pub mod recovery;
     pub mod references;

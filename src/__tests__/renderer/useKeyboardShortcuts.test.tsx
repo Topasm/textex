@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { APP_COMMAND_MANIFEST, RENDERER_SHORTCUT_MANIFEST } from '../../shared/appCommandManifest'
 import { useKeyboardShortcuts } from '../../renderer/hooks/useKeyboardShortcuts'
 import { commandRegistry } from '../../renderer/services/commandRegistry'
+import { useUiStore } from '../../renderer/store/useUiStore'
 import { useEditorStore } from '../../renderer/store/useEditorStore'
 
 afterEach(() => {
@@ -47,17 +48,16 @@ describe('useKeyboardShortcuts', () => {
     expect(openCommandPalette).toHaveBeenLastCalledWith('files')
   })
 
-  it('does not close a dirty tab with Ctrl/Cmd+W when discard is cancelled', () => {
+  it('does not close a dirty tab with Ctrl/Cmd+W before the author answers', () => {
     const filePath = '/project/draft.tex'
     useEditorStore.getState().resetEditor()
     useEditorStore.getState().openFileInTab(filePath, 'saved')
     useEditorStore.getState().updateActiveDocument('unsaved', 'editor')
-    vi.spyOn(window, 'confirm').mockReturnValue(false)
     renderHook(() => useKeyboardShortcuts({ runCommand: vi.fn(), openCommandPalette: vi.fn() }))
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'w', metaKey: true }))
 
-    expect(window.confirm).toHaveBeenCalledOnce()
+    expect(useUiStore.getState().closingFilePath).toBe(filePath)
     expect(useEditorStore.getState().openFiles[filePath]?.isDirty).toBe(true)
   })
 })

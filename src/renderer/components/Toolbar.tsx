@@ -1,3 +1,4 @@
+import type { PaletteMode } from './PaletteHeader'
 import React, { useCallback, useRef } from 'react'
 import {
   House,
@@ -41,7 +42,7 @@ interface ToolbarProps {
   onCompile: () => void
   onOpenFolder: () => void
   onReturnHome: () => void
-  onOpenCommandPalette: (mode?: 'commands' | 'files') => void
+  onOpenCommandPalette: (mode?: PaletteMode) => void
   onOpenSettings: () => void
   /** True while an app page (Settings, Help) covers the workspace: its controls go inert. */
   workspaceInert?: boolean

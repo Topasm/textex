@@ -66,6 +66,7 @@
     "allow-clear-recovery-snapshot",
     "allow-load-package-data",
     "allow-get-project-index",
+    "allow-search-project",
     "allow-load-citation-groups",
     "allow-save-citation-groups",
     "allow-parse-bib-file",
