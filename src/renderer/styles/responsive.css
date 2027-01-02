@@ -165,7 +165,7 @@
     background: color-mix(in srgb, var(--overlay-bg) 72%, transparent);
     border: 0;
     opacity: 1;
-    transition: opacity 160ms ease;
+    transition: opacity var(--motion-base) var(--motion-ease);
   }
 
   .sidebar-drawer-backdrop-entering,

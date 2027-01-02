@@ -5,7 +5,7 @@
   max-width: 560px;
   border-radius: var(--ui-radius-panel);
   overflow: hidden;
-  animation: math-preview-fade-in 0.18s ease-out;
+  animation: math-preview-fade-in var(--motion-base) var(--motion-ease);
   box-shadow: var(--ui-shadow-popover, 0 4px 14px rgba(0, 0, 0, 0.18));
   border: 1px solid var(--ui-border-strong, var(--border-color, rgba(255, 255, 255, 0.08)));
   background: var(--ui-surface-raised, var(--bg-elevated, #1e1e2e));
@@ -58,7 +58,11 @@
   border-radius: var(--ui-radius-control);
   font-size: var(--font-sm);
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    opacity var(--motion-fast);
   display: flex;
   align-items: center;
   gap: var(--space-4);

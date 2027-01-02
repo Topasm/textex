@@ -82,8 +82,8 @@
   height: 34px;
   padding: 0;
   transition:
-    color 120ms,
-    background-color 120ms;
+    color var(--motion-fast),
+    background-color var(--motion-fast);
 }
 
 .help-search {
@@ -101,9 +101,9 @@
   border: 1px solid var(--ui-border-strong);
   border-radius: var(--ui-radius-panel);
   transition:
-    border-color 140ms,
-    box-shadow 140ms,
-    background-color 140ms;
+    border-color var(--motion-base),
+    box-shadow var(--motion-base),
+    background-color var(--motion-base);
 }
 
 .help-search:focus-within {
@@ -192,9 +192,9 @@
   cursor: pointer;
   font: inherit;
   transition:
-    color 120ms,
-    background-color 120ms,
-    border-color 120ms;
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .help-navigation button::before {
@@ -209,8 +209,8 @@
   opacity: 0;
   transform: scaleY(0.55);
   transition:
-    opacity 120ms,
-    transform 120ms;
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
 }
 
 .help-navigation button:hover {
@@ -382,9 +382,9 @@
   border-radius: var(--ui-radius-large);
   box-shadow: 0 1px 0 color-mix(in srgb, white 4%, transparent);
   transition:
-    border-color 150ms,
-    box-shadow 150ms,
-    transform 150ms;
+    border-color var(--motion-base),
+    box-shadow var(--motion-base),
+    transform var(--motion-base);
 }
 
 .help-card:hover {
@@ -495,10 +495,10 @@
   font-size: var(--font-sm);
   font-weight: 500;
   transition:
-    color 120ms,
-    background-color 120ms,
-    border-color 120ms,
-    transform 120ms;
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    transform var(--motion-fast);
 }
 
 .help-card-actions .help-action-button {
@@ -629,7 +629,7 @@
   stroke: var(--accent);
   stroke-dasharray: 100;
   stroke-linecap: round;
-  transition: stroke-dashoffset 240ms ease-out;
+  transition: stroke-dashoffset var(--motion-slow) var(--motion-ease);
 }
 
 .help-tour-ring > span {
@@ -675,8 +675,8 @@
   border: 1px solid var(--border);
   border-radius: var(--ui-radius-panel);
   transition:
-    background-color 120ms,
-    border-color 120ms;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .help-tour-item:hover {
@@ -721,10 +721,10 @@
   font-size: var(--font-xs);
   font-weight: 600;
   transition:
-    color 140ms,
-    background-color 140ms,
-    border-color 140ms,
-    transform 140ms;
+    color var(--motion-base),
+    background-color var(--motion-base),
+    border-color var(--motion-base),
+    transform var(--motion-base);
 }
 
 .help-tour-item label:hover .help-tour-check {
@@ -775,8 +775,8 @@
   border-radius: var(--ui-radius-panel);
   font-size: var(--font-sm);
   transition:
-    background-color 120ms,
-    border-color 120ms;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .help-shortcut-row:hover {

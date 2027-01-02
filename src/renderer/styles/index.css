@@ -326,7 +326,7 @@ body,
 }
 
 .app-container > .toolbar {
-  transition: margin-right 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: margin-right var(--motion-base) var(--motion-ease);
 }
 
 /* Settings and Help are modes: the workspace controls behind them stay visible
@@ -340,7 +340,7 @@ body,
 .app-container.has-app-page > .toolbar .toolbar-center,
 .app-container.has-app-page > .toolbar .toolbar-workspace-status > * {
   opacity: 0.38;
-  transition: opacity 150ms;
+  transition: opacity var(--motion-base);
 }
 
 .main-content {
@@ -394,7 +394,7 @@ body,
 .editor-surface[data-prose-mode='true'] > .prose-pane,
 .preview-pane[data-workspace-view='pdf'] > .preview-container,
 .preview-pane[data-workspace-view='prose'] > .prose-preview {
-  animation: workspace-paired-view-enter 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: workspace-paired-view-enter var(--motion-base) var(--motion-ease);
 }
 
 @keyframes workspace-paired-view-enter {
@@ -446,7 +446,7 @@ body,
   flex-shrink: 0;
   background-color: var(--border);
   cursor: col-resize;
-  transition: background-color 0.15s;
+  transition: background-color var(--motion-base);
 }
 
 .split-divider:hover,
@@ -659,10 +659,10 @@ body,
   border-radius: var(--ui-radius-panel);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s,
-    transform 0.15s;
+    background-color var(--motion-base),
+    border-color var(--motion-base),
+    color var(--motion-base),
+    transform var(--motion-base);
 }
 
 .toolbar-btn:hover,
@@ -992,7 +992,7 @@ body,
   font-size: var(--font-sm);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: color 0.15s;
+  transition: color var(--motion-base);
 }
 
 .log-panel-header button:hover {
@@ -1193,7 +1193,7 @@ body,
   border: none;
   border-radius: var(--ui-radius-control);
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color var(--motion-base);
 }
 
 .error-boundary-reload:hover {
@@ -1227,7 +1227,7 @@ body,
   font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: background-color var(--motion-fast);
 }
 
 .log-entry:hover {
@@ -1296,8 +1296,8 @@ body,
   padding: var(--space-2) var(--space-6);
   opacity: 0.5;
   transition:
-    opacity 0.15s,
-    border-color 0.15s;
+    opacity var(--motion-base),
+    border-color var(--motion-base);
 }
 
 .log-filter-btn.active {
@@ -1523,11 +1523,11 @@ body,
 }
 
 .panel-slide-enter-left {
-  animation: panel-slide-from-left 120ms ease-out;
+  animation: panel-slide-from-left var(--motion-fast) var(--motion-ease);
 }
 
 .panel-slide-enter-right {
-  animation: panel-slide-from-right 120ms ease-out;
+  animation: panel-slide-from-right var(--motion-fast) var(--motion-ease);
 }
 
 @keyframes panel-slide-from-left {
@@ -1568,14 +1568,14 @@ body,
   overflow: hidden;
   opacity: 1;
   transition:
-    max-width 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 140ms ease;
+    max-width var(--motion-base) var(--motion-ease),
+    opacity var(--motion-base) var(--motion-ease);
 }
 
 .sidebar-wrapper:not(.sidebar-auto-hide) .sidebar {
   transition:
-    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 140ms ease;
+    transform var(--motion-base) var(--motion-ease),
+    opacity var(--motion-base) var(--motion-ease);
 }
 
 .sidebar-wrapper.sidebar-shell-entering,
@@ -1626,8 +1626,8 @@ body,
   pointer-events: none;
   transform: translateY(-50%);
   transition:
-    opacity 140ms ease,
-    background-color 140ms ease;
+    opacity var(--motion-base) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease);
 }
 
 .sidebar-wrapper.sidebar-auto-hide:hover::after {
@@ -1641,8 +1641,8 @@ body,
   bottom: 0;
   opacity: 0;
   transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
+    transform var(--motion-slow) var(--motion-ease),
+    opacity var(--motion-slow) var(--motion-ease);
   pointer-events: none;
   background-color: var(--sidebar-bg);
 }
@@ -1665,7 +1665,7 @@ body,
   bottom: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--motion-slow) var(--motion-ease);
 }
 
 .sidebar-wrapper.sidebar-auto-hide:hover .sidebar,
@@ -1735,7 +1735,7 @@ body,
   white-space: nowrap;
   min-width: 0;
   flex-shrink: 0;
-  transition: background-color 0.1s;
+  transition: background-color var(--motion-fast);
 }
 
 .tab-select {
@@ -1790,7 +1790,7 @@ body,
   border-radius: var(--ui-radius-subtle);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.1s;
+  transition: opacity var(--motion-fast);
   flex-shrink: 0;
 }
 
@@ -1967,7 +1967,7 @@ body,
   padding: 3px var(--space-12) 3px var(--space-20);
   font-size: var(--font-base);
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: background-color var(--motion-fast);
 }
 
 .git-file:hover {
@@ -2088,7 +2088,7 @@ body,
   font-size: var(--font-base);
   /* The card is a drag source, not a button: clicking it must not cite. */
   cursor: grab;
-  transition: background-color 0.1s;
+  transition: background-color var(--motion-fast);
 }
 
 .bib-entry:hover {
@@ -2143,8 +2143,8 @@ body,
   border-radius: var(--ui-radius-control);
   cursor: pointer;
   transition:
-    background-color 0.12s,
-    color 0.12s;
+    background-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .outline-highlight-toggle:hover {
@@ -2166,7 +2166,7 @@ body,
   font-size: var(--font-base);
   cursor: pointer;
   min-width: 0;
-  transition: background-color 0.12s;
+  transition: background-color var(--motion-fast);
   position: relative;
   min-height: 26px;
   border-left: 3px solid transparent;
@@ -2206,8 +2206,8 @@ body,
   padding: 0;
   font-size: var(--font-2xs);
   transition:
-    transform 0.15s ease,
-    color 0.1s;
+    transform var(--motion-base) var(--motion-ease),
+    color var(--motion-fast);
   transform: rotate(0deg);
   border-radius: var(--ui-radius-subtle);
 }
@@ -2349,7 +2349,7 @@ body,
   border-radius: var(--ui-radius-panel);
   box-shadow: var(--ui-shadow-popover, 0 8px 28px var(--shadow-color));
   transform: translateX(-50%);
-  animation: update-dock-enter 160ms ease-out;
+  animation: update-dock-enter var(--motion-base) var(--motion-ease);
 }
 
 .app-update-notification .update-status-icon {
@@ -2459,7 +2459,7 @@ body,
 
 .update-progress::-webkit-progress-value {
   background-color: var(--progress-bar-fill);
-  transition: width 0.3s;
+  transition: width var(--motion-slow);
 }
 
 .update-progress::-moz-progress-bar {
@@ -2610,9 +2610,9 @@ body,
   border-bottom: 2px solid transparent;
   cursor: pointer;
   transition:
-    color 120ms ease,
-    border-color 120ms ease,
-    background-color 120ms ease;
+    color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
 }
 
 /* Both strips sit at the top of their panel, so both stand a toolbar tall. */
@@ -2696,7 +2696,7 @@ body,
   width: 5px;
   background-color: transparent;
   cursor: col-resize;
-  transition: background-color 0.15s;
+  transition: background-color var(--motion-base);
 }
 
 .panel-resize-handle:hover,
@@ -3788,7 +3788,7 @@ button.submission-check-finding:hover {
   flex: 0 0 auto;
   color: var(--text-secondary);
   opacity: 0;
-  transition: transform 120ms ease;
+  transition: transform var(--motion-fast) var(--motion-ease);
 }
 
 .zotero-collection-tree [aria-expanded] .collection-chevron {
@@ -4740,7 +4740,7 @@ button.submission-check-finding:hover {
   background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: var(--ui-radius-large);
-  transition: border-color 120ms ease;
+  transition: border-color var(--motion-fast) var(--motion-ease);
 }
 
 .research-chat-composer-shell:focus-within {
@@ -5038,8 +5038,8 @@ button.submission-check-finding:hover {
   opacity: 1;
   transform: translateX(0);
   transition:
-    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 140ms ease;
+    transform var(--motion-base) var(--motion-ease),
+    opacity var(--motion-base) var(--motion-ease);
   will-change: transform, opacity;
 }
 
@@ -5067,7 +5067,7 @@ button.submission-check-finding:hover {
 .research-panel.overlay.research-panel-auto-hide.research-panel-entered > * {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 140ms ease;
+  transition: opacity var(--motion-base) var(--motion-ease);
 }
 
 .research-panel.overlay.research-panel-auto-hide.research-panel-entered:hover > * {
@@ -5088,8 +5088,8 @@ button.submission-check-finding:hover {
   pointer-events: none;
   transform: translateY(-50%);
   transition:
-    opacity 140ms ease,
-    background-color 140ms ease;
+    opacity var(--motion-base) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease);
 }
 
 .research-panel.overlay.research-panel-auto-hide.research-panel-entered:hover {
@@ -5108,8 +5108,8 @@ button.submission-check-finding:hover {
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 0.2s ease,
-    background-color 0.15s;
+    opacity var(--motion-slow) var(--motion-ease),
+    background-color var(--motion-base);
 }
 
 .research-panel.overlay.research-panel-auto-hide.research-panel-entered:hover
@@ -5119,7 +5119,7 @@ button.submission-check-finding:hover {
 }
 
 .research-panel-view:not([hidden]) {
-  animation: research-panel-view-enter 120ms ease-out;
+  animation: research-panel-view-enter var(--motion-fast) var(--motion-ease);
 }
 
 @keyframes research-panel-view-enter {
@@ -5169,7 +5169,7 @@ button.submission-check-finding:hover {
 .editor-main-content > .research-panel--side {
   flex: 0 0 auto;
   height: 100%;
-  transition: opacity 140ms ease;
+  transition: opacity var(--motion-base) var(--motion-ease);
 }
 
 .research-panel--side.research-panel-entering,
@@ -5218,7 +5218,7 @@ button.submission-check-finding:hover {
   max-width: none;
   height: auto;
   border-left: 0;
-  transition: opacity 140ms ease;
+  transition: opacity var(--motion-base) var(--motion-ease);
 }
 
 /* The inactive surface keeps its box (and the PDF its scroll position and
@@ -5343,7 +5343,7 @@ button.submission-check-finding:hover {
   padding: var(--space-8) var(--space-12);
   border-bottom: 1px solid var(--border);
   cursor: grab;
-  transition: background-color 0.15s;
+  transition: background-color var(--motion-base);
 }
 
 /* Indent entries under a group header */
@@ -5412,8 +5412,8 @@ button.submission-check-finding:hover {
   font-size: var(--font-md);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--motion-base),
+    color var(--motion-base);
 }
 
 .bib-new-group-btn:hover {
@@ -5444,8 +5444,8 @@ button.submission-check-finding:hover {
   justify-content: center;
   opacity: 0;
   transition:
-    opacity 0.15s,
-    background-color 0.15s;
+    opacity var(--motion-base),
+    background-color var(--motion-base);
 }
 
 .bib-group-header:hover .bib-group-delete-btn {
@@ -5492,8 +5492,8 @@ button.submission-check-finding:hover {
   justify-content: center;
   opacity: 0;
   transition:
-    opacity 0.15s,
-    background-color 0.15s;
+    opacity var(--motion-base),
+    background-color var(--motion-base);
 }
 
 .bib-entry:hover .bib-entry-action-btn,
@@ -5757,8 +5757,8 @@ button.submission-check-finding:hover {
   font-weight: 500;
   cursor: pointer;
   transition:
-    background 0.15s,
-    color 0.15s;
+    background var(--motion-base),
+    color var(--motion-base);
 }
 
 .settings-tab:hover {
@@ -5862,7 +5862,7 @@ button.submission-check-finding:hover {
   border: 1px solid var(--border);
   border-radius: var(--ui-radius-panel);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--motion-base);
 }
 
 .settings-input {
@@ -5894,7 +5894,7 @@ button.submission-check-finding:hover {
   border: 1px solid var(--border);
   border-radius: var(--ui-radius-panel);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--motion-base);
   box-sizing: border-box;
 }
 
@@ -5919,7 +5919,7 @@ button.submission-check-finding:hover {
   border: none;
   cursor: pointer;
   padding: 0;
-  transition: background 0.2s;
+  transition: background var(--motion-slow);
 }
 
 .settings-toggle-track[aria-checked='true'] {
@@ -5935,7 +5935,7 @@ button.submission-check-finding:hover {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s;
+  transition: transform var(--motion-slow);
   pointer-events: none;
 }
 
@@ -5945,12 +5945,14 @@ button.submission-check-finding:hover {
 
 /* Toggle row */
 .settings-row {
+  /* The hover fill reaches past the text, which lines up with the headings. */
+  margin-inline: calc(-1 * var(--space-12));
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 10px var(--space-12);
   border-radius: var(--ui-radius-panel);
-  transition: background 0.15s;
+  transition: background var(--motion-base);
 }
 
 .settings-row:hover {
@@ -6023,8 +6025,8 @@ button.submission-check-finding:hover {
   background: var(--card-bg);
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s;
+    border-color var(--motion-base),
+    background var(--motion-base);
 }
 
 .settings-theme-card:hover {
@@ -6448,7 +6450,7 @@ button.submission-check-finding:hover {
 }
 
 .settings-animate-in {
-  animation: settingsFadeIn 0.2s ease-out;
+  animation: settingsFadeIn var(--motion-slow) var(--motion-ease);
 }
 
 /* ---- AI Prompts Editor ---- */
@@ -6655,8 +6657,8 @@ button.submission-check-finding:hover {
   border: 2px solid var(--border);
   cursor: pointer;
   transition:
-    border-color 0.12s,
-    transform 0.1s;
+    border-color var(--motion-fast),
+    transform var(--motion-fast);
 }
 
 .sh-swatch:hover {
@@ -6708,8 +6710,8 @@ button.submission-check-finding:hover {
   align-items: center;
   justify-content: center;
   transition:
-    border-color 0.12s,
-    color 0.12s;
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 .sh-swatch-add:hover {
@@ -6938,7 +6940,7 @@ button.submission-check-finding:hover {
   border-radius: var(--ui-radius-panel);
   box-shadow: 0 4px 12px var(--shadow-color);
   pointer-events: none;
-  animation: citation-tooltip-fade-in 100ms ease-out;
+  animation: citation-tooltip-fade-in var(--motion-fast) var(--motion-ease);
 }
 
 .citation-tooltip-pinned {
@@ -7044,11 +7046,11 @@ button.submission-check-finding:hover {
 
 /* Slide animations for single-page navigation — app drawer style */
 .preview-single-page-container.preview-slide-left {
-  animation: preview-slide-from-right 0.3s cubic-bezier(0.2, 0, 0, 1);
+  animation: preview-slide-from-right var(--motion-slow) var(--motion-ease);
 }
 
 .preview-single-page-container.preview-slide-right {
-  animation: preview-slide-from-left 0.3s cubic-bezier(0.2, 0, 0, 1);
+  animation: preview-slide-from-left var(--motion-slow) var(--motion-ease);
 }
 
 /* Next page: slide entire container in from the right */

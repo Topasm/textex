@@ -45,7 +45,7 @@
   padding: 3px var(--space-12);
   font-size: var(--font-base);
   cursor: pointer;
-  transition: background-color 0.1s;
+  transition: background-color var(--motion-fast);
   min-width: 0;
 }
 
@@ -121,9 +121,9 @@
   cursor: pointer;
   border-radius: var(--ui-radius-control);
   transition:
-    color 0.12s,
-    background-color 0.12s,
-    transform 0.12s;
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    transform var(--motion-fast);
 }
 
 .file-tree-disclosure:hover {
@@ -139,7 +139,7 @@
   width: 12px;
   height: 12px;
   display: block;
-  transition: transform 0.12s ease;
+  transition: transform var(--motion-fast) var(--motion-ease);
 }
 
 /*

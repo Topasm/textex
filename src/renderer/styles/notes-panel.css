@@ -40,7 +40,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    opacity var(--motion-fast);
 }
 
 .panel-create-icon-btn:hover {
@@ -102,7 +106,7 @@
   gap: var(--space-8);
   padding: 3px var(--space-4);
   border-radius: var(--ui-radius-control);
-  transition: background-color 0.1s;
+  transition: background-color var(--motion-fast);
 }
 
 .notes-panel__item:hover {

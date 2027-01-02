@@ -48,8 +48,8 @@
   border-radius: var(--ui-radius-panel);
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color var(--motion-base),
+    border-color var(--motion-base);
 }
 
 .template-card:hover {
@@ -87,8 +87,8 @@
   cursor: pointer;
   opacity: 0;
   transition:
-    opacity 0.15s,
-    background-color 0.15s;
+    opacity var(--motion-base),
+    background-color var(--motion-base);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -117,7 +117,7 @@
   color: var(--text-primary);
   font-size: var(--font-base);
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color var(--motion-base);
 }
 
 .template-action-btn:hover:not(:disabled) {

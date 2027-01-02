@@ -55,6 +55,16 @@
   --space-24: 24px;
   --space-32: 32px;
 
+  /*
+   * Motion — `fast` for hover and press, `base` for things that appear, `slow`
+   * for panels and pages that travel. Under reduced motion they all collapse,
+   * so a rule that uses them needs no media query of its own.
+   */
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-slow: 200ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   /* Corners */
   --ui-radius-subtle: 2px;
   --ui-radius-control: 4px;
@@ -182,9 +192,9 @@ html .toolbar button {
   background: transparent;
   border-radius: var(--ui-radius-control);
   transition:
-    background-color 120ms,
-    border-color 120ms,
-    color 120ms;
+    background-color var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
 }
 
 html .toolbar-btn:hover,
@@ -431,17 +441,21 @@ html .home-recent-item {
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--ui-border);
+  /* Every row keeps the pin's width, so pinned and other rows line up. */
+  border-left: 2px solid transparent;
   border-radius: 0;
 }
 
 html .home-recent-item:hover,
 html .home-recent-item:focus-within {
   background: var(--bg-hover);
-  border-color: var(--ui-border);
+  border-color: transparent transparent var(--ui-border);
 }
 
-html .home-recent-item.pinned {
-  border-left: 2px solid var(--accent);
+html .home-recent-item.pinned,
+html .home-recent-item.pinned:hover,
+html .home-recent-item.pinned:focus-within {
+  border-left-color: var(--accent);
 }
 
 html .home-recent-item-dropdown,
@@ -561,5 +575,48 @@ html .history-panel {
   html summary:focus-visible,
   html [role='button']:focus-visible {
     outline-color: Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-base: 0.01ms;
+    --motion-slow: 0.01ms;
+  }
+}
+
+/* Dialogs rise a little; menus only fade, because some measure themselves. */
+.modal-overlay,
+.command-palette-overlay,
+.crash-recovery-overlay,
+.context-menu,
+.home-recent-item-dropdown,
+.home-recent-item-tag-editor,
+.home-recent-item-path-editor,
+.recent-project-switcher-menu,
+.research-chat-tools-popover,
+.zotero-collection-popover,
+.zoom-dropdown-content {
+  animation: surface-fade-in var(--motion-fast) var(--motion-ease);
+}
+
+.modal-content,
+.command-palette,
+.crash-recovery-dialog,
+.bibliography-registration-dialog {
+  animation: dialog-rise-in var(--motion-base) var(--motion-ease);
+}
+
+@keyframes surface-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
 }

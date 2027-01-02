@@ -40,7 +40,7 @@ body:has(
   border-radius: var(--ui-radius-panel);
   box-shadow: var(--ui-shadow-popover, 0 4px 14px var(--shadow-color));
   pointer-events: auto;
-  animation: app-notification-enter 140ms ease-out;
+  animation: app-notification-enter var(--motion-base) var(--motion-ease);
 }
 
 @keyframes app-notification-enter {

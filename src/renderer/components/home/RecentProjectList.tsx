@@ -371,12 +371,12 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
                 </span>
                 <span className="home-recent-item-meta">
                   {remote && <span className="home-recent-item-host">{remote.host}</span>}
+                  {project.tag && <span className="home-recent-item-tag">{project.tag}</span>}
                   <span className="home-recent-item-date">
                     {openingPath === project.path
                       ? t('recentProjects.opening')
                       : formatRelativeDate(project.lastOpened, t)}
                   </span>
-                  {project.tag && <span className="home-recent-item-tag">{project.tag}</span>}
                 </span>
               </button>
 

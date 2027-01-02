@@ -12,7 +12,7 @@
   border: 1px solid var(--ui-border-strong, var(--border));
   background: var(--ui-surface-raised, var(--bg-secondary));
   box-shadow: var(--ui-shadow-popover, 0 4px 14px var(--shadow-color));
-  animation: selection-ai-toolbar-fade-in 0.16s ease-out;
+  animation: selection-ai-toolbar-fade-in var(--motion-base) var(--motion-ease);
   white-space: nowrap;
 }
 
@@ -37,9 +37,9 @@
   font-weight: 700;
   cursor: pointer;
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease,
-    color 0.15s ease;
+    border-color var(--motion-base) var(--motion-ease),
+    background-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease);
 }
 
 .selection-ai-toolbar-research-btn {
@@ -125,7 +125,7 @@
   font-size: var(--font-md);
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color var(--motion-base) var(--motion-ease);
 }
 
 .selection-ai-toolbar-submit:hover:not(:disabled) {
@@ -185,9 +185,9 @@
   font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
+    background-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease),
+    transform var(--motion-base) var(--motion-ease);
 }
 
 .selection-ai-toolbar-btn:hover {
