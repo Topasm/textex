@@ -8,6 +8,7 @@ import { hasNativeErrorCode, nativeErrorData } from '../../shared/appError'
 import { insertFigure, isPdfAsset } from '../services/assetPreview'
 import { isTexFilePath } from '../services/defaultTexFile'
 import { describeNativeError } from '../services/nativeErrors'
+import { PDFJS_OPTIONS } from '../services/pdfjsOptions'
 import { projectPathKey } from '../services/projectIndex'
 import { useContainerSize } from '../hooks/preview/useContainerSize'
 import { useEditorStore } from '../store/useEditorStore'
@@ -122,6 +123,7 @@ export function AssetPreviewPane({ filePath }: { filePath: string }) {
         ) : isPdf ? (
           <Document
             file={data}
+            options={PDFJS_OPTIONS}
             loading={loading}
             error={failed}
             onLoadSuccess={(document) => {

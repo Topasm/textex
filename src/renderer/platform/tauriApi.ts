@@ -34,7 +34,6 @@ import type {
   CompileResponse
 } from '../../shared/compileProtocol'
 import { parseContentOutline } from '../../shared/contentOutline'
-import { builtInTemplates } from '../../shared/templates'
 import type { Template } from '../../shared/templates'
 import { APP_COMMAND_MANIFEST, type AppCommandId } from '../../shared/appCommandManifest'
 
@@ -461,10 +460,13 @@ const spellAddWord: DesktopApi['spellAddWord'] = (word) =>
 const spellSetLanguage: DesktopApi['spellSetLanguage'] = (language) =>
   invoke(TAURI_COMMANDS.spellSetLanguage, { language })
 
-const listTemplates: DesktopApi['listTemplates'] = async () => [
-  ...builtInTemplates,
-  ...(await invoke<Template[]>(TAURI_COMMANDS.listCustomTemplates))
-]
+const listTemplates: DesktopApi['listTemplates'] = async () => {
+  const [{ builtInTemplates }, customTemplates] = await Promise.all([
+    import('../../shared/templates'),
+    invoke<Template[]>(TAURI_COMMANDS.listCustomTemplates)
+  ])
+  return [...builtInTemplates, ...customTemplates]
+}
 
 const addTemplate: DesktopApi['addTemplate'] = (name, description, content) =>
   invoke(TAURI_COMMANDS.addCustomTemplate, { name, description, content })

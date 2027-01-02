@@ -7,7 +7,6 @@ import {
   openProject,
   type ProjectTransitionSnapshot
 } from '../utils/openProject'
-import { checkForAppUpdate } from '../services/updateLifecycle'
 import { useNotificationStore } from '../store/useNotificationStore'
 import i18n from '../i18n'
 import { logError } from '../utils/errorMessage'
@@ -184,7 +183,9 @@ export function useSessionRestore(): boolean {
     }
     const updateTimer = window.setTimeout(() => {
       if (useSettingsStore.getState().settings.autoUpdateEnabled !== false) {
-        void checkForAppUpdate({ interactive: false })
+        void import('../services/updateLifecycle')
+          .then(({ checkForAppUpdate }) => checkForAppUpdate({ interactive: false }))
+          .catch((error) => logError('useSessionRestore:checkForUpdate', error))
       }
     }, 3000)
     return () => window.clearTimeout(updateTimer)

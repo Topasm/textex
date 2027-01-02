@@ -27,7 +27,7 @@ import { useEditorStore } from '../../src/renderer/store/useEditorStore'
 import { usePdfStore } from '../../src/renderer/store/usePdfStore'
 import { useProjectStore } from '../../src/renderer/store/useProjectStore'
 import { useSettingsStore } from '../../src/renderer/store/useSettingsStore'
-import { pdfFixture, multipagePdfFixture, citationPdfFixture, sentencePdfFixture } from './pdf-fixture'
+import { koreanPdfFixture, pdfFixture, multipagePdfFixture, citationPdfFixture, sentencePdfFixture } from './pdf-fixture'
 import { parseAuxContent } from '../../src/shared/auxparser'
 import i18n, { loadLanguage } from '../../src/renderer/i18n'
 import '../../src/renderer/styles/index.css'
@@ -47,7 +47,7 @@ let pdfRevision = 1
 let editedSentence: string | undefined
 let diskSource = source
 window.api = {
-  readCompiledPdf: async () => ({ data: (new URLSearchParams(location.search).has('invalid-pdf') && pdfRevision === 1) || (new URLSearchParams(location.search).has('invalid-next-pdf') && pdfRevision === 2) ? new TextEncoder().encode('invalid PDF') : new URLSearchParams(location.search).has('sentences') ? sentencePdfFixture(editedSentence) : new URLSearchParams(location.search).has('citations') ? citationPdfFixture() : new URLSearchParams(location.search).has('multipage') ? multipagePdfFixture() : pdfFixture(pdfRevision), mimeType: 'application/pdf' }),
+  readCompiledPdf: async () => ({ data: (new URLSearchParams(location.search).has('invalid-pdf') && pdfRevision === 1) || (new URLSearchParams(location.search).has('invalid-next-pdf') && pdfRevision === 2) ? new TextEncoder().encode('invalid PDF') : new URLSearchParams(location.search).has('sentences') ? sentencePdfFixture(editedSentence) : new URLSearchParams(location.search).has('citations') ? citationPdfFixture() : new URLSearchParams(location.search).has('korean') ? koreanPdfFixture() : new URLSearchParams(location.search).has('multipage') ? multipagePdfFixture() : pdfFixture(pdfRevision), mimeType: 'application/pdf' }),
   openExternal: async (url: string) => { sessionStorage.setItem('opened-url', url) },
   getProjectIndex: async () => ({ root: '/project', generation: 1, entries: [{ type: 'file', path: '/project/reference.pdf', relativePath: 'reference.pdf', parentRelativePath: '', name: 'reference.pdf' }] }),
   readFileBase64: async () => ({ data: 'data:application/pdf;base64,' + btoa(String.fromCharCode(...pdfFixture(pdfRevision))), mimeType: 'application/pdf' }),

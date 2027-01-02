@@ -25,6 +25,20 @@ export function sentencePdfFixture(replacement?: string): Uint8Array {
   ])
 }
 
+/** Names a Korean font without embedding it, as some journal PDFs do. */
+export function koreanPdfFixture(): Uint8Array {
+  const stream = 'BT /F1 18 Tf 60 740 Td <D55CAE00> Tj ET'
+  return encodePdf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+    '<< /Type /Font /Subtype /Type0 /BaseFont /HYSMyeongJo-Medium /Encoding /UniKS-UCS2-H /DescendantFonts [6 0 R] >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /CIDFontType0 /BaseFont /HYSMyeongJo-Medium /CIDSystemInfo << /Registry (Adobe) /Ordering (Korea1) /Supplement 2 >> /FontDescriptor 7 0 R /DW 1000 >>',
+    '<< /Type /FontDescriptor /FontName /HYSMyeongJo-Medium /Flags 4 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>'
+  ])
+}
+
 function encodePdf(objects: string[]): Uint8Array {
   let pdf = '%PDF-1.7\n'
   const offsets = [0]

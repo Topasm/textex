@@ -2,6 +2,7 @@ import { resolve } from 'path'
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { pdfCharacterMaps } from './scripts/pdf-cmaps'
 import { sharedFormatterWorker } from './scripts/shared-formatter-worker'
 
 const tauriHost = process.env.TAURI_DEV_HOST
@@ -76,5 +77,5 @@ export default defineConfig({
       }
     }
   },
-  plugins: [react(), sharedFormatterWorker()]
+  plugins: [react(), sharedFormatterWorker(), pdfCharacterMaps()]
 })
