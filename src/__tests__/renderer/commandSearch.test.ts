@@ -28,4 +28,18 @@ describe('command search', () => {
       unavailableLabel: 'Open a document first'
     })
   })
+
+  it('marks commands that SSH projects cannot run', () => {
+    const entries = createCommandSearchEntries(i18n.t, {
+      document: true,
+      pdf: true,
+      project: true,
+      remote: true
+    })
+    const unavailable = entries.filter((entry) => !entry.enabled).map((entry) => entry.command.id)
+    expect(unavailable).toContain('file.saveAs')
+    expect(unavailable.every((id) => id === 'file.saveAs' || id.startsWith('file.export.'))).toBe(
+      true
+    )
+  })
 })

@@ -8,7 +8,7 @@ import { useSettingsStore } from '../store/useSettingsStore'
 import { isFeatureEnabled } from '../utils/featureFlags'
 import { toggleLogPanel } from '../services/appCommands'
 import { ICON_SIZE } from './ui/IconSystem'
-import { logError } from '../utils/errorMessage'
+import { reconnectRemoteProject } from '../services/remoteConnection'
 import { withShortcutHint } from '../services/commandSearch'
 
 const StatusBar = React.memo(function StatusBar() {
@@ -89,14 +89,7 @@ const StatusBar = React.memo(function StatusBar() {
             data-responsive-priority="primary"
             disabled={remoteStatus === 'connected'}
             title={t(`statusBar.remote.${remoteStatus}Hint`, { host: remoteHost })}
-            onClick={() => {
-              // Any project request reconnects first and reports the new status.
-              const { projectRoot } = useProjectStore.getState()
-              if (projectRoot)
-                void window.api
-                  .readDirectory(projectRoot)
-                  .catch((error) => logError('StatusBar:reconnect', error))
-            }}
+            onClick={() => void reconnectRemoteProject()}
           >
             <Server size={ICON_SIZE.micro} />
             <span>{t(`statusBar.remote.${remoteStatus}`, { host: remoteHost })}</span>

@@ -57,7 +57,9 @@
     "minimizeWindow": "Fenster minimieren",
     "toggleMaximizeWindow": "Fenster maximieren oder wiederherstellen",
     "closeWindow": "Fenster schließen",
-    "closeTab": "{{name}} schließen"
+    "closeTab": "{{name}} schließen",
+    "showPreview": "Vorschau einblenden",
+    "hidePreview": "Vorschau ausblenden"
   },
   "statusBar": {
     "ready": "Bereit",
@@ -203,7 +205,8 @@
     "clipboardImageNoProject": "Öffnen Sie ein Projekt, bevor Sie ein Bild einfügen.",
     "clipboardImageTooLarge": "Bilder aus der Zwischenablage über {{limit}} können nicht importiert werden.",
     "reconnect": "Erneut verbinden",
-    "reconnecting": "Verbindung zu {{path}} wird hergestellt…"
+    "reconnecting": "Verbindung zu {{path}} wird hergestellt…",
+    "compileNeedsTex": "Öffnen Sie zum Kompilieren eine .tex-Datei."
   },
   "settings": {
     "title": "Einstellungen",
@@ -503,7 +506,9 @@
     "insertFigureNeedsTex": "Öffnen Sie zuerst eine .tex-Datei, um eine Abbildung einzufügen.",
     "createFailed": "{{name}} konnte nicht erstellt werden: {{reason}}",
     "renameFailed": "{{name}} konnte nicht umbenannt werden: {{reason}}",
-    "deleteFailed": "{{name}} konnte nicht gelöscht werden: {{reason}}"
+    "deleteFailed": "{{name}} konnte nicht gelöscht werden: {{reason}}",
+    "copySshCommand": "SSH-Befehl für diesen Ordner kopieren",
+    "sshCommandCopied": "SSH-Befehl kopiert. Fügen Sie ihn in ein Terminal ein."
   },
   "notesPanel": {
     "openProject": "Öffnen Sie ein Projekt, um Notizen zu nutzen",
@@ -1380,7 +1385,12 @@
     "summary": "{{rows}} Zeilen × {{columns}} Spalten",
     "truncated": "Nur die ersten {{rows}} Zeilen werden angezeigt",
     "empty": "Diese Datei enthält noch keine Daten.",
-    "row": "Zeile"
+    "row": "Zeile",
+    "find": "Zeilen filtern",
+    "copyLatex": "Als LaTeX kopieren",
+    "copyTooLong": "Auf höchstens {{rows}} Zeilen filtern, um sie als Tabelle zu kopieren.",
+    "copied": "LaTeX-Tabelle kopiert. Sie benötigt das Paket booktabs.",
+    "copyFailed": "Die Tabelle konnte nicht kopiert werden."
   },
   "prosePane": {
     "showProse": "Prosaansicht anzeigen",
@@ -1519,5 +1529,10 @@
     "updating": "PDF wird aktualisiert…",
     "refreshFailed": "PDF konnte nicht aktualisiert werden. Ihre Änderungen bleiben erhalten.",
     "showProblems": "Probleme anzeigen"
+  },
+  "remoteBanner": {
+    "reconnecting": "Verbindung zu {{host}} unterbrochen. Sie wird wiederhergestellt; nicht gespeicherter Text bleibt erhalten.",
+    "disconnected": "{{host}} hat die Anmeldung abgelehnt. Prüfen Sie Ihren SSH-Schlüssel; nicht gespeicherter Text bleibt erhalten.",
+    "retry": "Jetzt verbinden"
   }
 }

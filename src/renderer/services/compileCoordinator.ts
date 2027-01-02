@@ -3,6 +3,7 @@ import { documentRegistry } from '../models/documentRegistry'
 import { useEditorStore } from '../store/useEditorStore'
 import { useCompileStore } from '../store/useCompileStore'
 import { usePdfStore } from '../store/usePdfStore'
+import { findDefaultTexFile, isTexFilePath } from './defaultTexFile'
 import type {
   CompileIdentity,
   CompilePriority,
@@ -45,10 +46,24 @@ export interface CompileTarget {
   detachedFromActiveTab: boolean
 }
 
+function openPaper(pdfRoot: string | null): string | null {
+  const compiled = pdfRoot ? documentRegistry.getFilePath(pdfRoot) : null
+  if (compiled) return compiled
+  const openFiles = Object.keys(useEditorStore.getState().openFiles)
+  const entries = openFiles.map((path) => ({
+    name: path.split(/[\\/]/).pop() ?? path,
+    path,
+    type: 'file' as const
+  }))
+  return findDefaultTexFile(entries)?.path ?? null
+}
+
 /**
  * Chooses the document a compile builds. The PDF workspace always rebuilds the
  * document its PDF came from, whichever source file the drawer shows; callers
  * may also name an open root explicitly (a sentence edit in an included file).
+ * While code or data is in front, the compile builds the paper last compiled,
+ * or else the root document among the open tabs.
  */
 export function resolveCompileTarget(requestedRoot?: string | null): CompileTarget | null {
   const active = useEditorStore.getState().filePath
@@ -56,8 +71,8 @@ export function resolveCompileTarget(requestedRoot?: string | null): CompileTarg
   const root =
     (requestedRoot ? documentRegistry.getFilePath(requestedRoot) : null) ??
     (usePdfStore.getState().pdfOnly && pdfRoot ? documentRegistry.getFilePath(pdfRoot) : null)
-  const filePath = root ?? active
-  if (!filePath?.toLowerCase().endsWith('.tex')) return null
+  const filePath = root ?? (active && !isTexFilePath(active) ? openPaper(pdfRoot) : null) ?? active
+  if (!filePath || !isTexFilePath(filePath)) return null
   return { filePath, detachedFromActiveTab: filePath !== active }
 }
 

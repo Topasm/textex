@@ -57,7 +57,9 @@
     "minimizeWindow": "Réduire la fenêtre",
     "toggleMaximizeWindow": "Agrandir ou restaurer la fenêtre",
     "closeWindow": "Fermer la fenêtre",
-    "closeTab": "Fermer {{name}}"
+    "closeTab": "Fermer {{name}}",
+    "showPreview": "Afficher l’aperçu",
+    "hidePreview": "Masquer l’aperçu"
   },
   "statusBar": {
     "ready": "Prêt",
@@ -203,7 +205,8 @@
     "clipboardImageNoProject": "Ouvrez un projet avant de coller une image.",
     "clipboardImageTooLarge": "Les images du presse-papiers de plus de {{limit}} ne peuvent pas être importées.",
     "reconnect": "Se reconnecter",
-    "reconnecting": "Connexion à {{path}}…"
+    "reconnecting": "Connexion à {{path}}…",
+    "compileNeedsTex": "Ouvrez un fichier .tex pour compiler."
   },
   "settings": {
     "title": "Paramètres",
@@ -503,7 +506,9 @@
     "insertFigureNeedsTex": "Ouvrez d’abord un fichier .tex pour insérer une figure.",
     "createFailed": "Impossible de créer {{name}} : {{reason}}",
     "renameFailed": "Impossible de renommer {{name}} : {{reason}}",
-    "deleteFailed": "Impossible de supprimer {{name}} : {{reason}}"
+    "deleteFailed": "Impossible de supprimer {{name}} : {{reason}}",
+    "copySshCommand": "Copier la commande SSH de ce dossier",
+    "sshCommandCopied": "Commande SSH copiée. Collez-la dans un terminal."
   },
   "notesPanel": {
     "openProject": "Ouvrez un projet pour utiliser Notes",
@@ -1380,7 +1385,12 @@
     "summary": "{{rows}} lignes × {{columns}} colonnes",
     "truncated": "Seules les {{rows}} premières lignes sont affichées",
     "empty": "Ce fichier ne contient pas encore de données.",
-    "row": "Ligne"
+    "row": "Ligne",
+    "find": "Filtrer les lignes",
+    "copyLatex": "Copier en LaTeX",
+    "copyTooLong": "Filtrez jusqu’à {{rows}} lignes ou moins pour les copier en tableau.",
+    "copied": "Tableau LaTeX copié. Il nécessite le package booktabs.",
+    "copyFailed": "Impossible de copier le tableau."
   },
   "prosePane": {
     "showProse": "Afficher la vue prose",
@@ -1519,5 +1529,10 @@
     "updating": "Actualisation du PDF…",
     "refreshFailed": "Impossible d’actualiser le PDF. Vos modifications sont conservées.",
     "showProblems": "Voir les problèmes"
+  },
+  "remoteBanner": {
+    "reconnecting": "Connexion à {{host}} perdue. Reconnexion en cours ; votre texte non enregistré reste ici.",
+    "disconnected": "{{host}} a refusé la connexion. Vérifiez votre clé SSH ; votre texte non enregistré reste ici.",
+    "retry": "Se connecter"
   }
 }

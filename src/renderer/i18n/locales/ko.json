@@ -57,7 +57,9 @@
     "minimizeWindow": "창 최소화",
     "toggleMaximizeWindow": "창 최대화 또는 복원",
     "closeWindow": "창 닫기",
-    "closeTab": "{{name}} 닫기"
+    "closeTab": "{{name}} 닫기",
+    "showPreview": "미리보기 보이기",
+    "hidePreview": "미리보기 숨기기"
   },
   "statusBar": {
     "ready": "준비",
@@ -203,7 +205,8 @@
     "clipboardImageNoProject": "이미지를 붙여 넣기 전에 프로젝트를 여세요.",
     "clipboardImageTooLarge": "{{limit}}보다 큰 클립보드 이미지는 가져올 수 없습니다.",
     "reconnect": "다시 연결",
-    "reconnecting": "{{path}}에 연결하는 중…"
+    "reconnecting": "{{path}}에 연결하는 중…",
+    "compileNeedsTex": "컴파일하려면 .tex 파일을 여세요."
   },
   "settings": {
     "title": "설정",
@@ -503,7 +506,9 @@
     "insertFigureNeedsTex": "그림을 삽입하려면 먼저 .tex 파일을 여세요.",
     "createFailed": "{{name}}을(를) 만들지 못했습니다: {{reason}}",
     "renameFailed": "{{name}}의 이름을 바꾸지 못했습니다: {{reason}}",
-    "deleteFailed": "{{name}}을(를) 삭제하지 못했습니다: {{reason}}"
+    "deleteFailed": "{{name}}을(를) 삭제하지 못했습니다: {{reason}}",
+    "copySshCommand": "이 폴더로 접속하는 SSH 명령 복사",
+    "sshCommandCopied": "SSH 명령을 복사했습니다. 터미널에 붙여 넣으세요."
   },
   "notesPanel": {
     "openProject": "노트를 사용하려면 프로젝트를 여세요",
@@ -1380,7 +1385,12 @@
     "summary": "{{rows}}행 × {{columns}}열",
     "truncated": "처음 {{rows}}행만 표시합니다",
     "empty": "아직 데이터가 없는 파일입니다.",
-    "row": "행"
+    "row": "행",
+    "find": "행 걸러내기",
+    "copyLatex": "LaTeX 표로 복사",
+    "copyTooLong": "{{rows}}행 이하로 걸러내면 표로 복사할 수 있습니다.",
+    "copied": "LaTeX 표를 복사했습니다. booktabs 패키지가 필요합니다.",
+    "copyFailed": "표를 복사하지 못했습니다."
   },
   "prosePane": {
     "showProse": "산문 보기로 전환",
@@ -1519,5 +1529,10 @@
     "updating": "PDF 갱신 중…",
     "refreshFailed": "PDF를 갱신하지 못했습니다. 원문 수정 내용은 유지됩니다.",
     "showProblems": "오류 확인"
+  },
+  "remoteBanner": {
+    "reconnecting": "{{host}} 연결이 끊겨 다시 연결하는 중입니다. 저장하지 않은 글은 그대로 있습니다.",
+    "disconnected": "{{host}}에서 로그인을 거부했습니다. SSH 키를 확인하세요. 저장하지 않은 글은 그대로 있습니다.",
+    "retry": "지금 연결"
   }
 }

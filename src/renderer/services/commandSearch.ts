@@ -10,7 +10,12 @@ export interface CommandAvailabilityContext {
   document: boolean
   pdf: boolean
   project: boolean
+  /** The project is open over SSH, where some commands are not available. */
+  remote?: boolean
 }
+
+/** Commands whose native side `commands/remote.rs` rejects for SSH projects. */
+const REMOTE_UNAVAILABLE = /^file\.(?:saveAs$|export\.)/
 
 export interface CommandSearchEntry {
   command: (typeof APP_COMMAND_MANIFEST)[number]
@@ -85,10 +90,13 @@ export function createCommandSearchEntries(
     const label = String(t(commandTranslationKey(command.id), { defaultValue: command.label }))
     const groupLabel = String(t(`commandPalette.groups.${command.group}`))
     const requiredContext = 'requiredContext' in command ? command.requiredContext : undefined
-    const enabled = !requiredContext || context[requiredContext]
-    const unavailableLabel = requiredContext
-      ? String(t(`commandPalette.requires.${requiredContext}`))
-      : undefined
+    const remoteUnavailable = Boolean(context.remote) && REMOTE_UNAVAILABLE.test(command.id)
+    const enabled = !remoteUnavailable && (!requiredContext || context[requiredContext])
+    const unavailableLabel = remoteUnavailable
+      ? String(t('errors.remoteUnsupported'))
+      : requiredContext
+        ? String(t(`commandPalette.requires.${requiredContext}`))
+        : undefined
     const normalizedLabel = normalizeCommandSearchText(label)
     const searchableText = normalizeCommandSearchText(
       [label, command.label, groupLabel, command.id, ...command.keywords].join(' ')

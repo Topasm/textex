@@ -100,7 +100,8 @@ edits and compiles them in place and brings back only what you open, so there is
 - PDFs are compiled on the server. With Tectonic the server needs internet access the first time; with
   pdfLaTeX it needs TeX Live and `latexmk`.
 - Servers must run 64-bit Linux (x86_64 or ARM). Research Chat, Zotero project changes, document and
-  Overleaf export, and the system terminal are not available over SSH yet.
+  Overleaf export, and Save As are not available over SSH yet. The terminal button in the file list
+  copies an SSH command that opens the project folder.
 
 ## Multi-File Projects
 
@@ -204,7 +205,8 @@ Enable **Scroll Sync** in Settings > General & Appearance to keep the editor and
 ## Productivity Tools
 
 - **Search**: Find text inside the active TeX/Markdown editor or PDF viewer; search papers in References. Open project files with `Ctrl/Cmd+P`, and commands with `Ctrl/Cmd+Shift+P`.
-- **Code and data files**: Scripts and configuration files open with coloring for their own language. CSV and TSV files open as a read-only table that updates when the file changes on disk; choose **Text** above the table to edit or search the raw file.
+- **Code and data files**: Scripts and configuration files open with coloring for their own language. CSV and TSV files open as a read-only table that updates when the file changes on disk; click a column title to sort, use **Filter rows** to narrow the table, and **Copy as LaTeX** to copy the rows shown as a `booktabs` table (up to 100 rows). Choose **Text** above the table to edit the raw file.
+- **Working beside the paper**: **Hide preview** in the toolbar folds the PDF away so code and tables get the full width. Compiling while code or a CSV file is open rebuilds the paper you compiled last.
 - **Todo Panel**: Track writing tasks in the sidebar.
 - **Notes Panel**: Track TODO items and keep project memos. Use **Import PDF annotations** to select a reviewed PDF and append comments and highlights to `TODO.md` as review checkboxes, with page numbers and authors. Existing notes are preserved; each import appends a new section. Marked text is approximate context and may include surrounding text. Flattened annotations cannot be recovered, and password-protected PDFs must be unlocked first. Import supports PDFs up to 20 MB, 2,000 pages and 5,000 annotations.
 - **Timeline**: View local file history and revert to any previous save.

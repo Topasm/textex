@@ -13,6 +13,9 @@ export interface PdfSyncTarget {
 interface PdfState {
   pdfOnly: boolean
   sourceEditorOpen: boolean
+  /** The preview column is hidden so code and data get the whole width. */
+  previewCollapsed: boolean
+  setPreviewCollapsed: (collapsed: boolean) => void
   pdfToolsVisible: boolean
   setPdfOnly: (enabled: boolean) => void
   setSourceEditorOpen: (open: boolean) => void
@@ -73,6 +76,7 @@ export interface PdfViewPosition {
 interface PersistedPdfLayoutState {
   zoomLevel?: number
   splitRatio?: number
+  previewCollapsed?: boolean
   savedScrollPositions?: Record<string, number>
   savedViewPositions?: Record<string, PdfViewPosition>
 }
@@ -96,6 +100,8 @@ export const usePdfStore = create<PdfState>()(
     subscribeWithSelector((set, get) => ({
       pdfOnly: false,
       sourceEditorOpen: false,
+      previewCollapsed: false,
+      setPreviewCollapsed: (previewCollapsed) => set({ previewCollapsed }),
       pdfToolsVisible: false,
       setPdfOnly: (pdfOnly) => set({ pdfOnly, sourceEditorOpen: false, pdfToolsVisible: false }),
       setSourceEditorOpen: (sourceEditorOpen) => set({ sourceEditorOpen }),
@@ -170,6 +176,7 @@ export const usePdfStore = create<PdfState>()(
       partialize: (state) => ({
         zoomLevel: state.zoomLevel,
         splitRatio: state.splitRatio,
+        previewCollapsed: state.previewCollapsed,
         savedScrollPositions: state.savedScrollPositions,
         savedViewPositions: state.savedViewPositions
       })

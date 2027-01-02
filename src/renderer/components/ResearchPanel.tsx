@@ -66,6 +66,7 @@ export function ResearchPanel({
   const tab = useProjectStore((state) => state.researchPanelTab)
   const width = useProjectStore((state) => state.researchPanelWidth)
   const projectRoot = useProjectStore((state) => state.projectRoot)
+  const isRemote = useProjectStore((state) => state.projectRemoteHost !== null)
   const pendingResearchSelection = useProjectStore((state) => state.pendingResearchSelection)
   // References moved to the left sidebar and Problems (LogPanel) queues its
   // own "fix with chat" handoffs, so these are queued in the store — the
@@ -237,6 +238,7 @@ export function ResearchPanel({
   if (!visible && presencePhase !== 'exiting') return null
 
   const hidden = !visible || inactive
+  const remoteNote = <p className="panel-empty">{t('errors.remoteUnsupported')}</p>
 
   return (
     <aside
@@ -384,36 +386,40 @@ export function ResearchPanel({
             aria-labelledby="research-tab-chat"
             hidden={tab !== 'chat'}
           >
-            <ResearchChatPanel
-              onAiDraft={onAiDraft}
-              onCompile={onCompile}
-              incomingSelection={
-                pendingResearchSelection?.projectRoot === projectRoot
-                  ? pendingResearchSelection
-                  : null
-              }
-              onIncomingSelectionConsumed={(token) =>
-                useProjectStore.getState().consumeResearchSelection(token)
-              }
-              incomingReference={
-                pendingChatReference?.projectRoot === projectRoot
-                  ? {
-                      token: pendingChatReference.token,
-                      projectRoot: pendingChatReference.projectRoot,
-                      payload: pendingChatReference.payload
-                    }
-                  : null
-              }
-              onIncomingReferenceConsumed={(token) =>
-                useProjectStore.getState().consumeChatReference(token)
-              }
-              incomingPrompt={
-                pendingChatPrompt?.projectRoot === projectRoot ? pendingChatPrompt : null
-              }
-              onIncomingPromptConsumed={(token) =>
-                useProjectStore.getState().consumeChatPrompt(token)
-              }
-            />
+            {isRemote ? (
+              remoteNote
+            ) : (
+              <ResearchChatPanel
+                onAiDraft={onAiDraft}
+                onCompile={onCompile}
+                incomingSelection={
+                  pendingResearchSelection?.projectRoot === projectRoot
+                    ? pendingResearchSelection
+                    : null
+                }
+                onIncomingSelectionConsumed={(token) =>
+                  useProjectStore.getState().consumeResearchSelection(token)
+                }
+                incomingReference={
+                  pendingChatReference?.projectRoot === projectRoot
+                    ? {
+                        token: pendingChatReference.token,
+                        projectRoot: pendingChatReference.projectRoot,
+                        payload: pendingChatReference.payload
+                      }
+                    : null
+                }
+                onIncomingReferenceConsumed={(token) =>
+                  useProjectStore.getState().consumeChatReference(token)
+                }
+                incomingPrompt={
+                  pendingChatPrompt?.projectRoot === projectRoot ? pendingChatPrompt : null
+                }
+                onIncomingPromptConsumed={(token) =>
+                  useProjectStore.getState().consumeChatPrompt(token)
+                }
+              />
+            )}
           </div>
         )}
         {mountedTabs.has('notes') && (
@@ -435,7 +441,7 @@ export function ResearchPanel({
             aria-labelledby="research-tab-profile"
             hidden={tab !== 'profile'}
           >
-            <ResearchProfilePanel />
+            {isRemote ? remoteNote : <ResearchProfilePanel />}
           </div>
         )}
         {mountedTabs.has('problems') && (

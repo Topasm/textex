@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DataTablePane } from '../../renderer/components/DataTablePane'
 import i18n from '../../renderer/i18n'
 import { closeEditorTab } from '../../renderer/services/documentClose'
@@ -41,9 +41,30 @@ describe('DataTablePane', () => {
     expect(isTable()).toBe(true)
   })
 
-  it('reveals the text for a find in the document', () => {
-    requestLocalSearch('document')
-    expect(isTable()).toBe(false)
+  it('filters the rows with its own find', async () => {
+    render(<DataTablePane filePath={filePath} />)
+    act(() => requestLocalSearch('document'))
+    const search = screen.getByRole('searchbox', { name: 'Filter rows' })
+    await waitFor(() => expect(search).toHaveFocus())
+    expect(isTable()).toBe(true)
+
+    fireEvent.change(search, { target: { value: '0.4' } })
+    expect(await screen.findByText('1 / 2 rows × 2 columns')).toBeInTheDocument()
+    fireEvent.keyDown(search, { key: 'Escape' })
+    expect(await screen.findByText('2 rows × 2 columns')).toBeInTheDocument()
+  })
+
+  it('copies the rows as a LaTeX table', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal(
+      'navigator',
+      Object.assign(Object.create(navigator), { clipboard: { writeText } })
+    )
+    render(<DataTablePane filePath={filePath} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Copy as LaTeX' }))
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1))
+    expect(writeText.mock.calls[0][0]).toContain('  1 & 0.5 \\\\\n  2 & 0.4 \\\\')
+    vi.unstubAllGlobals()
   })
 
   it('says so when the file has no data yet', () => {

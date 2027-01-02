@@ -57,7 +57,9 @@
     "minimizeWindow": "最小化窗口",
     "toggleMaximizeWindow": "最大化或还原窗口",
     "closeWindow": "关闭窗口",
-    "closeTab": "关闭 {{name}}"
+    "closeTab": "关闭 {{name}}",
+    "showPreview": "显示预览",
+    "hidePreview": "隐藏预览"
   },
   "statusBar": {
     "ready": "就绪",
@@ -203,7 +205,8 @@
     "clipboardImageNoProject": "粘贴图片前请先打开项目。",
     "clipboardImageTooLarge": "无法导入大于 {{limit}} 的剪贴板图片。",
     "reconnect": "重新连接",
-    "reconnecting": "正在连接 {{path}}…"
+    "reconnecting": "正在连接 {{path}}…",
+    "compileNeedsTex": "请打开 .tex 文件后再编译。"
   },
   "settings": {
     "title": "设置",
@@ -503,7 +506,9 @@
     "insertFigureNeedsTex": "请先打开 .tex 文件再插入插图。",
     "createFailed": "无法创建 {{name}}：{{reason}}",
     "renameFailed": "无法重命名 {{name}}：{{reason}}",
-    "deleteFailed": "无法删除 {{name}}：{{reason}}"
+    "deleteFailed": "无法删除 {{name}}：{{reason}}",
+    "copySshCommand": "复制进入此文件夹的 SSH 命令",
+    "sshCommandCopied": "已复制 SSH 命令，请粘贴到终端。"
   },
   "notesPanel": {
     "openProject": "打开一个项目以使用笔记",
@@ -1380,7 +1385,12 @@
     "summary": "{{rows}} 行 × {{columns}} 列",
     "truncated": "仅显示前 {{rows}} 行",
     "empty": "此文件尚无数据。",
-    "row": "行"
+    "row": "行",
+    "find": "筛选行",
+    "copyLatex": "复制为 LaTeX",
+    "copyTooLong": "筛选到 {{rows}} 行以内即可复制为表格。",
+    "copied": "已复制 LaTeX 表格，需要 booktabs 宏包。",
+    "copyFailed": "无法复制表格。"
   },
   "prosePane": {
     "showProse": "切换到正文视图",
@@ -1519,5 +1529,10 @@
     "updating": "正在更新 PDF…",
     "refreshFailed": "无法刷新 PDF。源文档的修改已保留。",
     "showProblems": "查看问题"
+  },
+  "remoteBanner": {
+    "reconnecting": "与 {{host}} 的连接已断开，正在重新连接。未保存的内容仍在这里。",
+    "disconnected": "{{host}} 拒绝登录。请检查 SSH 密钥。未保存的内容仍在这里。",
+    "retry": "立即连接"
   }
 }

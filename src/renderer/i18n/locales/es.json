@@ -57,7 +57,9 @@
     "minimizeWindow": "Minimizar ventana",
     "toggleMaximizeWindow": "Maximizar o restaurar ventana",
     "closeWindow": "Cerrar ventana",
-    "closeTab": "Cerrar {{name}}"
+    "closeTab": "Cerrar {{name}}",
+    "showPreview": "Mostrar vista previa",
+    "hidePreview": "Ocultar vista previa"
   },
   "statusBar": {
     "ready": "Listo",
@@ -203,7 +205,8 @@
     "clipboardImageNoProject": "Abre un proyecto antes de pegar una imagen.",
     "clipboardImageTooLarge": "No se pueden importar imágenes del portapapeles de más de {{limit}}.",
     "reconnect": "Volver a conectar",
-    "reconnecting": "Conectando con {{path}}…"
+    "reconnecting": "Conectando con {{path}}…",
+    "compileNeedsTex": "Abre un archivo .tex para compilar."
   },
   "settings": {
     "title": "Configuración",
@@ -503,7 +506,9 @@
     "insertFigureNeedsTex": "Abre primero un archivo .tex para insertar una figura.",
     "createFailed": "No se pudo crear {{name}}: {{reason}}",
     "renameFailed": "No se pudo cambiar el nombre de {{name}}: {{reason}}",
-    "deleteFailed": "No se pudo eliminar {{name}}: {{reason}}"
+    "deleteFailed": "No se pudo eliminar {{name}}: {{reason}}",
+    "copySshCommand": "Copiar el comando SSH de esta carpeta",
+    "sshCommandCopied": "Comando SSH copiado. Pégalo en una terminal."
   },
   "notesPanel": {
     "openProject": "Abre un proyecto para usar Notas",
@@ -1380,7 +1385,12 @@
     "summary": "{{rows}} filas × {{columns}} columnas",
     "truncated": "Solo se muestran las primeras {{rows}} filas",
     "empty": "Este archivo aún no tiene datos.",
-    "row": "Fila"
+    "row": "Fila",
+    "find": "Filtrar filas",
+    "copyLatex": "Copiar como LaTeX",
+    "copyTooLong": "Filtra hasta {{rows}} filas o menos para copiarlas como tabla.",
+    "copied": "Tabla LaTeX copiada. Necesita el paquete booktabs.",
+    "copyFailed": "No se pudo copiar la tabla."
   },
   "prosePane": {
     "showProse": "Mostrar la vista de prosa",
@@ -1519,5 +1529,10 @@
     "updating": "Actualizando PDF…",
     "refreshFailed": "No se pudo actualizar el PDF. Se conservan tus cambios.",
     "showProblems": "Ver problemas"
+  },
+  "remoteBanner": {
+    "reconnecting": "Se perdió la conexión con {{host}}. Reconectando; el texto sin guardar sigue aquí.",
+    "disconnected": "{{host}} rechazó el inicio de sesión. Revisa tu clave SSH; el texto sin guardar sigue aquí.",
+    "retry": "Conectar ahora"
   }
 }

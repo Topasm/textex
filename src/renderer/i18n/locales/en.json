@@ -57,7 +57,9 @@
     "minimizeWindow": "Minimize window",
     "toggleMaximizeWindow": "Maximize or restore window",
     "closeWindow": "Close window",
-    "closeTab": "Close {{name}}"
+    "closeTab": "Close {{name}}",
+    "showPreview": "Show preview",
+    "hidePreview": "Hide preview"
   },
   "statusBar": {
     "ready": "Ready",
@@ -203,7 +205,8 @@
     "clipboardImageNoProject": "Open a project before pasting an image.",
     "clipboardImageTooLarge": "Clipboard images larger than {{limit}} cannot be imported.",
     "reconnect": "Reconnect",
-    "reconnecting": "Connecting to {{path}}…"
+    "reconnecting": "Connecting to {{path}}…",
+    "compileNeedsTex": "Open a .tex file to compile."
   },
   "settings": {
     "title": "Settings",
@@ -503,7 +506,9 @@
     "insertFigureNeedsTex": "Open a .tex file first to insert a figure.",
     "createFailed": "Could not create {{name}}: {{reason}}",
     "renameFailed": "Could not rename {{name}}: {{reason}}",
-    "deleteFailed": "Could not delete {{name}}: {{reason}}"
+    "deleteFailed": "Could not delete {{name}}: {{reason}}",
+    "copySshCommand": "Copy SSH command for this folder",
+    "sshCommandCopied": "SSH command copied. Paste it into a terminal."
   },
   "notesPanel": {
     "openProject": "Open a project to use Notes",
@@ -1380,7 +1385,12 @@
     "summary": "{{rows}} rows × {{columns}} columns",
     "truncated": "Only the first {{rows}} rows are shown",
     "empty": "This file has no data yet.",
-    "row": "Row"
+    "row": "Row",
+    "find": "Filter rows",
+    "copyLatex": "Copy as LaTeX",
+    "copyTooLong": "Filter to {{rows}} rows or fewer to copy them as a table.",
+    "copied": "LaTeX table copied. It needs the booktabs package.",
+    "copyFailed": "Could not copy the table."
   },
   "prosePane": {
     "showProse": "Show prose view",
@@ -1519,5 +1529,10 @@
     "updating": "Updating PDF…",
     "refreshFailed": "The PDF could not be refreshed. Your source edits are kept.",
     "showProblems": "View problems"
+  },
+  "remoteBanner": {
+    "reconnecting": "Lost the connection to {{host}}. Reconnecting; your unsaved text stays here.",
+    "disconnected": "{{host}} refused the login. Check your SSH key; your unsaved text stays here.",
+    "retry": "Reconnect now"
   }
 }
