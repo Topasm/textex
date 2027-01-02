@@ -23,13 +23,15 @@ use tauri::{ipc::Channel, AppHandle, Emitter, Manager};
 use tokio::{
     io::{AsyncRead, AsyncReadExt, AsyncWriteExt},
     process::{Child, Command},
-    sync::{mpsc, oneshot, watch, Mutex as AsyncMutex},
+    sync::{oneshot, watch, Mutex as AsyncMutex},
     time::timeout,
 };
 
 use crate::{
     error::{AppError, AppResult},
-    remote_protocol::{self, Reply, ReplyPayload, Request, PREAMBLE},
+    remote_protocol::{
+        self, Lane, MessageReader, MessageSender, Reply, ReplyPayload, Request, PREAMBLE,
+    },
 };
 
 const REMOTE_SCHEME: &str = "ssh://";
@@ -119,7 +121,7 @@ struct Connection {
     next_id: AtomicU64,
     /// `None` once the connection ended. Dropping it closes the server's
     /// stdin, which makes the server stop its work and exit.
-    outgoing: Mutex<Option<mpsc::UnboundedSender<Vec<u8>>>>,
+    outgoing: Mutex<Option<MessageSender>>,
     pending: Mutex<HashMap<u64, Pending>>,
     stderr: Arc<Mutex<Vec<u8>>>,
     /// Its sender lives in the reader task, so it closes with the connection.
@@ -451,7 +453,7 @@ impl Connection {
         }
 
         let (running, ended) = watch::channel(());
-        let (outgoing, mut frames) = mpsc::unbounded_channel::<Vec<u8>>();
+        let (outgoing, requests) = remote_protocol::message_queue();
         let connection = Arc::new(Self {
             next_id: AtomicU64::new(1),
             outgoing: Mutex::new(Some(outgoing)),
@@ -460,19 +462,13 @@ impl Connection {
             ended,
         });
         tauri::async_runtime::spawn(async move {
-            while let Some(frame) = frames.recv().await {
-                if remote_protocol::write_frame(&mut stdin, &frame)
-                    .await
-                    .is_err()
-                {
-                    return;
-                }
-            }
+            let _ = requests.run(&mut stdin).await;
         });
         // Weak, so that dropping the last session handle closes the process.
         let reader = Arc::downgrade(&connection);
         tauri::async_runtime::spawn(async move {
-            while let Ok(Some((reply, body))) = remote_protocol::read_frame(&mut stdout).await {
+            let mut replies = MessageReader::new(stdout);
+            while let Ok(Some((reply, body))) = replies.next().await {
                 let (Some(connection), Ok(reply)) =
                     (reader.upgrade(), serde_json::from_slice::<Reply>(&reply))
                 else {
@@ -504,7 +500,7 @@ impl Connection {
         events: Option<Channel<Value>>,
     ) -> RemoteResult<RemoteOutput> {
         let id = self.next_id.fetch_add(1, Ordering::Relaxed);
-        let frame = remote_protocol::encode(
+        let message = remote_protocol::encode(
             &Request {
                 id,
                 command: command.to_owned(),
@@ -513,6 +509,11 @@ impl Connection {
             body,
         )
         .map_err(|error| remote_error(error.to_string()))?;
+        let lane = if command == "write_file_binary" {
+            Lane::Bulk
+        } else {
+            Lane::Urgent
+        };
         let (reply, response) = oneshot::channel();
         let persistent = command == "watch_directory";
         {
@@ -531,7 +532,7 @@ impl Connection {
         }
         let sent = locked(&self.outgoing)?
             .as_ref()
-            .is_some_and(|sender| sender.send(frame).is_ok());
+            .is_some_and(|sender| sender.send(message, lane).is_ok());
         if !sent {
             locked(&self.pending)?.remove(&id);
             return Err(self.disconnected_error().into());
@@ -1041,7 +1042,7 @@ mod tests {
         let mut command = Command::new("sh");
         command.args([
             "-c",
-            "printf 'motd\\n\\nTEXTEX-REMOTE-PROTOCOL 1\\n'; head -c 1 >/dev/null; echo gone >&2",
+            "printf 'motd\\n\\nTEXTEX-REMOTE-PROTOCOL 2\\n'; head -c 1 >/dev/null; echo gone >&2",
         ]);
         let connection = Connection::start(command).await.unwrap();
         let error = timeout(

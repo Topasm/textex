@@ -105,6 +105,10 @@ with the connection.
   project is open it forwards the commands in `FORWARDED`, rejects those in
   `UNAVAILABLE` with `remoteUnsupported`, and runs the rest locally. Add every
   new project command to one of the two lists.
+- Messages travel in two lanes cut into packets (`src-tauri/src/remote_protocol.rs`).
+  Large replies and uploads use the bulk lane, and small messages go between
+  their packets. File-change events stay in the bulk lane, so none arrives
+  before older content of the same file. Large text is compressed.
 - `ssh://host/absolute/path` identifies a project only when opening it and in
   recent projects. Inside the project, paths are ordinary host paths.
 - A dropped connection is re-established in the background with increasing

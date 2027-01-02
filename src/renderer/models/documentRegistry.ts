@@ -26,6 +26,8 @@ interface DocumentEntry {
   diskText: string
   diskGeneration: number
   pendingWrites: Set<DocumentSnapshot>
+  /** Bumped when a save starts and when it ends. */
+  diskWriteCount: number
   /** A failed write may still have reached the disk, as when SSH drops mid-save. */
   unconfirmedText: string | null
 }
@@ -108,6 +110,7 @@ export class DocumentRegistry {
       diskText: text,
       diskGeneration: 0,
       pendingWrites: new Set(),
+      diskWriteCount: 0,
       unconfirmedText: null
     })
     return model.snapshot()
@@ -211,13 +214,20 @@ export class DocumentRegistry {
     )
   }
 
+  /** Changes when a save starts or ends, so a read that overlaps one is noticed. */
+  diskWriteCount(filePath: string): number {
+    return this.#documents.get(normalizeDocumentId(filePath))?.diskWriteCount ?? 0
+  }
+
   /** Tracks a save even if typing continues before its watcher event arrives. */
   beginDiskWrite(filePath: string, snapshot: DocumentSnapshot): (success: boolean) => void {
     const entry = this.#documents.get(normalizeDocumentId(filePath))
     if (!entry || !entry.model.isCurrent(snapshot)) return () => undefined
     const generation = entry.diskGeneration
     entry.pendingWrites.add(snapshot)
+    entry.diskWriteCount += 1
     return (success) => {
+      entry.diskWriteCount += 1
       entry.pendingWrites.delete(snapshot)
       entry.unconfirmedText = success ? null : snapshot.text
       if (success && entry.diskGeneration === generation) entry.diskText = snapshot.text

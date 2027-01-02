@@ -16,11 +16,11 @@ export function beginPendingDiskReload(model: DocumentModel): () => void {
   }
 }
 
-/** Returns null on the normal save path so no unnecessary async gap is added. */
+/**
+ * Waits for the next disk read, even if the file keeps changing after it.
+ * Returns null on the normal save path so no unnecessary async gap is added.
+ */
 export function pendingDiskReload(filePath: string): Promise<void> | null {
   const model = documentRegistry.getModel(filePath)
-  if (!model || !pending.has(model)) return null
-  return (async () => {
-    while (pending.has(model)) await pending.get(model)
-  })()
+  return (model && pending.get(model)) ?? null
 }
