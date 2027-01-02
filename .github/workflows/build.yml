@@ -797,7 +797,7 @@ jobs:
           node -e "const p=require('./release-artifacts/latest.json').platforms; for (const k of ['linux-x86_64','linux-x86_64-appimage','linux-x86_64-deb','darwin-aarch64','windows-x86_64']) if (!p[k]) throw new Error('missing '+k)"
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@c12583777ecdfd3be55c69cf75464299dc01057e # v3
+        uses: softprops/action-gh-release@68548d16fef1848a358cdd0ebde4a2d4e623b261 # v3
         with:
           draft: false
           generate_release_notes: true
