@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DirectoryEntry, ProjectIndexEntry, ProjectIndexSnapshot } from '../../shared/types'
 import {
   affectedDirectoryPath,
-  applyProjectIndexDelta,
+  applyProjectIndexDeltas,
   buildProjectTreeIndex,
   calculateVirtualRowRange,
   flattenVisibleProjectTree,
@@ -67,25 +67,50 @@ describe('projectIndex', () => {
       ]
     }
 
-    const next = applyProjectIndexDelta(snapshot, {
-      generation: 5,
-      removedPaths: ['main.tex'],
-      upserted: [
-        {
-          path: '/project/paper.tex',
-          relativePath: 'paper.tex',
-          parentRelativePath: '',
-          name: 'paper.tex',
-          type: 'file'
-        }
-      ]
-    })
+    const next = applyProjectIndexDeltas(snapshot, [
+      {
+        generation: 5,
+        removedPaths: ['main.tex'],
+        upserted: [
+          {
+            path: '/project/paper.tex',
+            relativePath: 'paper.tex',
+            parentRelativePath: '',
+            name: 'paper.tex',
+            type: 'file'
+          }
+        ]
+      }
+    ])
 
     expect(next?.generation).toBe(5)
     expect(next?.entries.map((entry) => entry.relativePath)).toEqual(['paper.tex'])
     expect(
-      applyProjectIndexDelta(snapshot, { generation: 6, removedPaths: [], upserted: [] })
+      applyProjectIndexDeltas(snapshot, [{ generation: 6, removedPaths: [], upserted: [] }])
     ).toBeNull()
+  })
+
+  it('applies a batch in generation order, whatever order it arrived in', () => {
+    const entry = (name: string): ProjectIndexEntry => ({
+      path: `/project/${name}`,
+      relativePath: name,
+      parentRelativePath: '',
+      name,
+      type: 'file'
+    })
+    const snapshot: ProjectIndexSnapshot = {
+      root: '/project',
+      generation: 1,
+      entries: [entry('main.tex')]
+    }
+    const created = { generation: 2, removedPaths: [], upserted: [entry('a.npy')] }
+    const replaced = { generation: 3, removedPaths: ['a.npy'], upserted: [entry('b.npy')] }
+
+    const next = applyProjectIndexDeltas(snapshot, [replaced, created])
+    expect(next?.generation).toBe(3)
+    expect(next?.entries.map(({ name }) => name)).toEqual(['main.tex', 'b.npy'])
+    expect(applyProjectIndexDeltas(snapshot, [replaced])).toBeNull()
+    expect(applyProjectIndexDeltas(next!, [created, replaced])).toBe(next)
   })
 
   it('preserves the path array for metadata-only content changes', () => {
@@ -103,11 +128,13 @@ describe('projectIndex', () => {
         }
       ]
     }
-    const next = applyProjectIndexDelta(snapshot, {
-      generation: 9,
-      removedPaths: [],
-      upserted: [{ ...snapshot.entries[0], size: 20 }]
-    })
+    const next = applyProjectIndexDeltas(snapshot, [
+      {
+        generation: 9,
+        removedPaths: [],
+        upserted: [{ ...snapshot.entries[0], size: 20 }]
+      }
+    ])
 
     expect(next?.generation).toBe(9)
     expect(next?.entries).toBe(snapshot.entries)

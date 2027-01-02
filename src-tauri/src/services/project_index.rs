@@ -1,5 +1,6 @@
 use std::{
     collections::{HashMap, HashSet, VecDeque},
+    ffi::OsStr,
     io,
     path::{Component, Path, PathBuf},
     sync::{
@@ -323,7 +324,12 @@ impl ProjectIndexState {
             .iter()
             .map(|entry| entry_key(&entry.relative_path))
             .collect::<HashSet<_>>();
-        let removed_keys = if event.event_type == DirectoryChangeType::Rename {
+        // Only a directory has descendants, and looking for them reads every key.
+        let was_directory = index
+            .entries
+            .get(&relative_key)
+            .is_some_and(|entry| entry.entry_type == DirectoryEntryType::Directory);
+        let removed_keys = if was_directory && event.event_type == DirectoryChangeType::Rename {
             index
                 .entries
                 .keys()
@@ -1379,7 +1385,8 @@ fn safe_relative_path(filename: &str) -> Option<PathBuf> {
         .then(|| path.to_path_buf())
 }
 
-fn should_index(relative: &Path) -> bool {
+/// Hidden and generated directories belong to other tools.
+pub(super) fn should_index(relative: &Path) -> bool {
     relative.components().all(|component| {
         let Component::Normal(name) = component else {
             return false;
@@ -1389,6 +1396,12 @@ fn should_index(relative: &Path) -> bool {
         };
         !name.starts_with('.') && !EXCLUDED_DIRECTORIES.contains(&name)
     })
+}
+
+pub(super) fn is_excluded_directory(name: &OsStr) -> bool {
+    EXCLUDED_DIRECTORIES
+        .iter()
+        .any(|excluded| name == *excluded)
 }
 
 fn relative_path_string(path: &Path) -> AppResult<String> {

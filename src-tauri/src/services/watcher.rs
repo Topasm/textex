@@ -1,9 +1,9 @@
 use std::{
     collections::HashMap,
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},
-        Arc, Mutex, MutexGuard,
+        Arc, Mutex, MutexGuard, Weak,
     },
     time::Duration,
 };
@@ -15,21 +15,22 @@ use crate::{
     error::{AppError, AppResult},
     host::{async_runtime::JoinHandle, Channel},
     models::{DirectoryChangeEvent, DirectoryChangeType},
-    services::{filesystem, project_index::ProjectIndexState},
+    services::{
+        filesystem,
+        project_index::{is_excluded_directory, should_index, ProjectIndexState},
+    },
     state::AppState,
 };
 
 const WATCH_BATCH_WINDOW: Duration = Duration::from_millis(100);
 const WATCH_EVENT_QUEUE_CAPACITY: usize = 1_024;
 const WATCH_BATCH_PATH_CAPACITY: usize = 4_096;
-const EXCLUDED_DIRECTORIES: &[&str] = &[
-    "node_modules",
-    ".git",
-    ".hg",
-    ".svn",
-    "__pycache__",
-    ".tectonic",
-];
+/// inotify watches single directories, so a recursive watch there would also
+/// register every directory of an environment such as `.venv` and use up the
+/// user's watch limit. FSEvents and Windows watch a whole tree at once.
+const WATCHES_EACH_DIRECTORY: bool = cfg!(target_os = "linux");
+
+type SharedWatcher = Arc<Mutex<RecommendedWatcher>>;
 
 #[derive(Default)]
 pub struct DirectoryWatcherState {
@@ -37,7 +38,7 @@ pub struct DirectoryWatcherState {
 }
 
 struct ActiveDirectoryWatcher {
-    _watcher: RecommendedWatcher,
+    _watcher: SharedWatcher,
     worker: JoinHandle<()>,
 }
 
@@ -67,29 +68,35 @@ pub async fn watch_directory(
     let root = filesystem::resolve_project_directory(project_state, dir_path).await?;
     let (_, project_epoch, epoch_tracker) = project_state.project_root_epoch()?;
     ensure_project_activation(project_state, &root, project_epoch)?;
-    let worker_root = root.clone();
     let (sender, receiver) = mpsc::channel(WATCH_EVENT_QUEUE_CAPACITY);
     let overflowed = Arc::new(AtomicBool::new(false));
+    let queue_overflowed = Arc::clone(&overflowed);
+    let watcher = notify::recommended_watcher(move |event: notify::Result<Event>| {
+        // Reads are never reported, and must not crowd out the changes.
+        if event.as_ref().is_ok_and(|event| event.kind.is_access()) {
+            return;
+        }
+        if let Err(mpsc::error::TrySendError::Full(_)) = sender.try_send(event) {
+            queue_overflowed.store(true, Ordering::Release);
+        }
+    })
+    .map_err(|error| AppError::Watcher(error.to_string()))?;
+    let watcher = Arc::new(Mutex::new(watcher));
+    add_watches(&watcher, &root, vec![root.clone()]).await?;
     let worker = crate::host::async_runtime::spawn(forward_events(
         receiver,
-        worker_root,
+        Arc::downgrade(&watcher),
+        root.clone(),
         project_epoch,
         epoch_tracker,
         index_state.clone(),
         on_event.clone(),
-        Arc::clone(&overflowed),
+        overflowed,
     ));
-    let mut watcher = notify::recommended_watcher(move |event: notify::Result<Event>| {
-        if let Err(mpsc::error::TrySendError::Full(_)) = sender.try_send(event) {
-            overflowed.store(true, Ordering::Release);
-        }
-    })
-    .map_err(|error| AppError::Watcher(error.to_string()))?;
-
-    if let Err(error) = watcher.watch(&root, RecursiveMode::Recursive) {
-        worker.abort();
-        return Err(AppError::Watcher(error.to_string()));
-    }
+    let installed = ActiveDirectoryWatcher {
+        _watcher: watcher,
+        worker,
+    };
 
     // Installing the watcher is the commit point. Keep the watcher-state lock
     // across the final project epoch check and index-channel registration so
@@ -97,10 +104,7 @@ pub async fn watch_directory(
     // immediately after the lock is released.
     let mut active = watcher_state.lock()?;
     ensure_project_activation(project_state, &root, project_epoch)?;
-    *active = Some(ActiveDirectoryWatcher {
-        _watcher: watcher,
-        worker,
-    });
+    *active = Some(installed);
     if let Err(error) = index_state.set_event_channel(&root, on_event) {
         *active = None;
         return Err(error);
@@ -132,8 +136,70 @@ fn ensure_project_activation(
     }
 }
 
+/// Watches the given directories and everything below them.
+async fn add_watches(
+    watcher: &SharedWatcher,
+    root: &Path,
+    directories: Vec<PathBuf>,
+) -> AppResult<()> {
+    let watcher = Arc::clone(watcher);
+    let root = root.to_path_buf();
+    tokio::task::spawn_blocking(move || {
+        let mut watcher = watcher.lock().map_err(|_| AppError::StatePoisoned)?;
+        for directory in directories {
+            watch_tree(&mut *watcher, &root, directory)
+                .map_err(|error| AppError::Watcher(error.to_string()))?;
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|error| AppError::Watcher(error.to_string()))?
+}
+
+fn watch_tree(watcher: &mut impl Watcher, root: &Path, start: PathBuf) -> notify::Result<()> {
+    if !WATCHES_EACH_DIRECTORY {
+        return watcher.watch(&start, RecursiveMode::Recursive);
+    }
+    let mut pending = vec![start];
+    while let Some(directory) = pending.pop() {
+        // Watching before listing reports anything created in between.
+        if let Err(error) = watcher.watch(&directory, RecursiveMode::NonRecursive) {
+            if directory == root || matches!(error.kind, notify::ErrorKind::MaxFilesWatch) {
+                return Err(error);
+            }
+            // Deleted meanwhile, or not readable by this user.
+            continue;
+        }
+        let Ok(entries) = std::fs::read_dir(&directory) else {
+            continue;
+        };
+        pending.extend(
+            entries
+                .flatten()
+                // Like the project index, this does not follow symbolic links.
+                .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+                .map(|entry| entry.path())
+                .filter(|path| path.strip_prefix(root).is_ok_and(should_index)),
+        );
+    }
+    Ok(())
+}
+
+/// Directories that were created or moved here and are not watched yet.
+fn new_directories(root: &Path, pending: &HashMap<String, DirectoryChangeEvent>) -> Vec<PathBuf> {
+    pending
+        .values()
+        .filter(|event| event.event_type == DirectoryChangeType::Rename)
+        .filter(|event| should_index(Path::new(&event.filename)))
+        .map(|event| root.join(&event.filename))
+        .filter(|path| std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_dir()))
+        .collect()
+}
+
+#[allow(clippy::too_many_arguments)]
 async fn forward_events(
     mut receiver: mpsc::Receiver<notify::Result<Event>>,
+    watcher: Weak<Mutex<RecommendedWatcher>>,
     root: PathBuf,
     project_epoch: u64,
     epoch_tracker: Arc<AtomicU64>,
@@ -167,6 +233,22 @@ async fn forward_events(
         }
 
         batch_overflowed |= overflowed.swap(false, Ordering::AcqRel);
+        if WATCHES_EACH_DIRECTORY {
+            // Before the index reads them, so that it sees every older file.
+            let unwatched = if batch_overflowed {
+                vec![root.clone()]
+            } else {
+                new_directories(&root, &pending)
+            };
+            if !unwatched.is_empty() {
+                let Some(watcher) = watcher.upgrade() else {
+                    return;
+                };
+                if let Err(error) = add_watches(&watcher, &root, unwatched).await {
+                    eprintln!("TextEx could not watch new directories: {error}");
+                }
+            }
+        }
         if batch_overflowed {
             if let Err(error) = index_state
                 .invalidate_after_pending_build(&root, project_epoch, &epoch_tracker)
@@ -236,15 +318,20 @@ fn collect_event(
         if pending.len() >= WATCH_BATCH_PATH_CAPACITY && !pending.contains_key(&filename) {
             return true;
         }
-        pending.insert(
-            filename.clone(),
-            DirectoryChangeEvent {
+        pending
+            .entry(filename.clone())
+            // A later write must not hide that the path was created or moved.
+            .and_modify(|pending| {
+                if event_type == DirectoryChangeType::Rename {
+                    pending.event_type = event_type;
+                }
+            })
+            .or_insert(DirectoryChangeEvent {
                 event_type,
                 filename,
                 index_delta: None,
                 index_invalidated: false,
-            },
-        );
+            });
     }
     false
 }
@@ -270,15 +357,11 @@ fn renderer_event_type(kind: &EventKind) -> Option<DirectoryChangeType> {
     }
 }
 
+/// Hidden files such as `.latexmkrc` are reported, but not the contents of
+/// hidden or excluded directories.
 fn should_ignore(path: &Path) -> bool {
-    path.components().any(|component| {
-        let Component::Normal(name) = component else {
-            return false;
-        };
-        EXCLUDED_DIRECTORIES
-            .iter()
-            .any(|excluded| name == *excluded)
-    })
+    path.parent().is_some_and(|parent| !should_index(parent))
+        || path.file_name().is_some_and(is_excluded_directory)
 }
 
 #[cfg(test)]
@@ -287,7 +370,7 @@ mod tests {
 
     use notify::{
         event::{AccessKind, CreateKind, DataChange, ModifyKind, RemoveKind},
-        Error, EventKind,
+        Error, Event, EventKind,
     };
 
     use crate::models::DirectoryChangeType;
@@ -295,8 +378,8 @@ mod tests {
     use crate::state::AppState;
 
     use super::{
-        collect_event, ensure_project_activation, index_invalidation_event, renderer_event_type,
-        should_ignore,
+        collect_event, ensure_project_activation, index_invalidation_event, new_directories,
+        renderer_event_type, should_ignore,
     };
 
     #[test]
@@ -325,6 +408,9 @@ mod tests {
         assert!(should_ignore(Path::new("chapters/node_modules/cache")));
         assert!(!should_ignore(Path::new("chapters/node_modules-notes.tex")));
         assert!(!should_ignore(Path::new("main.tex")));
+        assert!(should_ignore(Path::new(".git")));
+        assert!(should_ignore(Path::new(".venv/lib/site.py")));
+        assert!(!should_ignore(Path::new("chapters/.latexmkrc")));
     }
 
     #[test]
@@ -359,5 +445,64 @@ mod tests {
             Err(Error::generic("watch queue overflow")),
             &mut HashMap::new(),
         ));
+    }
+
+    #[test]
+    fn a_created_path_stays_created_when_it_is_written_in_the_same_batch() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
+        std::fs::create_dir_all(root.join("runs")).unwrap();
+        std::fs::create_dir_all(root.join(".venv")).unwrap();
+        let mut pending = HashMap::new();
+        for name in ["runs", ".venv"] {
+            for kind in [
+                EventKind::Create(CreateKind::Folder),
+                EventKind::Modify(ModifyKind::Any),
+            ] {
+                let event = Event::new(kind).add_path(root.join(name));
+                assert!(!collect_event(root, Ok(event), &mut pending));
+            }
+        }
+        assert_eq!(pending["runs"].event_type, DirectoryChangeType::Rename);
+        assert_eq!(new_directories(root, &pending), [root.join("runs")]);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn watches_project_directories_but_not_environments_or_links() {
+        use std::path::PathBuf;
+
+        use notify::{Config, EventHandler, RecursiveMode, Watcher, WatcherKind};
+
+        struct Recorder(Vec<PathBuf>);
+        impl Watcher for Recorder {
+            fn new<F: EventHandler>(_: F, _: Config) -> notify::Result<Self> {
+                Ok(Self(Vec::new()))
+            }
+            fn watch(&mut self, path: &Path, mode: RecursiveMode) -> notify::Result<()> {
+                assert_eq!(mode, RecursiveMode::NonRecursive);
+                self.0.push(path.to_path_buf());
+                Ok(())
+            }
+            fn unwatch(&mut self, _: &Path) -> notify::Result<()> {
+                Ok(())
+            }
+            fn kind() -> WatcherKind {
+                WatcherKind::NullWatcher
+            }
+        }
+
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path();
+        for path in ["runs/a", ".venv/lib", "node_modules/x", "code/__pycache__"] {
+            std::fs::create_dir_all(root.join(path)).unwrap();
+        }
+        std::fs::write(root.join("main.tex"), "").unwrap();
+        std::os::unix::fs::symlink(root.join("runs"), root.join("latest")).unwrap();
+        let mut recorder = Recorder(Vec::new());
+        super::watch_tree(&mut recorder, root, root.to_path_buf()).unwrap();
+        recorder.0.sort();
+        let expected = ["", "code", "runs", "runs/a"].map(|path| root.join(path));
+        assert_eq!(recorder.0, expected);
     }
 }
