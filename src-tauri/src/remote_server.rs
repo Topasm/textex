@@ -10,13 +10,13 @@ use std::{
 
 use serde::{de::DeserializeOwned, Serialize};
 use serde_json::{json, Value};
-use tokio::{io::AsyncWriteExt, sync::mpsc, time::timeout};
+use tokio::{io::AsyncWriteExt, time::timeout};
 
 use crate::{
     error::{AppError, AppResult},
     host::{AppHandle, Channel, Manager},
     models::{LatexEngine, SubmissionCheckRequest, SuccessResult},
-    remote_protocol::{self, Reply, ReplyPayload, Request, PREAMBLE},
+    remote_protocol::{self, Lane, MessageReader, Reply, ReplyPayload, Request, PREAMBLE},
     services::{
         compiler,
         filesystem::{self, FileSaveState},
@@ -39,6 +39,8 @@ const TECTONIC_DIRECTORY: &str = "tectonic-0.17.0";
 const LOGIN_ENVIRONMENT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Lets a cancelled compiler be killed and reaped before the process exits.
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(2);
+/// Larger replies let small ones, such as the result of a save, go first.
+const MAX_URGENT_REPLY_BYTES: usize = 64 * 1024;
 const MAX_LISTED_DIRECTORIES: usize = 2_000;
 
 struct Server {
@@ -56,7 +58,7 @@ struct Server {
 }
 
 #[derive(Clone)]
-struct ReplySender(mpsc::UnboundedSender<Vec<u8>>);
+struct ReplySender(remote_protocol::MessageSender);
 
 enum Output {
     Json(Value),
@@ -111,21 +113,18 @@ fn parse_environment_path(environment: &str) -> Option<String> {
 
 async fn serve() -> io::Result<()> {
     let server = Arc::new(Server::new()?);
-    let (sender, mut replies) = mpsc::unbounded_channel::<Vec<u8>>();
+    let (sender, replies) = remote_protocol::message_queue();
     let sender = ReplySender(sender);
     let writer = tokio::spawn(async move {
         let mut stdout = tokio::io::stdout();
         stdout.write_all(PREAMBLE).await?;
         stdout.flush().await?;
-        while let Some(frame) = replies.recv().await {
-            remote_protocol::write_frame(&mut stdout, &frame).await?;
-        }
-        io::Result::Ok(())
+        replies.run(&mut stdout).await
     });
 
-    let mut stdin = tokio::io::stdin();
+    let mut requests = MessageReader::new(tokio::io::stdin());
     let result = loop {
-        match remote_protocol::read_frame(&mut stdin).await {
+        match requests.next().await {
             Ok(Some((request, body))) => match serde_json::from_slice::<Request>(&request) {
                 Ok(request) => {
                     let server = Arc::clone(&server);
@@ -156,15 +155,24 @@ async fn serve() -> io::Result<()> {
 
 impl ReplySender {
     fn send(&self, id: u64, payload: ReplyPayload, body: &[u8]) -> io::Result<()> {
-        let frame = remote_protocol::encode(&Reply { id, payload }, body)?;
-        self.0
-            .send(frame)
-            .map_err(|_| io::ErrorKind::BrokenPipe.into())
+        let reply = remote_protocol::encode(&Reply { id, payload }, body)?;
+        let lane = if reply.len() > MAX_URGENT_REPLY_BYTES {
+            Lane::Bulk
+        } else {
+            Lane::Urgent
+        };
+        self.0.send(reply, lane)
     }
 
-    fn channel<T: Serialize>(&self, id: u64) -> Channel<T> {
-        let sender = self.clone();
-        Channel::new(move |event| sender.send(id, ReplyPayload::Event(event), b""))
+    /// One lane for all events keeps them in order. Progress of a request must
+    /// arrive before its reply. A file change must not arrive before the older
+    /// content of that file, or the client would miss it.
+    fn channel<T: Serialize>(&self, id: u64, lane: Lane) -> Channel<T> {
+        let sender = self.0.clone();
+        Channel::new(move |event| {
+            let payload = ReplyPayload::Event(event);
+            sender.send(remote_protocol::encode(&Reply { id, payload }, b"")?, lane)
+        })
     }
 }
 
@@ -259,7 +267,7 @@ impl Server {
                     &self.watcher,
                     &self.index,
                     &path,
-                    sender.channel(id),
+                    sender.channel(id, Lane::Bulk),
                 )
                 .await?;
                 json_output(SuccessResult::ok())
@@ -393,9 +401,14 @@ impl Server {
             "compile_latex" => {
                 let engine: LatexEngine = args.take("latexEngine")?;
                 let request = args.take("request")?;
-                let response =
-                    compiler::compile_latex(&self.app, state, engine, request, sender.channel(id))
-                        .await?;
+                let response = compiler::compile_latex(
+                    &self.app,
+                    state,
+                    engine,
+                    request,
+                    sender.channel(id, Lane::Urgent),
+                )
+                .await?;
                 self.synctex
                     .register_build_output(&response.compiled_file_path, &response.pdf_path)
                     .await;

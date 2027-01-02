@@ -5,6 +5,7 @@ import { useAutoCompile } from '../../renderer/hooks/useAutoCompile'
 import { useFileOps } from '../../renderer/hooks/useFileOps'
 import { documentRegistry } from '../../renderer/models/documentRegistry'
 import { documentDiskWrite } from '../../renderer/services/documentDiskWrite'
+import { pendingDiskReload } from '../../renderer/services/pendingDiskReloads'
 import { useEditorStore } from '../../renderer/store/useEditorStore'
 import { useSettingsStore } from '../../renderer/store/useSettingsStore'
 import { useProjectStore } from '../../renderer/store/useProjectStore'
@@ -116,18 +117,75 @@ describe('external file reload', () => {
     }
   )
 
-  it('ignores an older disk read after a newer watcher event', async () => {
+  it('shows a file that changes faster than it can be read', async () => {
+    const reads: Array<(text: string) => void> = []
+    vi.mocked(window.api.readFile).mockImplementation(async () => {
+      const read = deferred<string>()
+      reads.push(read.resolve)
+      return { filePath: path, content: await read.promise }
+    })
+    const { result } = renderHook(() => useExternalFileReload('/project'))
+    const changeFor = async (ms: number) => {
+      for (let elapsed = 0; elapsed < ms; elapsed += 50) {
+        act(() => result.current(change))
+        await advance(50)
+      }
+    }
+    // Events that never pause still lead to a read within about a second.
+    await changeFor(1200)
+    expect(reads).toHaveLength(1)
+    await changeFor(1000)
+    expect(reads).toHaveLength(1)
+    await act(async () => reads[0]('row 1'))
+    expect(documentRegistry.snapshot(path)?.text).toBe('row 1')
+
+    // One more read covers every change, after a pause as long as the first.
+    await changeFor(500)
+    expect(reads).toHaveLength(1)
+    await changeFor(1000)
+    expect(reads).toHaveLength(2)
+    await act(async () => reads[1]('row 2'))
+    expect(documentRegistry.snapshot(path)?.text).toBe('row 2')
+    await advance(5000)
+    await act(async () => reads[2]('row 3'))
+    expect(documentRegistry.snapshot(path)?.text).toBe('row 3')
+    await advance(5000)
+    expect(reads).toHaveLength(3)
+  })
+
+  it('lets a save through while the file keeps changing', async () => {
     const first = deferred<{ filePath: string; content: string }>()
     vi.mocked(window.api.readFile).mockReturnValueOnce(first.promise)
     const { result } = renderHook(() => useExternalFileReload('/project'))
     act(() => result.current(change))
     await advance()
     act(() => result.current(change))
+    const waited = vi.fn()
+    void pendingDiskReload(path)?.then(waited)
+    await advance(0)
+    expect(waited).not.toHaveBeenCalled()
+    await act(async () => first.resolve({ filePath: path, content: 'row 1' }))
+    expect(waited).toHaveBeenCalled()
+    // The next read is already known to be needed, so new saves wait for it.
+    expect(pendingDiskReload(path)).not.toBeNull()
     await advance()
-    await act(async () => {
-      first.resolve({ filePath: path, content: 'outdated' })
-    })
     expect(documentRegistry.snapshot(path)?.text).toBe('external')
+    expect(pendingDiskReload(path)).toBeNull()
+  })
+
+  it('does not undo its own save with a read that began before it', async () => {
+    const first = deferred<{ filePath: string; content: string }>()
+    vi.mocked(window.api.readFile).mockReturnValueOnce(first.promise)
+    const { result } = renderHook(() => useExternalFileReload('/project'))
+    act(() => result.current(change))
+    await advance()
+    const snapshot = documentRegistry.snapshot(path)!
+    await documentDiskWrite([{ filePath: path, snapshot }], async () => ({ success: true }))
+    vi.mocked(window.api.readFile).mockResolvedValue({ filePath: path, content: snapshot.text })
+    await act(async () => first.resolve({ filePath: path, content: 'outdated' }))
+    await advance()
+    expect(documentRegistry.snapshot(path)?.text).toBe('original')
+    expect(window.api.readFile).toHaveBeenCalledTimes(2)
   })
 
   it('retries after typing during a read instead of applying a stale result or losing the change', async () => {
