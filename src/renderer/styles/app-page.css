@@ -10,7 +10,7 @@
   color: var(--text-primary);
   background: var(--ui-surface-raised, var(--bg-primary));
   isolation: isolate;
-  animation: app-page-enter 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: app-page-enter var(--motion-base) var(--motion-ease);
 }
 
 .app-page-header {
@@ -62,9 +62,9 @@
   border-radius: var(--ui-radius-control);
   cursor: pointer;
   transition:
-    color 120ms,
-    background-color 120ms,
-    border-color 120ms;
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .app-page-back:hover {

@@ -8,10 +8,12 @@ import {
   MoreVertical,
   Pin,
   RotateCcw,
+  Server,
   Tag,
   Trash2
 } from 'lucide-react'
 import type { RecentProject } from '../../../shared/types'
+import { parseRemoteProject } from '../../../shared/remoteProject'
 import { openProject } from '../../utils/openProject'
 import { logError } from '../../utils/errorMessage'
 import { nativeErrorCode } from '../../../shared/appError'
@@ -334,6 +336,8 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
       <div className="home-recent-list">
         {sortedProjects.map((project, index) => {
           const failure = openFailure?.projectPath === project.path ? openFailure : null
+          const remote = parseRemoteProject(project.path)
+          const ProjectIcon = remote ? Server : FolderOpen
           const recoveryId = `recent-project-recovery-${index}`
           return (
             <div
@@ -343,7 +347,11 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
               <button
                 type="button"
                 className="home-recent-item-open"
-                aria-label={project.title || project.name}
+                aria-label={
+                  remote
+                    ? `${project.title || project.name}, SSH: ${remote.host}`
+                    : project.title || project.name
+                }
                 aria-describedby={failure ? `${recoveryId}-message` : undefined}
                 aria-busy={openingPath === project.path}
                 disabled={openingPath === project.path}
@@ -354,31 +362,39 @@ export function RecentProjectList({ recentProjects, setRecentProjects }: RecentP
                     <Pin size={ICON_SIZE.micro} />
                   </span>
                 )}
-                <FolderOpen size={ICON_SIZE.prominent} className="home-recent-item-icon" />
+                <ProjectIcon size={ICON_SIZE.prominent} className="home-recent-item-icon" />
                 <span className="home-recent-item-info">
                   <span className="home-recent-item-title">{project.title || project.name}</span>
                   <span className="home-recent-item-folder" title={project.path}>
-                    {project.path}
+                    {remote?.path ?? project.path}
                   </span>
                 </span>
                 <span className="home-recent-item-meta">
+                  {remote && <span className="home-recent-item-host">{remote.host}</span>}
+                  {project.tag && <span className="home-recent-item-tag">{project.tag}</span>}
                   <span className="home-recent-item-date">
                     {openingPath === project.path
                       ? t('recentProjects.opening')
                       : formatRelativeDate(project.lastOpened, t)}
                   </span>
-                  {project.tag && <span className="home-recent-item-tag">{project.tag}</span>}
                 </span>
               </button>
 
               <div
                 className="home-recent-item-menu-wrapper"
                 ref={menuOpenPath === project.path ? menuRef : undefined}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Escape' || menuOpenPath !== project.path) return
+                  event.stopPropagation()
+                  setMenuOpenPath(null)
+                  event.currentTarget.querySelector('button')?.focus()
+                }}
               >
                 <button
                   className="home-recent-item-menu-btn"
                   onClick={(e) => handleToggleMenu(e, project.path)}
                   aria-label={t('recentProjects.moreActions')}
+                  aria-expanded={menuOpenPath === project.path}
                   title={t('recentProjects.moreActions')}
                 >
                   <MoreVertical size={ICON_SIZE.compact} />

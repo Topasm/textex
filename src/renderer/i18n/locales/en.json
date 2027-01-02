@@ -104,7 +104,9 @@
     "openRemoteFolder": "Open over SSH",
     "learnTextEx": "Learn TextEx",
     "newBlankProject": "New Blank Project",
-    "newFromTemplate": "New from Template"
+    "newFromTemplate": "New from Template",
+    "open": "Open",
+    "start": "Start new"
   },
   "remoteProject": {
     "title": "Open a folder over SSH",
@@ -508,7 +510,8 @@
     "renameFailed": "Could not rename {{name}}: {{reason}}",
     "deleteFailed": "Could not delete {{name}}: {{reason}}",
     "copySshCommand": "Copy SSH command for this folder",
-    "sshCommandCopied": "SSH command copied. Paste it into a terminal."
+    "sshCommandCopied": "SSH command copied. Paste it into a terminal.",
+    "label": "Project files"
   },
   "notesPanel": {
     "openProject": "Open a project to use Notes",
@@ -1534,5 +1537,12 @@
     "reconnecting": "Lost the connection to {{host}}. Reconnecting; your unsaved text stays here.",
     "disconnected": "{{host}} refused the login. Check your SSH key; your unsaved text stays here.",
     "retry": "Reconnect now"
+  },
+  "confirm": {
+    "unsavedDocument": "{{count}} open document has unsaved changes.",
+    "unsavedDocuments": "{{count}} open documents have unsaved changes.",
+    "unsavedProfile": "The research profile has unsaved changes.",
+    "discardAndContinue": "Discard them and continue?",
+    "closeDocument": "{{name}} has unsaved changes. Discard them and close?"
   }
 }

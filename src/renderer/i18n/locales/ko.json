@@ -104,7 +104,9 @@
     "openRemoteFolder": "SSH로 열기",
     "learnTextEx": "TextEx 배우기",
     "newBlankProject": "새 빈 프로젝트",
-    "newFromTemplate": "템플릿에서 새로 만들기"
+    "newFromTemplate": "템플릿에서 새로 만들기",
+    "open": "열기",
+    "start": "새로 시작"
   },
   "remoteProject": {
     "title": "SSH로 폴더 열기",
@@ -508,7 +510,8 @@
     "renameFailed": "{{name}}의 이름을 바꾸지 못했습니다: {{reason}}",
     "deleteFailed": "{{name}}을(를) 삭제하지 못했습니다: {{reason}}",
     "copySshCommand": "이 폴더로 접속하는 SSH 명령 복사",
-    "sshCommandCopied": "SSH 명령을 복사했습니다. 터미널에 붙여 넣으세요."
+    "sshCommandCopied": "SSH 명령을 복사했습니다. 터미널에 붙여 넣으세요.",
+    "label": "프로젝트 파일"
   },
   "notesPanel": {
     "openProject": "노트를 사용하려면 프로젝트를 여세요",
@@ -1534,5 +1537,12 @@
     "reconnecting": "{{host}} 연결이 끊겨 다시 연결하는 중입니다. 저장하지 않은 글은 그대로 있습니다.",
     "disconnected": "{{host}}에서 로그인을 거부했습니다. SSH 키를 확인하세요. 저장하지 않은 글은 그대로 있습니다.",
     "retry": "지금 연결"
+  },
+  "confirm": {
+    "unsavedDocument": "저장하지 않은 문서가 {{count}}개 있습니다.",
+    "unsavedDocuments": "저장하지 않은 문서가 {{count}}개 있습니다.",
+    "unsavedProfile": "연구 프로필에 저장하지 않은 내용이 있습니다.",
+    "discardAndContinue": "저장하지 않은 내용을 버리고 계속할까요?",
+    "closeDocument": "{{name}}에 저장하지 않은 내용이 있습니다. 버리고 닫을까요?"
   }
 }

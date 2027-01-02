@@ -1,0 +1,271 @@
+/* File Tree */
+.file-tree {
+  padding: 0 0 var(--space-8);
+}
+
+.file-tree-virtualized {
+  height: 100%;
+  min-height: 0;
+  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* The virtual viewport below owns the gutter instead. */
+  scrollbar-gutter: auto;
+}
+
+.file-tree-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.file-tree-virtual-space {
+  position: relative;
+  width: 100%;
+}
+
+.file-tree-virtual-window {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.file-tree-virtual-row,
+.file-tree-virtual-row > .file-tree-item {
+  box-sizing: border-box;
+}
+
+.file-tree-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 3px var(--space-12);
+  font-size: var(--font-base);
+  cursor: pointer;
+  transition: background-color var(--motion-fast);
+  min-width: 0;
+}
+
+.file-tree-item.is-directory {
+  position: relative;
+}
+
+.file-tree-item:hover {
+  background-color: var(--sidebar-hover);
+}
+
+.file-tree-item.selected {
+  background-color: var(--sidebar-selected);
+}
+
+.file-tree-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.file-tree-icon svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+.file-tree-icon-folder,
+.file-tree-icon-folder-open {
+  color: #7f8ea3;
+}
+
+.file-tree-icon-tex {
+  color: #9a6a42;
+}
+
+.file-tree-icon-bib {
+  color: #5b6f8f;
+}
+
+.file-tree-icon-pdf {
+  color: #b85c4a;
+}
+
+.file-tree-icon-image {
+  color: #7a8f62;
+}
+
+.file-tree-icon-style {
+  color: #8a7a66;
+}
+
+.file-tree-disclosure,
+.file-tree-disclosure-spacer {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.file-tree-disclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-kbd);
+  cursor: pointer;
+  border-radius: var(--ui-radius-control);
+  transition:
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    transform var(--motion-fast);
+}
+
+.file-tree-disclosure:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-hover);
+}
+
+.file-tree-disclosure.expanded .file-tree-disclosure-icon {
+  transform: rotate(90deg);
+}
+
+.file-tree-disclosure-icon {
+  width: 12px;
+  height: 12px;
+  display: block;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+/*
+ * A flex item defaults to `min-width: auto`, so without this the name refuses
+ * to shrink below the widest unbreakable part of the file name: the row grows
+ * past the sidebar, the name wraps onto a second line, and the hover actions
+ * end up sitting on top of it.
+ */
+.file-tree-name {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-tree-children {
+  position: relative;
+}
+
+.file-tree-children::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 2px;
+  left: 18px;
+  width: 1px;
+  background: color-mix(in srgb, var(--file-tree-indent) 65%, transparent);
+}
+
+.file-tree-git {
+  margin-left: auto;
+  font-size: var(--font-xs);
+  flex-shrink: 0;
+  padding-left: var(--space-4);
+}
+
+.file-tree-git.added {
+  color: var(--git-added);
+}
+
+.file-tree-git.modified {
+  color: var(--git-modified);
+}
+
+.file-tree-git.deleted {
+  color: var(--git-deleted);
+}
+
+.file-tree-git.untracked {
+  color: var(--git-untracked);
+}
+
+.file-tree-header {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-8);
+  border-bottom: 1px solid var(--border);
+}
+
+.file-tree-header-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-subtle);
+  color: var(--text-secondary);
+  font-size: var(--font-md);
+  padding: 1px var(--space-6);
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.file-tree-header-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.file-tree-actions {
+  margin-left: auto;
+  display: none;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.file-tree-item:hover .file-tree-actions {
+  display: flex;
+}
+
+.file-tree-action-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  padding: 0 3px;
+  cursor: pointer;
+  line-height: 1;
+  border-radius: var(--ui-radius-subtle);
+}
+
+.file-tree-action-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.file-tree-delete-btn:hover {
+  color: var(--error);
+}
+
+.file-tree-item.draggable-image {
+  cursor: grab;
+}
+
+.file-tree-item.draggable-image:active {
+  opacity: 0.6;
+  cursor: grabbing;
+}
+
+.file-tree-name-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--accent);
+  border-radius: var(--ui-radius-subtle);
+  color: var(--text-primary);
+  font-size: var(--font-base);
+  padding: 1px var(--space-4);
+  outline: none;
+  font-family: inherit;
+}

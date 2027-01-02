@@ -6,7 +6,8 @@ import { documentRegistry } from '../models/documentRegistry'
 import { useEditorStore } from '../store/useEditorStore'
 import { useNotificationStore } from '../store/useNotificationStore'
 import { useProjectStore } from '../store/useProjectStore'
-import { errorMessage, logError } from '../utils/errorMessage'
+import { logError } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import type { GitLogEntry, HistoryItem } from '../../shared/types'
 import { ICON_SIZE } from './ui/IconSystem'
 
@@ -145,7 +146,7 @@ export function TimelinePanel() {
         logError('TimelinePanel:loadSnapshot', err)
         useNotificationStore.getState().pushNotification({
           id: 'timeline-restore-failed',
-          message: t('timelinePanel.restoreFailed', { reason: errorMessage(err) }),
+          message: t('timelinePanel.restoreFailed', { reason: describeNativeError(err) }),
           tone: 'error'
         })
       }

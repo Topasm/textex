@@ -1,0 +1,203 @@
+/* Template Gallery */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-exclusive-modal, 1000);
+  background-color: var(--modal-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background-color: var(--modal-bg);
+  border-radius: var(--ui-radius-large);
+  padding: var(--space-24);
+  max-width: 700px;
+  width: 90%;
+  max-height: 80vh;
+  overflow: auto;
+  box-shadow: 0 8px 32px var(--shadow-color);
+}
+
+.modal h2 {
+  font-size: var(--font-2xl);
+  margin-bottom: var(--space-4);
+  color: var(--text-primary);
+}
+
+.modal p {
+  font-size: var(--font-base);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-16);
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-12);
+}
+
+.template-card {
+  padding: var(--space-16);
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--ui-radius-panel);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-base),
+    border-color var(--motion-base);
+}
+
+.template-card:hover {
+  background-color: var(--card-hover);
+  border-color: var(--accent);
+}
+
+.template-card h3 {
+  font-size: var(--font-lg);
+  margin-bottom: var(--space-4);
+  color: var(--text-primary);
+}
+
+.template-card p {
+  font-size: var(--font-md);
+  color: var(--text-secondary);
+  margin-bottom: 0;
+}
+
+.template-card {
+  position: relative;
+}
+
+.template-card-delete {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: var(--ui-radius-control);
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-size: var(--font-md);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--motion-base),
+    background-color var(--motion-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.template-card:hover .template-card-delete {
+  opacity: 1;
+}
+
+.template-card-delete:hover {
+  background: var(--error);
+  color: white;
+}
+
+.template-actions {
+  display: flex;
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
+}
+
+.template-action-btn {
+  padding: var(--space-6) 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: var(--font-base);
+  cursor: pointer;
+  transition: background-color var(--motion-base);
+}
+
+.template-action-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.template-action-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.template-section-label {
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin: var(--space-16) 0 var(--space-8);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.template-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-8) var(--space-12);
+  margin-bottom: var(--space-12);
+  background: rgba(244, 71, 71, 0.15);
+  border: 1px solid var(--error);
+  border-radius: var(--ui-radius-control);
+  color: var(--error);
+  font-size: var(--font-base);
+}
+
+.template-error button {
+  background: none;
+  border: none;
+  color: var(--error);
+  cursor: pointer;
+  font-size: var(--font-xl);
+  padding: 0 0 0 var(--space-8);
+}
+
+.template-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+  padding: var(--space-12);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-panel);
+}
+
+.template-add-form input,
+.template-add-form textarea {
+  padding: var(--space-8) 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: var(--font-base);
+  font-family: inherit;
+  resize: vertical;
+}
+
+.template-add-form input:focus,
+.template-add-form textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.modal-close {
+  float: right;
+  background: none;
+  border: none;
+  font-size: var(--font-3xl);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  color: var(--text-primary);
+}

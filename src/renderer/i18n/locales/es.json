@@ -104,7 +104,9 @@
     "openRemoteFolder": "Abrir por SSH",
     "learnTextEx": "Aprender TextEx",
     "newBlankProject": "Nuevo proyecto en blanco",
-    "newFromTemplate": "Nuevo desde plantilla"
+    "newFromTemplate": "Nuevo desde plantilla",
+    "open": "Abrir",
+    "start": "Empezar"
   },
   "remoteProject": {
     "title": "Abrir una carpeta por SSH",
@@ -508,7 +510,8 @@
     "renameFailed": "No se pudo cambiar el nombre de {{name}}: {{reason}}",
     "deleteFailed": "No se pudo eliminar {{name}}: {{reason}}",
     "copySshCommand": "Copiar el comando SSH de esta carpeta",
-    "sshCommandCopied": "Comando SSH copiado. Pégalo en una terminal."
+    "sshCommandCopied": "Comando SSH copiado. Pégalo en una terminal.",
+    "label": "Archivos del proyecto"
   },
   "notesPanel": {
     "openProject": "Abre un proyecto para usar Notas",
@@ -1534,5 +1537,12 @@
     "reconnecting": "Se perdió la conexión con {{host}}. Reconectando; el texto sin guardar sigue aquí.",
     "disconnected": "{{host}} rechazó el inicio de sesión. Revisa tu clave SSH; el texto sin guardar sigue aquí.",
     "retry": "Conectar ahora"
+  },
+  "confirm": {
+    "unsavedDocument": "{{count}} documento abierto tiene cambios sin guardar.",
+    "unsavedDocuments": "{{count}} documentos abiertos tienen cambios sin guardar.",
+    "unsavedProfile": "El perfil de investigación tiene cambios sin guardar.",
+    "discardAndContinue": "¿Descartar los cambios y continuar?",
+    "closeDocument": "{{name}} tiene cambios sin guardar. ¿Descartarlos y cerrar?"
   }
 }

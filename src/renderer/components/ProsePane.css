@@ -230,8 +230,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .prose-pane__sync-dot {
     transition:
-      color 120ms ease,
-      transform 120ms ease;
+      color var(--motion-fast) var(--motion-ease),
+      transform var(--motion-fast) var(--motion-ease);
   }
 
   .prose-pane__sync--syncing .prose-pane__sync-dot {

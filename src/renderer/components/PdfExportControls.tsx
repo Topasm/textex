@@ -6,7 +6,7 @@ import { flushPendingDocumentEdits } from '../services/pendingDocumentEdits'
 import { useCompileStore } from '../store/useCompileStore'
 import { useEditorStore } from '../store/useEditorStore'
 import { useNotificationStore } from '../store/useNotificationStore'
-import { errorMessage } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import { ICON_SIZE } from './ui/IconSystem'
 
 export function PdfExportControls() {
@@ -76,7 +76,7 @@ export function PdfExportControls() {
     } catch (error) {
       if (stillCurrent()) {
         notify({
-          message: t('pdfExport.failed', { reason: errorMessage(error) }),
+          message: t('pdfExport.failed', { reason: describeNativeError(error) }),
           tone: 'error'
         })
       }

@@ -47,7 +47,8 @@ import { runtimePerformance } from '../services/runtimePerformance'
 import { documentRegistry } from '../models/documentRegistry'
 import { isFeatureEnabled } from '../utils/featureFlags'
 import { documentLanguage, isLatexDocument } from '../../shared/documentLanguage'
-import { errorMessage, logError } from '../utils/errorMessage'
+import { logError } from '../utils/errorMessage'
+import { describeNativeError } from '../services/nativeErrors'
 import { LoadingFallback } from './LoadingFallback'
 import {
   clearResearchProfileDraft,
@@ -542,7 +543,9 @@ function EditorPane() {
               logError('ReferenceDrop:addReference', error)
               pushNotification({
                 id: 'reference-drop:add-failed',
-                message: t('notifications.referenceDropFailed', { reason: errorMessage(error) }),
+                message: t('notifications.referenceDropFailed', {
+                  reason: describeNativeError(error)
+                }),
                 tone: 'error'
               })
             }

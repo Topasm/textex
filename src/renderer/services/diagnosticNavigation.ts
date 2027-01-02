@@ -4,7 +4,7 @@ import { normalizeDocumentId } from '../models/documentRegistry'
 import { useEditorStore } from '../store/useEditorStore'
 import { useNotificationStore } from '../store/useNotificationStore'
 import { useProjectStore } from '../store/useProjectStore'
-import { errorMessage } from '../utils/errorMessage'
+import { describeNativeError } from './nativeErrors'
 
 const DIAGNOSTIC_NAVIGATION_NOTIFICATION_ID = 'diagnostic-navigation-failed'
 const EDITOR_SWITCH_DELAY_MS = 50
@@ -134,7 +134,7 @@ function showNavigationError(filePath: string, error: unknown): void {
     tone: 'error',
     message: i18n.t('recentProjects.openFailed', {
       path: filePath || '(unknown)',
-      reason: errorMessage(error)
+      reason: describeNativeError(error)
     })
   })
 }

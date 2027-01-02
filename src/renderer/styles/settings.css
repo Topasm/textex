@@ -40,10 +40,10 @@
   border: 1px solid var(--ui-border-strong, var(--border));
   border-radius: var(--ui-radius-panel);
   transition:
-    color 140ms,
-    background-color 140ms,
-    border-color 140ms,
-    box-shadow 140ms;
+    color var(--motion-base),
+    background-color var(--motion-base),
+    border-color var(--motion-base),
+    box-shadow var(--motion-base);
 }
 
 .settings-search:focus-within {
@@ -127,8 +127,8 @@
   opacity: 0;
   transform: scaleY(0.55);
   transition:
-    opacity 120ms,
-    transform 120ms;
+    opacity var(--motion-fast),
+    transform var(--motion-fast);
 }
 
 .settings-tab.active {
@@ -375,8 +375,8 @@
   cursor: pointer;
   font-size: var(--font-md);
   transition:
-    background-color 0.15s,
-    color 0.15s;
+    background-color var(--motion-base),
+    color var(--motion-base);
 }
 
 .settings-segmented-control button:not(:last-child) {
@@ -403,9 +403,9 @@
   font: inherit;
   font-size: var(--font-base);
   transition:
-    color 120ms,
-    background-color 120ms,
-    border-color 120ms;
+    color var(--motion-fast),
+    background-color var(--motion-fast),
+    border-color var(--motion-fast);
 }
 
 .settings-secondary-button:hover {

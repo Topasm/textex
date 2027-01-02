@@ -3,7 +3,9 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const root = process.cwd()
-const baseStyles = readFileSync(resolve(root, 'src/renderer/styles/index.css'), 'utf8')
+const baseStyles = ['index', 'file-tree', 'template-gallery', 'home', 'notes-panel']
+  .map((name) => readFileSync(resolve(root, `src/renderer/styles/${name}.css`), 'utf8'))
+  .join('\n')
 const loadingStyles = readFileSync(
   resolve(root, 'src/renderer/components/LoadingFallback.css'),
   'utf8'

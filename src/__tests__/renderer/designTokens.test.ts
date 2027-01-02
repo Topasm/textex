@@ -83,6 +83,20 @@ describe('design tokens', () => {
     expect(offScale).toEqual([])
   })
 
+  it('keeps short transitions on the motion scale', () => {
+    const offScale: string[] = []
+    for (const file of styleSheets(styleRoot)) {
+      if (SELF_CONTAINED.has(file.split('/').pop()!)) continue
+      const source = readFileSync(file, 'utf8')
+      for (const [declaration] of source.matchAll(/(?<![\w-])transition:[^;{}]*;/gu)) {
+        // Exits that a script waits for use `ease-in` and the length in constants.ts.
+        if (/(?<![\w.-])[\d.]*[1-9]\d*m?s\b/u.test(declaration) && !declaration.includes('ease-in'))
+          offScale.push(`${relative(process.cwd(), file)} ${declaration.replace(/\s+/gu, ' ')}`)
+      }
+    }
+    expect(offScale).toEqual([])
+  })
+
   it('only references tokens that some stylesheet or inline style defines', () => {
     const sheets = styleSheets(styleRoot)
     const defined = new Set<string>()

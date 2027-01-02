@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { describeNativeError } from '../../services/nativeErrors'
 import { useTranslation } from 'react-i18next'
 import type { TectonicCacheStatus } from '../../../shared/types'
 import { SettingsHighlight } from './SettingsSearch'
@@ -9,10 +10,6 @@ function formatBytes(bytes: number): string {
   const unit = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
   const value = bytes / 1024 ** unit
   return `${value.toLocaleString(undefined, { maximumFractionDigits: unit === 0 ? 0 : 1 })} ${units[unit]}`
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export function TectonicCacheSettings() {
@@ -31,7 +28,7 @@ export function TectonicCacheSettings() {
       const next = await window.api.tectonicCacheStatus()
       if (generation.current === request) setStatus(next)
     } catch (cause) {
-      if (generation.current === request) setError(errorMessage(cause))
+      if (generation.current === request) setError(describeNativeError(cause))
     } finally {
       if (generation.current === request) setLoading(false)
     }
@@ -53,7 +50,7 @@ export function TectonicCacheSettings() {
       const next = await window.api.tectonicCacheReset()
       if (generation.current === request) setStatus(next)
     } catch (cause) {
-      if (generation.current === request) setError(errorMessage(cause))
+      if (generation.current === request) setError(describeNativeError(cause))
     } finally {
       if (generation.current === request) setResetting(false)
     }

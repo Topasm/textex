@@ -104,7 +104,9 @@
     "openRemoteFolder": "Ouvrir via SSH",
     "learnTextEx": "Découvrir TextEx",
     "newBlankProject": "Nouveau projet vide",
-    "newFromTemplate": "Nouveau à partir d'un modèle"
+    "newFromTemplate": "Nouveau à partir d'un modèle",
+    "open": "Ouvrir",
+    "start": "Commencer"
   },
   "remoteProject": {
     "title": "Ouvrir un dossier via SSH",
@@ -508,7 +510,8 @@
     "renameFailed": "Impossible de renommer {{name}} : {{reason}}",
     "deleteFailed": "Impossible de supprimer {{name}} : {{reason}}",
     "copySshCommand": "Copier la commande SSH de ce dossier",
-    "sshCommandCopied": "Commande SSH copiée. Collez-la dans un terminal."
+    "sshCommandCopied": "Commande SSH copiée. Collez-la dans un terminal.",
+    "label": "Fichiers du projet"
   },
   "notesPanel": {
     "openProject": "Ouvrez un projet pour utiliser Notes",
@@ -1534,5 +1537,12 @@
     "reconnecting": "Connexion à {{host}} perdue. Reconnexion en cours ; votre texte non enregistré reste ici.",
     "disconnected": "{{host}} a refusé la connexion. Vérifiez votre clé SSH ; votre texte non enregistré reste ici.",
     "retry": "Se connecter"
+  },
+  "confirm": {
+    "unsavedDocument": "{{count}} document ouvert contient des modifications non enregistrées.",
+    "unsavedDocuments": "{{count}} documents ouverts contiennent des modifications non enregistrées.",
+    "unsavedProfile": "Le profil de recherche contient des modifications non enregistrées.",
+    "discardAndContinue": "Abandonner les modifications et continuer ?",
+    "closeDocument": "{{name}} contient des modifications non enregistrées. Les abandonner et fermer ?"
   }
 }

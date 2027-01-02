@@ -53,9 +53,9 @@
     pointer-events: none;
     transform: translateY(-2px);
     transition:
-      max-height 140ms ease,
-      opacity 100ms ease,
-      transform 140ms ease;
+      max-height var(--motion-base) var(--motion-ease),
+      opacity var(--motion-fast) var(--motion-ease),
+      transform var(--motion-base) var(--motion-ease);
   }
 
   .reference-card:hover .reference-card-actions,

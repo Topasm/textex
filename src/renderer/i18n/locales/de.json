@@ -104,7 +104,9 @@
     "openRemoteFolder": "Über SSH öffnen",
     "learnTextEx": "TextEx kennenlernen",
     "newBlankProject": "Neues leeres Projekt",
-    "newFromTemplate": "Neu aus Vorlage"
+    "newFromTemplate": "Neu aus Vorlage",
+    "open": "Öffnen",
+    "start": "Neu beginnen"
   },
   "remoteProject": {
     "title": "Ordner über SSH öffnen",
@@ -508,7 +510,8 @@
     "renameFailed": "{{name}} konnte nicht umbenannt werden: {{reason}}",
     "deleteFailed": "{{name}} konnte nicht gelöscht werden: {{reason}}",
     "copySshCommand": "SSH-Befehl für diesen Ordner kopieren",
-    "sshCommandCopied": "SSH-Befehl kopiert. Fügen Sie ihn in ein Terminal ein."
+    "sshCommandCopied": "SSH-Befehl kopiert. Fügen Sie ihn in ein Terminal ein.",
+    "label": "Projektdateien"
   },
   "notesPanel": {
     "openProject": "Öffnen Sie ein Projekt, um Notizen zu nutzen",
@@ -1534,5 +1537,12 @@
     "reconnecting": "Verbindung zu {{host}} unterbrochen. Sie wird wiederhergestellt; nicht gespeicherter Text bleibt erhalten.",
     "disconnected": "{{host}} hat die Anmeldung abgelehnt. Prüfen Sie Ihren SSH-Schlüssel; nicht gespeicherter Text bleibt erhalten.",
     "retry": "Jetzt verbinden"
+  },
+  "confirm": {
+    "unsavedDocument": "{{count}} geöffnetes Dokument hat ungespeicherte Änderungen.",
+    "unsavedDocuments": "{{count}} geöffnete Dokumente haben ungespeicherte Änderungen.",
+    "unsavedProfile": "Das Forschungsprofil hat ungespeicherte Änderungen.",
+    "discardAndContinue": "Änderungen verwerfen und fortfahren?",
+    "closeDocument": "{{name}} hat ungespeicherte Änderungen. Verwerfen und schließen?"
   }
 }

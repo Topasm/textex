@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import { documentRegistry } from '../models/documentRegistry'
 import { useEditorStore } from '../store/useEditorStore'
 import { useUiStore } from '../store/useUiStore'
@@ -17,7 +18,7 @@ export function closeEditorTab(filePath: string): boolean {
   const model = documentRegistry.getModel(filePath)
   if (
     model?.isDirty &&
-    !window.confirm(`"${fileName(filePath)}" has unsaved changes. Discard them and close?`)
+    !window.confirm(i18n.t('confirm.closeDocument', { name: fileName(filePath) }))
   ) {
     return false
   }

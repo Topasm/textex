@@ -117,8 +117,8 @@
   scroll-margin-top: 82px;
   border-radius: var(--ui-radius-control);
   transition:
-    background-color 120ms ease,
-    box-shadow 120ms ease;
+    background-color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease);
 }
 
 .prose-preview__block::before {
@@ -133,8 +133,8 @@
   opacity: 0;
   transform: scaleY(0.65);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
 }
 
 .prose-preview__block:hover {
@@ -170,8 +170,8 @@
   opacity: 0;
   transform: translateY(2px);
   transition:
-    opacity 120ms ease,
-    transform 120ms ease;
+    opacity var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
 }
 
 .prose-preview__block:hover > .prose-preview__edit,

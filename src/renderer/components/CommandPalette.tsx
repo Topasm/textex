@@ -3,6 +3,7 @@ import { searchProjectFiles } from '../services/projectIndex'
 import { openProjectFile } from '../services/quickOpen'
 import type { ShortcutBinding } from '../../shared/appCommandManifest'
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { trapTab } from './ui/focusTrap'
 import { ICON_SIZE } from './ui/IconSystem'
 import { CornerDownLeft, Search, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -44,12 +45,6 @@ const DEFAULT_CONTEXT: CommandPaletteContext = Object.freeze({
   pdf: true,
   project: true
 })
-
-const FOCUSABLE_SELECTOR = [
-  'button:not([disabled])',
-  'input:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])'
-].join(',')
 
 export function CommandPalette({
   isOpen,
@@ -120,30 +115,7 @@ export function CommandPalette({
         return
       }
 
-      if (event.key !== 'Tab') return
-      const dialog = dialogRef.current
-      if (!dialog) return
-
-      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
-      const first = focusable[0]
-      const last = focusable.at(-1)
-      if (!first || !last) {
-        event.preventDefault()
-        dialog.focus()
-        return
-      }
-
-      if (!dialog.contains(document.activeElement)) {
-        event.preventDefault()
-        if (event.shiftKey) last.focus()
-        else first.focus()
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first.focus()
-      }
+      trapTab(event, dialogRef.current)
     }
 
     document.addEventListener('keydown', handleDocumentKeyDown)

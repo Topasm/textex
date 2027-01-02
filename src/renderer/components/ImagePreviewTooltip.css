@@ -5,7 +5,7 @@
   max-width: 280px;
   border-radius: var(--ui-radius-panel);
   overflow: hidden;
-  animation: image-preview-fade-in 0.15s ease-out;
+  animation: image-preview-fade-in var(--motion-base) var(--motion-ease);
   box-shadow: var(--ui-shadow-popover, 0 4px 14px rgba(0, 0, 0, 0.2));
   border: 1px solid var(--ui-border-strong, var(--border));
   background: var(--ui-surface-raised, var(--bg-secondary));

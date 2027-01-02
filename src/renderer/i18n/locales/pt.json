@@ -104,7 +104,9 @@
     "openRemoteFolder": "Abrir por SSH",
     "learnTextEx": "Aprender TextEx",
     "newBlankProject": "Novo projeto em branco",
-    "newFromTemplate": "Novo a partir de modelo"
+    "newFromTemplate": "Novo a partir de modelo",
+    "open": "Abrir",
+    "start": "Começar"
   },
   "remoteProject": {
     "title": "Abrir uma pasta por SSH",
@@ -508,7 +510,8 @@
     "renameFailed": "Não foi possível renomear {{name}}: {{reason}}",
     "deleteFailed": "Não foi possível excluir {{name}}: {{reason}}",
     "copySshCommand": "Copiar o comando SSH desta pasta",
-    "sshCommandCopied": "Comando SSH copiado. Cole-o em um terminal."
+    "sshCommandCopied": "Comando SSH copiado. Cole-o em um terminal.",
+    "label": "Arquivos do projeto"
   },
   "notesPanel": {
     "openProject": "Abra um projeto para usar Notas",
@@ -1534,5 +1537,12 @@
     "reconnecting": "A conexão com {{host}} caiu. Reconectando; o texto não salvo continua aqui.",
     "disconnected": "{{host}} recusou o login. Verifique sua chave SSH; o texto não salvo continua aqui.",
     "retry": "Conectar agora"
+  },
+  "confirm": {
+    "unsavedDocument": "{{count}} documento aberto tem alterações não salvas.",
+    "unsavedDocuments": "{{count}} documentos abertos têm alterações não salvas.",
+    "unsavedProfile": "O perfil de pesquisa tem alterações não salvas.",
+    "discardAndContinue": "Descartar as alterações e continuar?",
+    "closeDocument": "{{name}} tem alterações não salvas. Descartar e fechar?"
   }
 }

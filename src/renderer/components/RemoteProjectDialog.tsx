@@ -4,6 +4,7 @@ import { CornerLeftUp, Folder } from 'lucide-react'
 import type { RemoteDirectoryListing } from '../../shared/types'
 import { parseRemoteProject, remoteProjectIdentity } from '../../shared/remoteProject'
 import { hasNativeErrorCode } from '../../shared/appError'
+import { trapTab } from './ui/focusTrap'
 import { describeNativeError } from '../services/nativeErrors'
 import { useUiStore } from '../store/useUiStore'
 import { openProject } from '../utils/openProject'
@@ -125,6 +126,7 @@ function RemoteProjectDialog() {
       className="modal-overlay"
       role="presentation"
       onKeyDown={(event) => {
+        trapTab(event, dialogRef.current)
         if (event.key === 'Escape') {
           event.stopPropagation()
           close()
