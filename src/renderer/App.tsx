@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import Toolbar from './components/Toolbar'
 import StatusBar from './components/StatusBar'
+import { RemoteStatusBanner } from './components/RemoteStatusBanner'
 import TabBar from './components/TabBar'
 import PreviewErrorBoundary from './components/PreviewErrorBoundary'
 import { LoadingFallback } from './components/LoadingFallback'
@@ -61,6 +62,7 @@ import { deactivateProject, openProject } from './utils/openProject'
 import { logError } from './utils/errorMessage'
 import { hasNativeErrorCode } from '../shared/appError'
 import { describeNativeError } from './services/nativeErrors'
+import { openProjectTerminal } from './services/projectTerminal'
 import { clearCompileFailure, reportCompileFailure } from './services/compileFeedback'
 import { isFeatureEnabled } from './utils/featureFlags'
 import type { AppCommandId } from '../shared/types'
@@ -199,6 +201,7 @@ function App() {
   const pdfToolsVisible = usePdfStore((s) => s.pdfToolsVisible)
   const panelsVisible = usePanelsVisible()
   const splitRatio = usePdfStore((s) => s.splitRatio)
+  const previewCollapsed = usePdfStore((s) => s.previewCollapsed && !s.pdfOnly)
   const pdfPath = useCompileStore((s) => s.pdfPath)
   const isSidebarOpen = useProjectStore((s) => s.isSidebarOpen)
   const sidebarView = useProjectStore((s) => s.sidebarView)
@@ -207,6 +210,7 @@ function App() {
   const bibliographyRegistrationRequest = useProjectStore((s) => s.bibliographyRegistrationRequest)
   const filePath = useEditorStore((s) => s.filePath)
   const projectRoot = useProjectStore((s) => s.projectRoot)
+  const isRemoteProject = useProjectStore((s) => s.projectRemoteHost !== null)
   const isGitRepo = useProjectStore((s) => s.isGitRepo)
   const settings = useSettingsStore((s) => s.settings)
   const gitEnabled = isFeatureEnabled(settings, 'git')
@@ -327,7 +331,14 @@ function App() {
     async (options?: CompileOptions): Promise<void> => {
       const editorState = useEditorStore.getState()
       const target = resolveCompileTarget(options?.rootPath)
-      if (!target) return
+      if (!target) {
+        useNotificationStore.getState().pushNotification({
+          id: 'compile-needs-tex',
+          tone: 'info',
+          message: t('notifications.compileNeedsTex')
+        })
+        return
+      }
       const compilePath = target.filePath
       flushAllPendingDocumentEdits()
       const snapshot = documentRegistry.snapshot(compilePath)
@@ -553,16 +564,7 @@ function App() {
         openFile: handleOpen,
         openFolder: handleOpenFolder,
         openRemoteFolder: handleOpenRemoteFolder,
-        openProjectTerminal: async () => {
-          try {
-            await window.api.openProjectTerminal()
-          } catch (error) {
-            useNotificationStore.getState().pushNotification({
-              tone: 'error',
-              message: describeNativeError(error)
-            })
-          }
-        },
+        openProjectTerminal,
         openHelp: handleOpenHelp,
         openSettings: handleOpenSettings,
         openTemplateGallery: handleOpenTemplateGallery,
@@ -687,7 +689,8 @@ function App() {
   const workspaceLayout = useWorkspaceLayout({
     rowRef: mainContentRef,
     researchOpen: panelsVisible && !autoHideResearchPanel && researchPresence.mounted,
-    editorVisible: !pdfOnly
+    // A hidden preview leaves one pane beside the panel, like the PDF workspace.
+    editorVisible: !pdfOnly && !previewCollapsed
   })
 
   const showHomeScreen = !projectRoot
@@ -802,6 +805,8 @@ function App() {
       ? 'stacked'
       : 'side'
   const stackedResearch = researchMounted && researchLayout === 'stacked'
+  // The stacked panel lives in the preview column, so it needs the column.
+  const previewHidden = previewCollapsed && !stackedResearch
   const stackedView = stackedResearch ? workspaceLayout.stackedView : undefined
   const paneRowStyle = {
     '--research-reserved': `${researchMounted && researchLayout === 'side' ? workspaceLayout.researchWidth : 0}px`,
@@ -901,7 +906,8 @@ function App() {
             context={{
               document: Boolean(filePath),
               pdf: Boolean(pdfPath),
-              project: Boolean(projectRoot)
+              project: Boolean(projectRoot),
+              remote: isRemoteProject
             }}
           />
         </Suspense>
@@ -932,8 +938,9 @@ function App() {
             />
           )}
           <div className="editor-area">
+            <RemoteStatusBanner />
             <div
-              className={`editor-main-content${pdfOnly ? ' pdf-workspace' : ''}${researchMounted && researchLayout !== 'overlay' ? ` research-layout-${researchLayout}` : ''}`}
+              className={`editor-main-content${pdfOnly ? ' pdf-workspace' : ''}${previewHidden ? ' preview-collapsed' : ''}${researchMounted && researchLayout !== 'overlay' ? ` research-layout-${researchLayout}` : ''}`}
               ref={mainContentRef}
               style={paneRowStyle}
               data-stack-view={stackedView}

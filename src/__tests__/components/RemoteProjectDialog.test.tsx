@@ -41,6 +41,29 @@ describe('RemoteProjectDialog', () => {
     expect(openProject).toHaveBeenCalledWith('ssh://gpu/home/me/paper')
   })
 
+  it('starts at the last host and folder, or at home when the folder is gone', async () => {
+    const settings = await window.api.loadSettings()
+    vi.mocked(window.api.loadSettings).mockResolvedValueOnce({
+      ...settings,
+      recentProjects: [
+        { path: 'ssh://lab/old/a', name: 'a', lastOpened: '2026-01-01T00:00:00Z' },
+        { path: 'ssh://gpu/data/runs/b', name: 'b', lastOpened: '2026-02-01T00:00:00Z' }
+      ]
+    })
+    vi.mocked(window.api.remoteListDirectories)
+      .mockRejectedValueOnce(new NativeError({ code: 'notFound', message: 'gone', data: null }))
+      .mockResolvedValueOnce(home)
+    render(<RemoteProjectDialog />)
+    await waitFor(() => expect(screen.getByLabelText('Host')).toHaveValue('gpu'))
+    fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+
+    await screen.findByDisplayValue('/home/me')
+    expect(vi.mocked(window.api.remoteListDirectories).mock.calls).toEqual([
+      ['gpu', '/data/runs'],
+      ['gpu', null]
+    ])
+  })
+
   it('shows why a connection failed and lets the user retry', async () => {
     vi.mocked(window.api.remoteListDirectories).mockRejectedValue(
       new NativeError({

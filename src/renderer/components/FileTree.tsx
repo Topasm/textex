@@ -25,7 +25,7 @@ import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
 import { useEditorStore } from '../store/useEditorStore'
 import { useProjectStore } from '../store/useProjectStore'
-import { errorMessage, logError } from '../utils/errorMessage'
+import { logError } from '../utils/errorMessage'
 import { isImageFile } from '../utils/imageExtensions'
 import { ImagePreviewTooltip } from './ImagePreviewTooltip'
 import {
@@ -45,6 +45,7 @@ import { useNotificationStore } from '../store/useNotificationStore'
 import { deleteFileTreeEntry, renameFileTreeEntry } from '../services/fileTreeActions'
 import { insertFigure, isPreviewableAsset } from '../services/assetPreview'
 import { describeNativeError } from '../services/nativeErrors'
+import { openProjectTerminal } from '../services/projectTerminal'
 import { openProjectFile } from '../services/quickOpen'
 import { useUiStore } from '../store/useUiStore'
 
@@ -748,6 +749,8 @@ function VirtualizedProjectFileTree({
   exportingOverleaf
 }: VirtualizedProjectFileTreeProps) {
   const { t } = useTranslation()
+  const isRemote = useProjectStore((state) => state.projectRemoteHost !== null)
+  const terminalLabel = isRemote ? 'fileTree.copySshCommand' : 'fileTree.openTerminal'
   const viewportRef = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [creating, setCreating] = useState<CreatingProjectRow | null>(null)
@@ -910,16 +913,16 @@ function VirtualizedProjectFileTree({
         <button
           className="file-tree-header-btn"
           onClick={onOpenTerminal}
-          title={t('fileTree.openTerminal')}
-          aria-label={t('fileTree.openTerminal')}
+          title={t(terminalLabel)}
+          aria-label={t(terminalLabel)}
         >
           <SquareTerminal size={ICON_SIZE.compact} />
         </button>
         <button
           className="file-tree-header-btn"
           onClick={onExportOverleaf}
-          disabled={exportingOverleaf}
-          title={t('fileTree.exportOverleaf')}
+          disabled={isRemote || exportingOverleaf}
+          title={t(isRemote ? 'errors.remoteUnsupported' : 'fileTree.exportOverleaf')}
           aria-label={t('fileTree.exportOverleaf')}
         >
           <Archive size={ICON_SIZE.compact} />
@@ -992,6 +995,8 @@ function VirtualizedProjectFileTree({
 
 function FileTree() {
   const { t } = useTranslation()
+  const isRemote = useProjectStore((state) => state.projectRemoteHost !== null)
+  const terminalLabel = isRemote ? 'fileTree.copySshCommand' : 'fileTree.openTerminal'
   const directoryTree = useProjectStore((s) => s.directoryTree)
   const gitStatus = useProjectStore((s) => s.gitStatus)
   const projectRoot = useProjectStore((s) => s.projectRoot)
@@ -1039,25 +1044,13 @@ function FileTree() {
       }
     } catch (error) {
       useNotificationStore.getState().pushNotification({
-        message: t('fileTree.exportOverleafFailed', { reason: errorMessage(error) }),
+        message: t('fileTree.exportOverleafFailed', { reason: describeNativeError(error) }),
         tone: 'error'
       })
     } finally {
       setExportingOverleaf(false)
     }
   }, [exportingOverleaf, projectRoot, t])
-
-  const handleOpenTerminal = useCallback(async () => {
-    if (!projectRoot) return
-    try {
-      await window.api.openProjectTerminal()
-    } catch (error) {
-      useNotificationStore.getState().pushNotification({
-        message: errorMessage(error),
-        tone: 'error'
-      })
-    }
-  }, [projectRoot])
 
   const refreshRoot = useCallback(async () => {
     if (!projectRoot) return
@@ -1095,7 +1088,7 @@ function FileTree() {
         onRootCreate={(name) => void handleRootCreate(name)}
         showGenerated={showGenerated}
         onToggleGenerated={() => setShowGenerated((current) => !current)}
-        onOpenTerminal={() => void handleOpenTerminal()}
+        onOpenTerminal={() => void openProjectTerminal()}
         onExportOverleaf={() => void handleExportOverleaf()}
         exportingOverleaf={exportingOverleaf}
       />
@@ -1140,17 +1133,17 @@ function FileTree() {
         </button>
         <button
           className="file-tree-header-btn"
-          onClick={() => void handleOpenTerminal()}
-          title={t('fileTree.openTerminal')}
-          aria-label={t('fileTree.openTerminal')}
+          onClick={() => void openProjectTerminal()}
+          title={t(terminalLabel)}
+          aria-label={t(terminalLabel)}
         >
           <SquareTerminal size={ICON_SIZE.compact} />
         </button>
         <button
           className="file-tree-header-btn"
           onClick={() => void handleExportOverleaf()}
-          disabled={exportingOverleaf}
-          title={t('fileTree.exportOverleaf')}
+          disabled={isRemote || exportingOverleaf}
+          title={t(isRemote ? 'errors.remoteUnsupported' : 'fileTree.exportOverleaf')}
           aria-label={t('fileTree.exportOverleaf')}
         >
           <Archive size={ICON_SIZE.compact} />

@@ -10,7 +10,8 @@ import {
   isCompileTicketCancelled,
   isCurrentCompileIdentity,
   isLatestCompileTicket,
-  resetCompileTicketsForTests
+  resetCompileTicketsForTests,
+  resolveCompileTarget
 } from '../../renderer/services/compileCoordinator'
 
 describe('compileCoordinator', () => {
@@ -20,6 +21,26 @@ describe('compileCoordinator', () => {
     useCompileStore.setState({ compileStatus: 'idle' })
     resetCompileTicketsForTests()
     vi.mocked(window.api.cancelCompile).mockClear()
+  })
+
+  it('builds the paper while code or data is in front', () => {
+    const { openFileInTab } = useEditorStore.getState()
+    useCompileStore.setState({ pdfDocumentId: null })
+    openFileInTab('/project/train.py', 'x = 1')
+    expect(resolveCompileTarget()).toBeNull()
+
+    openFileInTab('/project/intro.tex', 'intro')
+    openFileInTab('/project/main.tex', 'main')
+    openFileInTab('/project/results.csv', 'a,b')
+    expect(resolveCompileTarget()).toEqual({
+      filePath: '/project/main.tex',
+      detachedFromActiveTab: true
+    })
+
+    const compiled = documentRegistry.snapshot('/project/intro.tex')!.documentId
+    useCompileStore.setState({ pdfDocumentId: compiled })
+    expect(resolveCompileTarget()?.filePath).toBe('/project/intro.tex')
+    useCompileStore.setState({ pdfDocumentId: null })
   })
 
   describe('cancelActiveCompile', () => {

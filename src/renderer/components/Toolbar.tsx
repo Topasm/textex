@@ -120,6 +120,7 @@ const Toolbar = React.memo(function Toolbar({
   const isSidebarOpen = useProjectStore((s) => s.isSidebarOpen)
   const isResearchPanelOpen = useProjectStore((s) => s.isResearchPanelOpen)
   const pdfOnly = usePdfStore((s) => s.pdfOnly)
+  const previewCollapsed = usePdfStore((s) => s.previewCollapsed)
   const pdfToolsVisible = usePdfStore((s) => s.pdfToolsVisible)
   const panelsVisible = usePanelsVisible()
   const isProseMode = useProseModeVisible(filePath)
@@ -273,6 +274,18 @@ const Toolbar = React.memo(function Toolbar({
                 )}
                 <span>{pdfOnly ? t('pdfWorkspace.splitShort') : 'PDF'}</span>
               </button>
+              {!pdfOnly && (
+                <button
+                  type="button"
+                  className={`toolbar-btn${previewCollapsed ? '' : ' active'}`}
+                  onClick={() => usePdfStore.getState().setPreviewCollapsed(!previewCollapsed)}
+                  title={t(previewCollapsed ? 'toolbar.showPreview' : 'toolbar.hidePreview')}
+                  aria-label={t(previewCollapsed ? 'toolbar.showPreview' : 'toolbar.hidePreview')}
+                  aria-pressed={!previewCollapsed}
+                >
+                  <Columns2 size={ICON_SIZE.control} />
+                </button>
+              )}
               {pdfOnly && pdfToolsVisible && (
                 <button
                   type="button"

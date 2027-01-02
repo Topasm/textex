@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CornerLeftUp, Folder } from 'lucide-react'
 import type { RemoteDirectoryListing } from '../../shared/types'
-import { remoteProjectIdentity } from '../../shared/remoteProject'
+import { parseRemoteProject, remoteProjectIdentity } from '../../shared/remoteProject'
+import { hasNativeErrorCode } from '../../shared/appError'
 import { describeNativeError } from '../services/nativeErrors'
 import { useUiStore } from '../store/useUiStore'
 import { openProject } from '../utils/openProject'
@@ -16,6 +17,8 @@ function RemoteProjectDialog() {
   const { t } = useTranslation()
   const [hosts, setHosts] = useState<string[] | null>(null)
   const [host, setHost] = useState('')
+  /** Folder holding the last project on each host, most recent host first. */
+  const [recentFolders, setRecentFolders] = useState<ReadonlyMap<string, string>>(new Map())
   const [pathInput, setPathInput] = useState('')
   const [listing, setListing] = useState<RemoteDirectoryListing | null>(null)
   const [busy, setBusy] = useState<'connecting' | 'opening' | null>(null)
@@ -32,12 +35,24 @@ function RemoteProjectDialog() {
   useEffect(() => {
     let active = true
     dialogRef.current?.focus()
-    window.api
-      .remoteListHosts()
-      .then((found) => {
+    Promise.all([
+      window.api.remoteListHosts(),
+      // The last places used are a convenience, so a failure leaves none.
+      window.api.loadSettings().catch(() => null)
+    ])
+      .then(([found, settings]) => {
         if (!active) return
+        const recent = new Map<string, string>()
+        for (const project of [...(settings?.recentProjects ?? [])].sort((a, b) =>
+          b.lastOpened.localeCompare(a.lastOpened)
+        )) {
+          const remote = parseRemoteProject(project.path)
+          if (remote && found.includes(remote.host) && !recent.has(remote.host))
+            recent.set(remote.host, remote.path.replace(/\/[^/]*\/?$/, '') || '/')
+        }
+        setRecentFolders(recent)
         setHosts(found)
-        setHost((current) => current || (found[0] ?? ''))
+        setHost((current) => current || ([...recent.keys()][0] ?? found[0] ?? ''))
       })
       .catch((err: unknown) => {
         logError('RemoteProject:hosts', err)
@@ -55,7 +70,12 @@ function RemoteProjectDialog() {
     setBusy('connecting')
     setError(null)
     try {
-      const next = await window.api.remoteListDirectories(host, path)
+      const start = path ?? recentFolders.get(host) ?? null
+      const next = await window.api.remoteListDirectories(host, start).catch((err: unknown) => {
+        // The remembered folder may be gone; the home folder always works.
+        if (path !== null || start === null || hasNativeErrorCode(err, 'remote')) throw err
+        return window.api.remoteListDirectories(host, null)
+      })
       if (request !== requestRef.current) return
       setListing(next)
       setPathInput(next.path)

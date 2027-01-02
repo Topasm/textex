@@ -191,6 +191,10 @@
     min-height: 0;
   }
 
+  .editor-main-content.preview-collapsed {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   .editor-main-content > .split-divider {
     display: none;
   }

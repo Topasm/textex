@@ -468,6 +468,15 @@ body,
   overflow: hidden;
 }
 
+.preview-collapsed > .split-divider,
+.preview-collapsed > .preview-pane {
+  display: none;
+}
+
+.preview-collapsed > .editor-pane {
+  width: calc(100% - var(--research-reserved, 0px)) !important;
+}
+
 /* Toolbar — acts as the custom title bar (native frame is hidden) */
 .toolbar {
   display: grid;
@@ -2855,6 +2864,25 @@ body,
 /* Keeps the choices clear of notifications, which cover the right side. */
 .external-change-banner .update-banner-message {
   flex: 0 1 auto;
+}
+
+/* A short drop that recovers by itself should not move the page. */
+.remote-status-banner {
+  animation: remote-status-reveal 0s 1s both;
+}
+
+.remote-status-banner button:disabled {
+  opacity: 0.55;
+}
+
+@keyframes remote-status-reveal {
+  from {
+    display: none;
+  }
+
+  to {
+    display: flex;
+  }
 }
 
 .update-banner button {

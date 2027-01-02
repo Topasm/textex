@@ -57,7 +57,9 @@
     "minimizeWindow": "Minimizar janela",
     "toggleMaximizeWindow": "Maximizar ou restaurar janela",
     "closeWindow": "Fechar janela",
-    "closeTab": "Fechar {{name}}"
+    "closeTab": "Fechar {{name}}",
+    "showPreview": "Mostrar pré-visualização",
+    "hidePreview": "Ocultar pré-visualização"
   },
   "statusBar": {
     "ready": "Pronto",
@@ -203,7 +205,8 @@
     "clipboardImageNoProject": "Abra um projeto antes de colar uma imagem.",
     "clipboardImageTooLarge": "Imagens da área de transferência maiores que {{limit}} não podem ser importadas.",
     "reconnect": "Reconectar",
-    "reconnecting": "Conectando a {{path}}…"
+    "reconnecting": "Conectando a {{path}}…",
+    "compileNeedsTex": "Abra um arquivo .tex para compilar."
   },
   "settings": {
     "title": "Configurações",
@@ -503,7 +506,9 @@
     "insertFigureNeedsTex": "Abra primeiro um arquivo .tex para inserir uma figura.",
     "createFailed": "Não foi possível criar {{name}}: {{reason}}",
     "renameFailed": "Não foi possível renomear {{name}}: {{reason}}",
-    "deleteFailed": "Não foi possível excluir {{name}}: {{reason}}"
+    "deleteFailed": "Não foi possível excluir {{name}}: {{reason}}",
+    "copySshCommand": "Copiar o comando SSH desta pasta",
+    "sshCommandCopied": "Comando SSH copiado. Cole-o em um terminal."
   },
   "notesPanel": {
     "openProject": "Abra um projeto para usar Notas",
@@ -1380,7 +1385,12 @@
     "summary": "{{rows}} linhas × {{columns}} colunas",
     "truncated": "Somente as primeiras {{rows}} linhas são exibidas",
     "empty": "Este arquivo ainda não tem dados.",
-    "row": "Linha"
+    "row": "Linha",
+    "find": "Filtrar linhas",
+    "copyLatex": "Copiar como LaTeX",
+    "copyTooLong": "Filtre para {{rows}} linhas ou menos para copiá-las como tabela.",
+    "copied": "Tabela LaTeX copiada. Ela requer o pacote booktabs.",
+    "copyFailed": "Não foi possível copiar a tabela."
   },
   "prosePane": {
     "showProse": "Mostrar a visão de prosa",
@@ -1519,5 +1529,10 @@
     "updating": "Atualizando PDF…",
     "refreshFailed": "Não foi possível atualizar o PDF. Suas alterações foram mantidas.",
     "showProblems": "Ver problemas"
+  },
+  "remoteBanner": {
+    "reconnecting": "A conexão com {{host}} caiu. Reconectando; o texto não salvo continua aqui.",
+    "disconnected": "{{host}} recusou o login. Verifique sua chave SSH; o texto não salvo continua aqui.",
+    "retry": "Conectar agora"
   }
 }

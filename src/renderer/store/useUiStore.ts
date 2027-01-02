@@ -25,7 +25,7 @@ export interface ProseAnchor {
   intent?: ProseAnchorIntent
 }
 
-export type LocalSearchTarget = 'document' | 'pdf' | 'references'
+export type LocalSearchTarget = 'document' | 'table' | 'pdf' | 'references'
 export interface LocalSearchRequest {
   target: LocalSearchTarget
   projectRoot: string | null

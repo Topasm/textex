@@ -15,7 +15,8 @@ export function useLocalSearchRequest(target: LocalSearchTarget, open: () => boo
     if (request?.target !== target) return
     if (
       request.projectRoot !== useProjectStore.getState().projectRoot ||
-      (target === 'document' && request.filePath !== useEditorStore.getState().filePath)
+      ((target === 'document' || target === 'table') &&
+        request.filePath !== useEditorStore.getState().filePath)
     ) {
       useUiStore.getState().setSearchRequest(null)
       return
