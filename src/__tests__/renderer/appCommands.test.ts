@@ -21,7 +21,6 @@ const context = {
   openFile: vi.fn().mockResolvedValue(undefined),
   openFolder: vi.fn().mockResolvedValue(undefined),
   openRemoteFolder: vi.fn(),
-  openProjectTerminal: vi.fn().mockResolvedValue(undefined),
   openHelp: vi.fn(),
   openSettings: vi.fn(),
   openTemplateGallery: vi.fn(),
@@ -94,7 +93,7 @@ describe('executeAppCommand', () => {
     expect(context.save).toHaveBeenCalledOnce()
     expect(context.saveAs).toHaveBeenCalledOnce()
     expect(context.openTemplateGallery).toHaveBeenCalledOnce()
-    expect(context.openProjectTerminal).toHaveBeenCalledOnce()
+    expect(useProjectStore.getState().terminal).toBe('open')
     expect(context.exportDocument).toHaveBeenCalledWith('docx')
   })
 

@@ -20,7 +20,6 @@ import {
 } from '../services/generatedFiles'
 import { useNotificationStore } from '../store/useNotificationStore'
 import { describeNativeError } from '../services/nativeErrors'
-import { openProjectTerminal } from '../services/projectTerminal'
 import { openProjectFile } from '../services/quickOpen'
 
 interface FileTreeNodeProps {
@@ -233,7 +232,6 @@ function VirtualizedProjectFileTree({
 }: VirtualizedProjectFileTreeProps) {
   const { t } = useTranslation()
   const isRemote = useProjectStore((state) => state.projectRemoteHost !== null)
-  const terminalLabel = isRemote ? 'fileTree.copySshCommand' : 'fileTree.openTerminal'
   const viewportRef = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [creating, setCreating] = useState<CreatingProjectRow | null>(null)
@@ -409,8 +407,8 @@ function VirtualizedProjectFileTree({
         <button
           className="file-tree-header-btn"
           onClick={onOpenTerminal}
-          title={t(terminalLabel)}
-          aria-label={t(terminalLabel)}
+          title={t('fileTree.openTerminal')}
+          aria-label={t('fileTree.openTerminal')}
         >
           <SquareTerminal size={ICON_SIZE.compact} />
         </button>
@@ -493,7 +491,6 @@ function VirtualizedProjectFileTree({
 function FileTree() {
   const { t } = useTranslation()
   const isRemote = useProjectStore((state) => state.projectRemoteHost !== null)
-  const terminalLabel = isRemote ? 'fileTree.copySshCommand' : 'fileTree.openTerminal'
   const directoryTree = useProjectStore((s) => s.directoryTree)
   const gitStatus = useProjectStore((s) => s.gitStatus)
   const projectRoot = useProjectStore((s) => s.projectRoot)
@@ -587,7 +584,7 @@ function FileTree() {
         onRootCreate={(name) => void handleRootCreate(name)}
         showGenerated={showGenerated}
         onToggleGenerated={() => setShowGenerated((current) => !current)}
-        onOpenTerminal={() => void openProjectTerminal()}
+        onOpenTerminal={() => useProjectStore.getState().toggleTerminal()}
         onExportOverleaf={() => void handleExportOverleaf()}
         exportingOverleaf={exportingOverleaf}
       />
@@ -632,9 +629,9 @@ function FileTree() {
         </button>
         <button
           className="file-tree-header-btn"
-          onClick={() => void openProjectTerminal()}
-          title={t(terminalLabel)}
-          aria-label={t(terminalLabel)}
+          onClick={() => useProjectStore.getState().toggleTerminal()}
+          title={t('fileTree.openTerminal')}
+          aria-label={t('fileTree.openTerminal')}
         >
           <SquareTerminal size={ICON_SIZE.compact} />
         </button>

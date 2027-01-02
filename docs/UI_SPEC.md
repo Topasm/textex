@@ -164,7 +164,9 @@ ErrorBoundary
 - Save, compile, and SyncTeX controls are disabled until their required document or PDF exists,
   avoiding controls that appear actionable but can only return without doing work. The home screen
   omits document controls and the file name entirely.
-- The file tree and command palette can open the trusted project root in the system terminal.
+- The file tree and command palette show and hide the terminal panel below the workspace. Hiding it
+  keeps its shell running. Its header starts a new shell and opens the system terminal, or for SSH
+  copies the login command.
 
 ### `EditorPane.tsx`
 - Wraps `@monaco-editor/react`.

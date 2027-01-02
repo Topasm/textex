@@ -28,6 +28,7 @@ pub mod submission_check;
 pub mod synctex;
 pub mod tectonic_cache;
 pub mod templates;
+pub mod terminal;
 pub mod updater;
 pub mod watcher;
 pub mod zotero;

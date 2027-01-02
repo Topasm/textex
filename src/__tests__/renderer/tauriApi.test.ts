@@ -1235,6 +1235,24 @@ describe('Tauri DesktopApi adapter', () => {
     expect(invokeMock).toHaveBeenCalledWith('open_project_terminal')
   })
 
+  it('separates terminal output from the exit code', async () => {
+    invokeMock.mockResolvedValueOnce(4)
+    const api = createTauriApi()
+    const output = vi.fn()
+    const exit = vi.fn()
+
+    await expect(api.terminalOpen(80, 24, output, exit)).resolves.toBe(4)
+    const [command, args] = invokeMock.mock.calls.at(-1)!
+    expect(command).toBe('terminal_open')
+    expect(args).toMatchObject({ cols: 80, rows: 24 })
+
+    args.onEvent.onmessage(new Uint8Array([104, 105]).buffer)
+    expect(output).toHaveBeenCalledExactlyOnceWith(new Uint8Array([104, 105]))
+    expect(exit).not.toHaveBeenCalled()
+    args.onEvent.onmessage(0)
+    expect(exit).toHaveBeenCalledExactlyOnceWith(0)
+  })
+
   it('replaces a pre-existing bridge with the Tauri adapter', async () => {
     const existingApi = window.api
     isTauriMock.mockReturnValue(true)

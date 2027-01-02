@@ -20,7 +20,7 @@
 - Revision-aware documents and latest-wins compilation
 - Virtualized file tree and PDF generations
 - Tauri updater with signed multi-platform release metadata
-- Native AI HTTP/CLI, research, and safe system-terminal launch
+- Native AI HTTP/CLI, research, terminal panel, and safe system-terminal launch
 - macOS close-to-hide with explicit, dirty-aware application quit
 - Split Zustand stores with fine-grained selectors
 - Context-specific search surfaces and cached full-document PDF search

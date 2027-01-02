@@ -63,7 +63,6 @@ import { deactivateProject, openProject } from './utils/openProject'
 import { logError } from './utils/errorMessage'
 import { hasNativeErrorCode } from '../shared/appError'
 import { describeNativeError } from './services/nativeErrors'
-import { openProjectTerminal } from './services/projectTerminal'
 import { clearCompileFailure, reportCompileFailure } from './services/compileFeedback'
 import { isFeatureEnabled } from './utils/featureFlags'
 import type { AppCommandId } from '../shared/types'
@@ -156,6 +155,7 @@ const ProsePane = lazy(() =>
 const DataTablePane = lazy(() =>
   import('./components/DataTablePane').then((module) => ({ default: module.DataTablePane }))
 )
+const TerminalPanel = lazy(() => import('./components/TerminalPanel'))
 const ProsePreview = lazy(() =>
   import('./components/ProsePreview').then((module) => ({ default: module.ProsePreview }))
 )
@@ -212,6 +212,7 @@ function App() {
   const bibliographyRegistrationRequest = useProjectStore((s) => s.bibliographyRegistrationRequest)
   const filePath = useEditorStore((s) => s.filePath)
   const projectRoot = useProjectStore((s) => s.projectRoot)
+  const terminalMounted = useProjectStore((s) => s.terminal !== 'closed')
   const isRemoteProject = useProjectStore((s) => s.projectRemoteHost !== null)
   const isGitRepo = useProjectStore((s) => s.isGitRepo)
   const settings = useSettingsStore((s) => s.settings)
@@ -567,7 +568,6 @@ function App() {
         openFile: handleOpen,
         openFolder: handleOpenFolder,
         openRemoteFolder: handleOpenRemoteFolder,
-        openProjectTerminal,
         openHelp: handleOpenHelp,
         openSettings: handleOpenSettings,
         openTemplateGallery: handleOpenTemplateGallery,
@@ -1063,6 +1063,11 @@ function App() {
               </div>
               {researchPanelElement}
             </div>
+            {terminalMounted && (
+              <Suspense fallback={null}>
+                <TerminalPanel />
+              </Suspense>
+            )}
           </div>
         </div>
       )}
